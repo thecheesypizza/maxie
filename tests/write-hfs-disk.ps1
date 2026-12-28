@@ -17,6 +17,7 @@ function Wait-Volume([string]$State) {
     while ((Get-Date) -lt $until) {
         $line = & $bridge ask HFSBridge status | Where-Object { $_ -like "volume`t*" } | Select-Object -First 1
         if ($line -and ($line -split "`t")[3] -eq $State) { return ($line -split "`t") }
+        if ($line -and ($line -split "`t")[7]) { throw "The volume was refused: $(($line -split "`t")[7])" }
         Start-Sleep 1
     }
     throw "The volume did not reach the state '$State' in 90 seconds"
