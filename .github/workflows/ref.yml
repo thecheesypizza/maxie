@@ -10,13 +10,4 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
-      - run: |
-          sw_vers
-          for m in 20 40 64 101 200 512 1000 1024 4096 16384 65537 262144 1000000 1500000 3000000 8000000 12000000 20000000; do
-            rm -f d.img; python3 -c "import sys;open('d.img','wb').truncate($m*1048576)"
-            disk=$(hdiutil attach -nomount -imagekey diskimage-class=CRawDiskImage d.img | awk 'NR==1{print $1}')
-            [ -n "$disk" ] || { echo "SKIP $m"; continue; }
-            sudo newfs_apfs -v "Test Disk" "$disk" || echo "newfs failed for $m"
-            sync; hdiutil detach "$disk" >/dev/null || hdiutil detach -force "$disk"
-            python3 dump.py d.img "$m"
-          done
+      - run: bash snap.sh

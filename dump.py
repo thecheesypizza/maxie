@@ -1,15 +1,9 @@
-# Prints every block of a sparse image that is not zero, as compressed base64 lines
-import base64, os, sys, zlib
-f = os.open(sys.argv[1], os.O_RDONLY); size = os.fstat(f).st_size; out = []; at = 0
-while at < size:
-    try: at = os.lseek(f, at, os.SEEK_DATA)
-    except OSError: break
-    end = min(os.lseek(f, at, os.SEEK_HOLE), size); at = at // 4096 * 4096
-    while at < end:
-        b = os.pread(f, 4096, at)
-        if any(b): out.append((at // 4096).to_bytes(8, "little") + b)
-        at += 4096
-text = base64.b64encode(zlib.compress(b"".join(out), 9)).decode()
-print(f"DUMP {sys.argv[2]} {size} {len(out)}")
-for i in range(0, len(text), 4000): print("D " + text[i:i + 4000])
-print("END")
+# Prints every block of an image that is not empty, compressed and in base64 (test disks without private data).
+import sys,zlib,base64,os
+p,n=sys.argv[1:3]; out=bytearray(os.path.getsize(p).to_bytes(8,'little')); f=open(p,'rb'); i=0
+while b:=f.read(4096):
+    if b.count(0)!=len(b): out+=i.to_bytes(8,'little')+b
+    i+=1
+s=base64.b64encode(zlib.compress(bytes(out),9)).decode()
+print(f'IMAGE {n} {len(out)} {len(s)}')
+for k in range(0,len(s),8000): print(f'B {n} {s[k:k+8000]}')
