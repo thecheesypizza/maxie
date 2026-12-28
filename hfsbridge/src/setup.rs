@@ -140,6 +140,24 @@ pub fn install() -> Result<()> {
     println!("Installed in {}", to.display());
     Ok(())
 }
+/// Set up only the service, for a setup program that has already put this file in its
+/// place. It has its own window, so there is no tray program and no menu entry.
+pub fn register() -> Result<()> {
+    elevated()?;
+    let exe = std::env::current_exe()?.display().to_string();
+    control(2, "")?;
+    control(3, &format!("\"{exe}\" service"))
+}
+/// Saves and closes all drives, then removes the service. The data folder stays: it can
+/// hold what is needed to complete a save.
+pub fn unregister() -> Result<()> {
+    elevated()?;
+    control(2, "")
+}
+/// Whether the tray program, which the menu entry starts, is installed with this one.
+pub fn has_tray() -> bool {
+    std::env::current_exe().is_ok_and(|p| p.with_file_name("hfsbridge-tray.exe").is_file())
+}
 /// Show "Eject" in the right-click menu of these drives only, one bit per letter.
 /// Windows does not know the file system when it applies the filter, only the path.
 pub fn offer_eject(letters: u32) -> Result<()> {

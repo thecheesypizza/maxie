@@ -1,11 +1,11 @@
-# Release build on GitHub-hosted runners: builds the setup wizard from this public repository with tools\build-installer.ps1
-# and uploads it, unsigned, as an artifact (with the program folder). Code signing (SignPath) will be added as later steps;
-# the upload step has an id so they can use its artifact-id. Tests are not part of this repository.
+# Builds the maxie setup on Windows, installs it on the runner and checks that both services run and talk to each other.
+# The setup is not signed. Based on the build of Hashido.
 name: Build
 
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -17,12 +17,11 @@ concurrency:
 
 jobs:
   build:
-    # Only in the public repository (the private working copy spends no minutes).
-    if: ${{ github.repository == 'ErsinZorba/Hashido' }}
     runs-on: windows-latest
     timeout-minutes: 45
     env:
       DOTNET_NOLOGO: "1"
+      WINFSP_MSI: hashido\installer\redist\winfsp-2.2.26323.msi
       DOTNET_CLI_TELEMETRY_OPTOUT: "1"
       INNO_VERSION: "6.7.3"
       INNO_URL: https://github.com/jrsoftware/issrc/releases/download/is-6_7_3/innosetup-6.7.3.exe
@@ -65,30 +64,72 @@ jobs:
       - name: WinFsp 2.2 package
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force installer\redist | Out-Null
-          $msi = 'installer\redist\winfsp-2.2.26323.msi'
+          New-Item -ItemType Directory -Force (Split-Path $env:WINFSP_MSI) | Out-Null
+          $msi = $env:WINFSP_MSI
           Invoke-WebRequest -Uri $env:WINFSP_URL -OutFile $msi
           $hash = (Get-FileHash $msi -Algorithm SHA256).Hash
           if ($hash -ne $env:WINFSP_SHA256) { throw "WinFsp MSI SHA-256 does not match: $hash" }
 
+      # With the developer files, which HFSBridge is linked against.
+      - name: Install WinFsp
+        shell: pwsh
+        run: |
+          $msi = Resolve-Path $env:WINFSP_MSI
+          $p = Start-Process msiexec -ArgumentList '/i', "`"$msi`"", '/qn', '/norestart', 'INSTALLLEVEL=1000' -Wait -PassThru
+          if ($p.ExitCode -notin 0, 3010) { throw "WinFsp setup exit code $($p.ExitCode)" }
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\WinFsp\lib\winfsp-x64.lib")) { throw 'WinFsp developer files are missing' }
+
+      - name: Build HFSBridge
+        shell: pwsh
+        working-directory: hfsbridge
+        run: |
+          cargo build --release --locked --bin hfsbridge
+          if ($LASTEXITCODE -ne 0) { throw "cargo build exit code $LASTEXITCODE" }
+
+      - name: Test which drives HFSBridge takes
+        shell: pwsh
+        working-directory: hfsbridge
+        run: |
+          $env:PATH = "${env:ProgramFiles(x86)}\WinFsp\bin;$env:PATH"
+          cargo test --release --locked --bin hfsbridge serves_only_plain_hfs_drives
+          if ($LASTEXITCODE -ne 0) { throw "cargo test exit code $LASTEXITCODE" }
+
       - name: Build the setup
         id: setup
         shell: pwsh
+        working-directory: hashido
         run: |
           powershell -NoProfile -ExecutionPolicy Bypass -File tools\build-installer.ps1
           if ($LASTEXITCODE -ne 0) { throw "build-installer.ps1 exit code $LASTEXITCODE" }
           $version = ([xml](Get-Content Directory.Build.props -Raw)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
-          $setup = "publish\Hashido-Setup-$version.exe"
+          $setup = "publish\maxie-Setup-$version.exe"
           if (-not (Test-Path $setup)) { throw "$setup missing" }
           Get-FileHash $setup -Algorithm SHA256 | Format-List Algorithm, Hash, Path
           "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Install it and check both services
+        shell: pwsh
+        run: |
+          $setup = Resolve-Path "hashido\publish\maxie-Setup-${{ steps.setup.outputs.version }}.exe"
+          $log = Join-Path $env:RUNNER_TEMP 'setup.log'
+          $p = Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=$log" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { Get-Content $log -Tail 60; throw "Setup exit code $($p.ExitCode)" }
+          Start-Sleep 8
+          Get-Service APFSforWindows, HFSBridge | Format-Table Name, Status, StartType
+          foreach ($s in 'APFSforWindows', 'HFSBridge') { if ((Get-Service $s).Status -ne 'Running') { throw "$s is not running" } }
+          & "$env:ProgramFiles\maxie\hfsbridge\hfsbridge.exe" ask HFSBridge status
+          if ($LASTEXITCODE -ne 0) { throw 'HFSBridge gives no answer' }
+          $service = Get-Content "$env:ProgramData\maxie\log.txt" -Raw
+          $service
+          # The APFS service writes this line if it cannot talk to HFSBridge; a later line says that it answers again.
+          if ($service.LastIndexOf('HFSBridge does not answer') -gt $service.LastIndexOf('HFSBridge answers')) { throw 'The two services do not talk to each other' }
 
       - name: Upload the unsigned setup
         id: upload-unsigned
         uses: actions/upload-artifact@v7
         with:
-          name: Hashido-Setup-${{ steps.setup.outputs.version }}-unsigned
+          name: maxie-Setup-${{ steps.setup.outputs.version }}-unsigned
           path: |
-            publish/Hashido-Setup-${{ steps.setup.outputs.version }}.exe
-            publish/APFS for Windows/
+            hashido/publish/maxie-Setup-${{ steps.setup.outputs.version }}.exe
+            hashido/publish/APFS for Windows/
           if-no-files-found: error

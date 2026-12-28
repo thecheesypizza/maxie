@@ -111,6 +111,7 @@ internal sealed class ApfsService(IReadOnlyList<string>? images, ReportRecorder 
         _manager = new MountManager(images, reports);
         TakeKeyHandover(_manager); // taramadan ve SCM'ye "çalışıyor" demeden önce; sessiz kurulumun setup'ı "devri okudum" işaretini bekler (1.9.6)
         _manager.ScanRequested += () => ScheduleScan(TimeSpan.FromSeconds(1));
+        _manager.StartBridge();
         _updater = CreateUpdater(_manager);
         _pipe = new PipeServer(_manager, reports, _updater);
         _pipe.Start();

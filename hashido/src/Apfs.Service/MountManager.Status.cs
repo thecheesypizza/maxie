@@ -172,7 +172,7 @@ internal sealed partial class MountManager
                         Snapshots: v.Mount?.FileSystem.SnapshotCount ?? 0, SnapshotFolder: v.Mount?.FileSystem.SnapshotFolderName,
                         Damaged: v.State == VolumeStatus.Failed && v.FailureCode != nameof(ApfsErrorCode.Unsupported))).ToList(),
                 Writable: d.Writes.Count > 0,
-                WriteBlockReason: d.WriteBlockReasons.OrderBy(r => r.Key).Select(r => r.Value).FirstOrDefault())).ToList();
+                WriteBlockReason: d.WriteBlockReasons.OrderBy(r => r.Key).Select(r => r.Value).FirstOrDefault())).Concat(BridgeDisks()).ToList();
             notices = _notices.Where(n => n.Id > since).ToList();
             lastId = _noticeId;
         }

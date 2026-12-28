@@ -71,14 +71,14 @@ UsedUserAreasWarning=no
 ; İlk dil, Windows dili listede yoksa kullanılır: İngilizce. Inno Setup'ın resmî Çince çevirisi yok → Çince Windows'ta İngilizce sihirbaz.
 [Languages]
 Name: "en"; MessagesFile: "compiler:Default.isl"; InfoBeforeFile: "lisans-bilgisi.en.txt"
-Name: "tr"; MessagesFile: "compiler:Languages\Turkish.isl"; InfoBeforeFile: "lisans-bilgisi.tr.txt"
-Name: "de"; MessagesFile: "compiler:Languages\German.isl"; InfoBeforeFile: "lisans-bilgisi.de.txt"
-Name: "fr"; MessagesFile: "compiler:Languages\French.isl"; InfoBeforeFile: "lisans-bilgisi.fr.txt"
-Name: "es"; MessagesFile: "compiler:Languages\Spanish.isl"; InfoBeforeFile: "lisans-bilgisi.es.txt"
-Name: "ptbr"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"; InfoBeforeFile: "lisans-bilgisi.pt-BR.txt"
-Name: "it"; MessagesFile: "compiler:Languages\Italian.isl"; InfoBeforeFile: "lisans-bilgisi.it.txt"
-Name: "ja"; MessagesFile: "compiler:Languages\Japanese.isl"; InfoBeforeFile: "lisans-bilgisi.ja.txt"
-Name: "ko"; MessagesFile: "compiler:Languages\Korean.isl"; InfoBeforeFile: "lisans-bilgisi.ko.txt"
+Name: "tr"; MessagesFile: "compiler:Languages\Turkish.isl"; InfoBeforeFile: "lisans-bilgisi.en.txt"
+Name: "de"; MessagesFile: "compiler:Languages\German.isl"; InfoBeforeFile: "lisans-bilgisi.en.txt"
+Name: "fr"; MessagesFile: "compiler:Languages\French.isl"; InfoBeforeFile: "lisans-bilgisi.en.txt"
+Name: "es"; MessagesFile: "compiler:Languages\Spanish.isl"; InfoBeforeFile: "lisans-bilgisi.en.txt"
+Name: "ptbr"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"; InfoBeforeFile: "lisans-bilgisi.en.txt"
+Name: "it"; MessagesFile: "compiler:Languages\Italian.isl"; InfoBeforeFile: "lisans-bilgisi.en.txt"
+Name: "ja"; MessagesFile: "compiler:Languages\Japanese.isl"; InfoBeforeFile: "lisans-bilgisi.en.txt"
+Name: "ko"; MessagesFile: "compiler:Languages\Korean.isl"; InfoBeforeFile: "lisans-bilgisi.en.txt"
 
 [CustomMessages]
 ; Türkçede ada ek getirilmez ("…'u aç" ad değişince yanlış ek olur): "… uygulamasını aç".
@@ -127,7 +127,7 @@ ptbr.ServiceFailed=Não foi possível iniciar o serviço em segundo plano (códi
 it.ServiceFailed=Impossibile avviare il servizio in background (codice %1). Riavvia il computer ed esegui di nuovo questa installazione. Dettagli: C:\ProgramData\{#DataDirName}\log.txt
 ja.ServiceFailed=バックグラウンド サービスを開始できませんでした (コード %1)。コンピューターを再起動してから、このセットアップをもう一度実行してください。詳細: C:\ProgramData\{#DataDirName}\log.txt
 ko.ServiceFailed=백그라운드 서비스를 시작하지 못했습니다(코드 %1). 컴퓨터를 다시 시작한 후 이 설치 프로그램을 다시 실행하세요. 자세한 내용: C:\ProgramData\{#DataDirName}\log.txt
-en.ServiceDescription=Mounts attached Mac (APFS and HFS+) disks as drives in Windows (read-only by default; optional writing).
+en.ServiceDescription=Shows attached Mac (APFS and HFS+) disks as drives in Windows, for reading and writing.
 tr.ServiceDescription=Takılan Mac (APFS ve HFS+) disklerini Windows'ta sürücü olarak bağlar (önce salt okunur; isteğe bağlı yazma).
 de.ServiceDescription=Bindet angeschlossene Mac-Datenträger (APFS und HFS+) als Laufwerke in Windows ein (standardmäßig schreibgeschützt; Schreiben optional).
 fr.ServiceDescription=Monte les disques Mac (APFS et HFS+) connectés comme lecteurs dans Windows (en lecture seule par défaut ; écriture facultative).
@@ -263,6 +263,8 @@ Filename: "{sys}\taskkill.exe"; Parameters: "/F /IM apfs-tray.exe"; Flags: runhi
 ; "Bu bilgisayarda hatırla" kayıtları (Windows Kimlik Bilgileri Yöneticisi, kaldıran kullanıcınınki; parolaPlan 2.4)
 Filename: "{app}\apfs-tray.exe"; Parameters: "--forget-passwords"; Flags: runhidden; RunOnceId: "ForgetPasswords"
 Filename: "{sys}\net.exe"; Parameters: "stop {#ServiceName}"; Flags: runhidden; RunOnceId: "StopService"
+; Its data folder ({app}\hfsbridge\data) stays: it can hold what is needed to complete an interrupted save.
+Filename: "{app}\hfsbridge\hfsbridge.exe"; Parameters: "unregister"; Flags: runhidden; RunOnceId: "RemoveHfsBridge"
 Filename: "{sys}\sc.exe"; Parameters: "delete {#ServiceName}"; Flags: runhidden; RunOnceId: "DeleteService"
 Filename: "{app}\apfs.exe"; Parameters: "unregister"; Flags: runhidden; RunOnceId: "Unregister"
 Filename: "{sys}\reg.exe"; Parameters: "delete ""HKLM\SOFTWARE\WOW6432Node\WinFsp\Services\apfs"" /f"; Flags: runhidden; RunOnceId: "DeleteLauncher"
@@ -437,6 +439,13 @@ begin
   Run(ExpandConstant('{sys}\net.exe'), 'stop {#ServiceName}');
   Run(ExpandConstant('{sys}\taskkill.exe'), '/F /IM apfs.exe');
   Result := '';
+  { HFSBridge saves and closes its drives before its file is replaced. If it cannot, nothing is replaced. }
+  if FileExists(ExpandConstant('{app}\hfsbridge\hfsbridge.exe')) then
+    if Run(ExpandConstant('{app}\hfsbridge\hfsbridge.exe'), 'unregister') <> 0 then
+    begin
+      Run(ExpandConstant('{sys}\net.exe'), 'start {#ServiceName}');
+      Result := 'The HFS+ service could not be stopped. Eject your Mac drives, then run this setup again.';
+    end;
 end;
 
 { Kip 2'de (1.9.6) setup, eski hizmetin bellekte devrettiği anahtar nesnesinin TEK tutucusudur (Apfs.Windows/KeyHandover.cs):
@@ -494,6 +503,10 @@ begin
   Run(Sc, 'description {#ServiceName} "' + CustomMessage('ServiceDescription') + '"');
   { Beklenmedik çökmede 5 sn sonra yeniden başlat (install.ps1 ile aynı) }
   Run(Sc, 'failure {#ServiceName} reset= 86400 actions= restart/5000/restart/5000/restart/30000');
+  { HFS+ drives have a service of their own. Without it they can still be read, so setup goes on. }
+  Code := Run(ExpandConstant('{app}\hfsbridge\hfsbridge.exe'), 'register');
+  if Code <> 0 then
+    SuppressibleMsgBox(FmtMessage('The service that writes HFS+ drives could not be started (code %1). They will be read-only. Restart the computer and run this setup again.', [IntToStr(Code)]), mbError, MB_OK, IDOK);
   Code := Run(ExpandConstant('{sys}\net.exe'), 'start {#ServiceName}');
   if (Code <> 0) and (Code <> 2) then
     SuppressibleMsgBox(FmtMessage(CustomMessage('ServiceFailed'), [IntToStr(Code)]), mbError, MB_OK, IDOK);

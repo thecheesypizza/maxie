@@ -188,7 +188,8 @@ public static class DiskViewModel
     private static WriteToggleModel? Toggle(DiskStatus d, IGrouping<int, VolumeStatus> g, bool ejectingDisk, IReadOnlySet<string> switching,
         IReadOnlySet<string>? chaining)
     {
-        if (g.Any(v => v.Format is not null) || !g.Any(v => v.State == VolumeStatus.Mounted)) return null;
+        bool bridge = d.Id.StartsWith(DiskStatus.HfsBridgePrefix, StringComparison.Ordinal); // HFS+ that can be written
+        if ((!bridge && g.Any(v => v.Format is not null)) || !g.Any(v => v.State == VolumeStatus.Mounted)) return null;
         bool writable = g.Any(v => v.Writable);
         // Onayda bölümde yazılacak (bağlı) birimler sayılır: kilitli birim dokunulmadan kalır (1.7.0). 1.9.6: tek birimde de —
         // başlık aygıtın adını taşıyabilir, onay hangi birimin yazılacağını her zaman söyler

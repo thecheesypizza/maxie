@@ -46,7 +46,11 @@ public sealed record VolumeStatus(int Index, string Name, string State, string? 
 /// <param name="Writable">Diskin en az bir bölümü yazmaya açık.</param>
 /// <param name="WriteBlockReason">Son "yazmaya izin ver" denemesi reddedildiyse nedeni (sade Türkçe; çok bölümlüde ilk bölümünki,
 /// bölüm başına neden <see cref="VolumeStatus.WriteBlockReason"/>'da).</param>
-public sealed record DiskStatus(string Id, string Device, string Description, List<VolumeStatus> Volumes, bool Writable = false, string? WriteBlockReason = null);
+public sealed record DiskStatus(string Id, string Device, string Description, List<VolumeStatus> Volumes, bool Writable = false, string? WriteBlockReason = null)
+{
+    /// <summary><see cref="Id"/> of a drive that the HFSBridge service reads and writes, followed by the drive number.</summary>
+    public const string HfsBridgePrefix = "HFSBridge:";
+}
 
 /// <summary>Kullanıcıya gösterilecek bildirim. Parola veya dosya içeriği asla içermez.</summary>
 /// <param name="Requested">Kullanıcının istediği işin sonucu (Güvenle çıkar, yazmaya aç/kapat; 1.8.0): tepsi "yalnız önemli
@@ -419,9 +423,17 @@ public static class PipeProtocol
     /// </summary>
     private static bool IsServiceProcess(SafePipeHandle pipe)
     {
+        uint? servicePid = TestServiceProcessId is { } test ? test() : QueryServiceProcessId(ServiceName);
+        return IsServiceProcess(pipe, servicePid);
+    }
+
+    /// <summary>The same check for the pipe of another service.</summary>
+    internal static bool IsPipeOfService(SafePipeHandle pipe, string serviceName) => IsServiceProcess(pipe, QueryServiceProcessId(serviceName));
+
+    private static bool IsServiceProcess(SafePipeHandle pipe, uint? servicePid)
+    {
         if (!GetNamedPipeServerSessionId(pipe, out uint session) || session != (TestServiceSession ?? 0)) return false;
         if (!GetNamedPipeServerProcessId(pipe, out uint serverPid)) return false;
-        uint? servicePid = TestServiceProcessId is { } test ? test() : QueryServiceProcessId(ServiceName);
         if (servicePid is not uint pid || pid == 0 || pid != serverPid) return false;
         return PipeOwner(pipe) is { } owner && (TestServiceOwner is { } expected ? owner == expected
             : owner.IsWellKnown(WellKnownSidType.LocalSystemSid) || owner.IsWellKnown(WellKnownSidType.BuiltinAdministratorsSid));

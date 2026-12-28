@@ -16,7 +16,7 @@
     <value>{0}: {1}</value>
   </data>
   <data name="About.Text" xml:space="preserve">
-    <value>Opens Mac-formatted APFS and HFS+ disks in Windows: read-only by default, optional writing on APFS (experimental). Open source, GPLv3 license.</value>
+    <value>Opens Mac-formatted APFS and HFS+ disks in Windows. HFS+ disks can be written right away, APFS disks after you allow it (experimental). Combines Hashido by Ersin Zorba and HFSBridge by its contributors. Open source, GPLv3 license.</value>
   </data>
   <data name="Action.AllowWriting" xml:space="preserve">
     <value>Allow writing</value>

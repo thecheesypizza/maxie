@@ -25,6 +25,7 @@ internal sealed partial class MountManager
     /// Bağlama Yöneticisi'ne kayıtlı). Eski tepsi göndermez → false = bugünkü doğrudan silme.</param>
     public UnlockResponse SetWritable(string diskKey, int container, bool enable, bool force, bool recycleBin = false)
     {
+        if (BridgeDisk(diskKey) is { } number) return SetWritableBridge(number, container, enable);
         TrackedDisk? disk;
         long epoch;
         for (bool looked = false; ; looked = true)

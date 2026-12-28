@@ -1,7 +1,7 @@
 //! The service: finds Mac volumes, runs one child process for each, and answers the
 //! tray program. A child that crashes takes nothing else down.
 use std::{
-    collections::HashSet,
+    collections::{HashMap, HashSet},
     ffi::c_void,
     fs::File,
     io::{BufRead, BufReader, Error, Read, Result, Seek, SeekFrom, Write},
@@ -236,6 +236,10 @@ impl Mount {
 struct State {
     mounts: Vec<Mount>,
     seen: HashSet<String>,
+    /// Physical drives that were looked at: their number, and whether they are served
+    /// here. All others belong to the APFS service, which must be able to open a drive
+    /// for writing. One drive is never served by both.
+    owned: HashMap<String, (u32, bool)>,
     failed: HashSet<String>,
     /// Letters of drives unplugged while open for writing, with the time in ms.
     lost: Vec<(u8, u128, Instant)>,
@@ -262,6 +266,11 @@ const GONE: &str = "The drive is not connected any more";
 static SERVICE: OnceLock<Service> = OnceLock::new();
 static STOPPING: AtomicBool = AtomicBool::new(false);
 
+/// Whether a drive is served here, from the notes of its Mac partitions: only if there
+/// is at least one and all of them are plain HFS+.
+fn serves<'a>(mut notes: impl Iterator<Item = &'a str>) -> bool {
+    notes.next().is_some_and(str::is_empty) && notes.all(str::is_empty)
+}
 /// The folder for a volume, from its own identifier and size.
 pub fn vault_name(header: &[u8], size: u64) -> Option<String> {
     let id = &header[104..112];
@@ -340,6 +349,7 @@ impl Service {
         let present: HashSet<String> = found.iter().map(Source::key).collect();
         let mut state = self.lock();
         state.seen.retain(|k| present.contains(k));
+        state.owned.retain(|k, _| present.contains(k));
         state.failed.retain(|k| present.contains(k));
         let waking = state.waking();
         let mut deferred = false;
@@ -393,7 +403,14 @@ impl Service {
                 continue;
             }
             match self.examine(&source) {
-                Ok(parts) => {
+                Ok(mut parts) => {
+                    if let Source::Disk(d) = &source {
+                        let mine = serves(parts.iter().map(|p| p.3.as_str()));
+                        if !mine {
+                            parts.clear();
+                        }
+                        state.owned.insert(key.clone(), (d.number, mine));
+                    }
                     for (start, size, vault, note) in parts {
                         let letter = if note.is_empty() {
                             Self::letter(&state).unwrap_or(0)
@@ -837,6 +854,33 @@ impl Service {
             }
             return Ok(out);
         }
+        // For the APFS service, which shows all drives in one window.
+        if verb == "status" {
+            let mut out = String::new();
+            let mut state = self.lock();
+            state
+                .lost
+                .retain(|l| l.2.elapsed() < Duration::from_secs(10));
+            for (number, mine) in state.owned.values() {
+                out += &format!("disk\t{number}\t{}\n", u8::from(*mine));
+            }
+            for (letter, number, _) in &state.lost {
+                out += &format!("lost\t{}\t{number}\n", *letter as char);
+            }
+            for m in &state.mounts {
+                let letter = if m.letter == 0 { '-' } else { m.letter as char };
+                out += &format!(
+                    "volume\t{}\t{letter}\t{}\t{}\t{}\t{}\t{}\n",
+                    m.source.number(),
+                    m.state(),
+                    u8::from(m.enabled()),
+                    m.size,
+                    m.start,
+                    m.note.replace(['\t', '\r', '\n'], " ")
+                );
+            }
+            return Ok(out);
+        }
         // Lets the tests go through sleep without putting the PC to sleep.
         if !self.global && matches!(verb, "sleep" | "wake") {
             self.power(verb == "wake");
@@ -938,6 +982,7 @@ impl Service {
         self.log("Started");
         let mut next = Instant::now();
         let mut offered = None;
+        let menu = self.global && crate::setup::has_tray();
         while !STOPPING.load(Ordering::SeqCst) {
             if Instant::now() >= next {
                 self.scan();
@@ -950,7 +995,7 @@ impl Service {
                 .iter()
                 .filter(|m| m.letter != 0 && matches!(m.state(), "read" | "write"))
                 .fold(0, |all, m| all | 1 << (m.letter - b'A'));
-            if self.global && offered != Some(open) {
+            if menu && offered != Some(open) {
                 if let Err(e) = crate::setup::offer_eject(open) {
                     self.log(&format!("Right-click menu: {e}"));
                 }
@@ -977,7 +1022,7 @@ impl Service {
             unsafe { service_waiting() };
             std::thread::sleep(Duration::from_millis(200));
         }
-        if self.global {
+        if menu {
             let _ = crate::setup::offer_eject(0);
         }
         self.log("Stopped");
@@ -1092,5 +1137,18 @@ pub fn ask(pipe: &str, line: &str) -> Result<String> {
             Err(Error::other(first[6..].to_string()))
         }
         _ => Err(Error::other("The service gave no answer")),
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::serves;
+    #[test]
+    fn serves_only_plain_hfs_drives() {
+        assert!(serves(["", ""].into_iter()));
+        assert!(!serves(std::iter::empty()));
+        assert!(!serves(["", "APFS is not supported"].into_iter()));
+        assert!(!serves(
+            ["Case-sensitive HFS+ is not supported", ""].into_iter()
+        ));
     }
 }

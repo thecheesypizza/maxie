@@ -850,7 +850,7 @@ public sealed partial class AppController : IDisposable
                 return;
             }
         }
-        else if (enable && !await ConfirmAsync(owner, WinText.U("Write.ConfirmHeading"), TrayModel.WriteConfirmText(label, UserSettings.RecycleBin), WinText.U("Action.AllowWriting"), ConfirmTone.Caution)) return;
+        else if (enable && !await ConfirmAsync(owner, WinText.U("Write.ConfirmHeading"), TrayModel.WriteConfirmText(label, UserSettings.RecycleBin && !d.Id.StartsWith(DiskStatus.HfsBridgePrefix, StringComparison.Ordinal)), WinText.U("Action.AllowWriting"), ConfirmTone.Caution)) return;
         await SwitchAsync(d, container, enable, owner);
     }
 

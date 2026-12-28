@@ -17,6 +17,7 @@ internal sealed partial class MountManager
     /// <param name="force">false ise diskte açık dosya veya süren kopyalama varken hiçbir şey yapılmaz, Busy yanıtı döner.</param>
     public UnlockResponse Eject(string diskKey, bool force = false)
     {
+        if (BridgeDisk(diskKey) is { } number) return EjectBridge(number);
         TrackedDisk? disk;
         List<TrackedDisk> others;
         string? recovered;

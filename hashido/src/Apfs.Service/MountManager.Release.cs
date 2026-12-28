@@ -34,6 +34,7 @@ internal sealed partial class MountManager
             foreach (var d in _disks.Values) d.NextResumeCheck = 0;
         }
         RawDiskDevice.ForgetStalled(); // okuması yanıt vermediği için bir süre açılmayan diskler de
+        ReopenBridge();
     }
 
     /// <summary>
