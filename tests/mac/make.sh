@@ -10,19 +10,17 @@ for kind in apfs secret hfs; do
     mkfile -n 512m "$kind.vhd"
     disk=$(hdiutil attach -nomount -imagekey diskimage-class=CRawDiskImage "$kind.vhd" | awk 'NR==1{print $1}')
     name="Mac $kind"
-    if [ "$kind" = hfs ]; then
-        diskutil partitionDisk "$disk" GPT JHFS+ "$name" 100%
-    else
-        diskutil partitionDisk "$disk" GPT %7C3457EF-0000-11AA-AA11-00306543ECAC% %noformat% 100%
+    case $kind in
+    hfs) diskutil partitionDisk "$disk" GPT JHFS+ "$name" 100% ;;
+    apfs) diskutil partitionDisk "$disk" GPT APFS "$name" 100% ;;
+    secret)
+        # Encrypted from its first byte, as when Disk Utility erases a disk as "APFS (Encrypted)"
+        diskutil partitionDisk "$disk" GPT APFS Plain 100%
         part=$(diskutil list "$disk" | awk '/Apple_APFS/{print $NF}')
-        diskutil apfs createContainer "$part"
         container=$(diskutil info -plist "$part" | plutil -extract APFSContainerReference raw -)
-        if [ "$kind" = secret ]; then
-            printf %s "$DISK_PASSWORD" | diskutil apfs addVolume "$container" APFS "$name" -stdinpassphrase
-        else
-            diskutil apfs addVolume "$container" APFS "$name"
-        fi
-    fi
+        diskutil apfs deleteVolume "$(diskutil info -plist /Volumes/Plain | plutil -extract DeviceIdentifier raw -)"
+        printf %s "$DISK_PASSWORD" | diskutil apfs addVolume "$container" APFS "$name" -stdinpassphrase ;;
+    esac
     v="/Volumes/$name"; [ -d "$v" ]
     mdutil -i off "$v" || true
 
