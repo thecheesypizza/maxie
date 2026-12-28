@@ -481,7 +481,7 @@ impl Service {
                     let mut head = vec![0; 4096];
                     file.seek(SeekFrom::Start(0))?;
                     file.read_exact(&mut head)?;
-                    if head[1024..1026] == *b"H+" {
+                    if matches!(&head[1024..1026], b"H+" | b"HX") {
                         parts.push((0, shape.size, 4));
                     }
                 }
@@ -506,8 +506,7 @@ impl Service {
             file.read_exact(&mut sector)?;
             let header = &sector[1024..1536];
             let note = match &header[..2] {
-                b"H+" => "",
-                b"HX" => "Case-sensitive HFS+ is not supported",
+                b"H+" | b"HX" => "",
                 _ => "No readable HFS+ volume found",
             };
             let vault = vault_name(header, size)
@@ -1310,8 +1309,6 @@ mod tests {
         assert!(serves(["", ""].into_iter()));
         assert!(!serves(std::iter::empty()));
         assert!(!serves(["", "APFS is not supported"].into_iter()));
-        assert!(!serves(
-            ["Case-sensitive HFS+ is not supported", ""].into_iter()
-        ));
+        assert!(!serves(["No readable HFS+ volume found", ""].into_iter()));
     }
 }

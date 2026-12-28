@@ -94,7 +94,7 @@ impl Layout {
     fn basics(d: &Disk, h: &[u8]) -> Result<()> {
         check(
             h.len() == 512
-                && h[..4] == *b"H+\0\x04"
+                && crate::hfs::signed(h)
                 && n(h, 4) == 0x80002100
                 && &h[8..12] == SIGNATURE
                 && n(h, 40) == 4096
@@ -172,7 +172,12 @@ impl Layout {
         let cat = read(d, metadata[2][0].0, 512)?;
         let catalog_size = w(&cat, 32);
         let catalog_nodes = n(&cat, 36);
-        check(matches!(catalog_size, 4096 | 8192 | 16384 | 32768) && matches!(cat[51], 0 | 0xcf))?;
+        let kinds: &[u8] = if h[1] == b'X' {
+            &[0xbc, 0xcf]
+        } else {
+            &[0, 0xcf]
+        };
+        check(matches!(catalog_size, 4096 | 8192 | 16384 | 32768) && kinds.contains(&cat[51]))?;
         Ok(Self {
             metadata,
             journal: (start, start + len),

@@ -35,7 +35,7 @@ def main(path):
         end = volume.seek(0, 2)
         volume.seek(1024)
         header = volume.read(512)
-        assert header[:2] == b"H+" and header[8:12] == b"10.0", "Not a new HFS+ volume"
+        assert header[:2] in (b"H+", b"HX") and header[8:12] == b"10.0", "Not a new HFS+ volume"
         block_size, = struct.unpack_from(">I", header, 40)
         info_block, = struct.unpack_from(">I", header, 12)
 

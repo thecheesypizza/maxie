@@ -20,7 +20,8 @@ To see the format of a drive, open **Disk Utility** on a Mac and click the volum
 | Last written by another Windows or Linux program | yes | not yet | Here too, connect the drive to a Mac once and eject it. |
 | Drives with 4096-byte sectors | yes | no | A few large external drives. Writing to them is not built yet. |
 | **APFS** | no | no | The format of all current Macs and of many newer external drives. |
-| Case-sensitive, encrypted, Fusion and Time Machine drives | no | no | HFSBridge does not open them and changes nothing on them. |
+| Case-sensitive | yes | yes | Windows can't tell two names apart that differ only in upper and lower case. A drive with such names in one folder is read-only. |
+| Encrypted, Fusion and Time Machine drives | no | no | HFSBridge does not open them and changes nothing on them. |
 
 ## Install
 

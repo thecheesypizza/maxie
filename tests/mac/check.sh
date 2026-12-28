@@ -38,9 +38,9 @@ if [ "$what" = all ]; then
     if [[ $kind != *new ]]; then
     [ "$(xattr -p com.example.note "$f/report.txt")" = "keep me" ] || fail "attribute of an edited file"
     [ "$(xattr -px com.example.large "$f/untouched.bin" | tr -d ' \n' | wc -c | tr -d ' ')" = 40000 ] || fail "large attribute"
-    [ "$kind" = hfs ] || [ "$f/one.txt" -ef "$f/two.txt" ] || fail "hard link"
+    [[ $kind = hfs || $kind = hfscase ]] || [ "$f/one.txt" -ef "$f/two.txt" ] || fail "hard link"
     [ "$(readlink "$f/link")" = report.txt ] || fail "symbolic link"
-    [ "$kind" = hfs ] || ls -lO "$f/compressed.txt"
+    [[ $kind = hfs || $kind = hfscase ]] || ls -lO "$f/compressed.txt"
     fi
 
     # The Mac goes on working with what Windows wrote

@@ -226,6 +226,10 @@ fn attributes() -> Vec<u8> {
     }
     crate::attributes::sample(8192, 48, &all)
 }
+thread_local! {
+    /// Whether build() makes a volume that tells case apart, as "Case-sensitive, Journaled" does.
+    static EXACT: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
 /// With odd entries, the volume also holds what ordinary Mac drives contain and
 /// Windows or this writer cannot fully handle.
 fn build(odd: bool) -> Vec<u8> {
@@ -248,7 +252,7 @@ fn build(odd: bool) -> Vec<u8> {
     short(&mut head, 32, BS);
     short(&mut head, 34, 516);
     put(&mut head, 36, NODES as u32);
-    head[51] = 0xcf;
+    head[51] = if EXACT.get() { 0xbc } else { 0xcf };
     put(&mut head, 52, 6);
     for (i, at) in [14, 120, 248, BS - 8].into_iter().enumerate() {
         short(&mut head, BS - 2 - 2 * i, at);
@@ -368,7 +372,11 @@ fn build(odd: bool) -> Vec<u8> {
     }
     seal(log);
     let mut h = [0; 512];
-    h[..4].copy_from_slice(b"H+\0\x04");
+    h[..4].copy_from_slice(if EXACT.get() {
+        b"HX\0\x05"
+    } else {
+        b"H+\0\x04"
+    });
     h[8..12].copy_from_slice(b"HFSJ");
     for (at, value) in [
         (4, 0x8000_2100),
@@ -553,6 +561,11 @@ fn power_loss_on_a_plain_volume() -> Result<()> {
     power_loss(false)
 }
 #[test]
+fn power_loss_on_a_case_sensitive_volume() -> Result<()> {
+    EXACT.set(true);
+    power_loss(true)
+}
+#[test]
 fn power_loss_on_an_odd_volume() -> Result<()> {
     power_loss(true)
 }
@@ -623,7 +636,11 @@ fn deleting_removes_mac_extras() -> Result<()> {
 }
 /// Cut the power at every write and flush of a commit.
 fn power_loss(odd: bool) -> Result<()> {
-    let vault = Folder::new(if odd { "odd-cut" } else { "cut" });
+    let vault = Folder::new(match (odd, EXACT.get()) {
+        (_, true) => "exact-cut",
+        (true, _) => "odd-cut",
+        _ => "cut",
+    });
     let mut random = Random(0x1234_5678_9abc_def1);
     {
         let base = build(odd);
@@ -1554,6 +1571,27 @@ fn files_and_folders() -> Result<()> {
     let id = s.create("/archive", false).unwrap();
     s.objects.get_mut(&id).unwrap().modified = 1;
     assert_eq!(s.info(id).unwrap()[4] as i64, -2082844799);
+    Ok(())
+}
+
+/// The tree of a case-sensitive volume has its own order, but Windows sees names as always.
+#[test]
+fn case_sensitive_volume() -> Result<()> {
+    EXACT.set(true);
+    let vault = Folder::new("exact");
+    let drive = Drive::whole(&volume());
+    let mut s = Session::open(drive.disk(), &vault.0)?;
+    // Capitals come first here: "Zoo" before "a.txt".
+    let zoo = s.create("/Zoo", false).unwrap();
+    assert_eq!(s.find("/zOO"), Some(zoo));
+    assert!(s.create("/zoo", false).is_none());
+    s.checkpoint()?;
+    s.rename(zoo, "/zoo", false).unwrap();
+    s.checkpoint()?;
+    let image = drive.live();
+    let s = load(&image, &vault.0)?;
+    assert_eq!(s.objects[&s.find("/ZOO").unwrap()].name, "zoo");
+    assert_eq!(&image[1024..1026], b"HX");
     Ok(())
 }
 
