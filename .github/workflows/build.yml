@@ -18,7 +18,7 @@ concurrency:
 jobs:
   # An empty HFS+ disk, made without Windows and without this app.
   make-disk:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # hfsprogs of 26.04 reports errors on a volume it has just made itself
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
@@ -173,7 +173,7 @@ jobs:
   # Another file system checker and another reader look at what Windows wrote.
   check-disk:
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # hfsprogs of 26.04 reports errors on a volume it has just made itself
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
