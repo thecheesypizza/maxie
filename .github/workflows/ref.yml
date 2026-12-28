@@ -6,8 +6,13 @@ permissions:
   contents: read
 jobs:
   dump:
-    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15-intel]
+        script: [snap.sh, enc.sh]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
-      - run: bash snap.sh
+      - run: bash ${{ matrix.script }}
