@@ -421,6 +421,45 @@ impl Catalog {
         }
         Ok(())
     }
+    /// An HX volume also notes in each folder how many folders are in it, links to folders
+    /// included, and marks the folder as having that number. An H+ volume has neither.
+    pub fn count_folders(&mut self) {
+        let mut inside = BTreeMap::<u32, u32>::new();
+        // The hidden folder with the content of linked files. What is in it is no link.
+        let mut store = 0;
+        for ((parent, name), row) in &self.rows {
+            let k = w(row, 0) + 2;
+            let folder = row.len() == k + 88 && w(row, k) == 1;
+            if folder && *parent == 2 && k > 16 && row[8..16] == [0; 8] {
+                store = n(row, k + 8);
+            }
+            // A Finder alias of a folder has the same type, but not the flag.
+            let link = row.len() == k + 248
+                && w(row, k) == 2
+                && w(row, k + 2) & 0x20 != 0
+                && row[k + 48..k + 56] == *b"fdrpMACS"
+                && *parent != store;
+            if !name.is_empty() && (folder || link) {
+                *inside.entry(*parent).or_insert(0) += 1;
+            }
+        }
+        for row in self.rows.values_mut() {
+            let k = w(row, 0) + 2;
+            if row.len() != k + 88 || w(row, k) != 1 {
+                continue;
+            }
+            let flags = w(row, k + 2);
+            if flags & 0x10 == 0 {
+                short(row, k + 2, flags | 0x10);
+                // Early systems kept the number here, plus 2. Links to the folder use it too.
+                if flags & 0x20 == 0 && n(row, k + 44) > 1 {
+                    put(row, k + 44, 1);
+                }
+            }
+            let count = inside.get(&n(row, k + 8)).copied().unwrap_or(0);
+            put(row, k + 84, count);
+        }
+    }
     #[cfg(test)]
     pub fn build(&self) -> Result<Vec<Vec<u8>>> {
         let size = self.header.len();

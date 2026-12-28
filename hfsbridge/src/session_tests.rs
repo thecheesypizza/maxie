@@ -1618,6 +1618,49 @@ fn case_sensitive_volume() -> Result<()> {
     assert_eq!(&image[1024..1026], b"HX");
     Ok(())
 }
+/// Flags and number of folders inside, as the record of a folder has them.
+fn inside(image: &[u8], id: u32) -> (usize, u32) {
+    use crate::nodes::{n, w};
+    let tree = Catalog::from_disk(
+        &Drive::new(image, usize::MAX).disk(),
+        &catalog(false).map(|(a, n)| ((a * BS) as u64, ((a + n) * BS) as u64)),
+        BS,
+        NODES as u32,
+    );
+    for row in tree.unwrap().all_rows() {
+        let k = w(&row, 0) + 2;
+        if row.len() == k + 88 && n(&row, k + 8) == id {
+            return (w(&row, k + 2), n(&row, k + 84));
+        }
+    }
+    panic!("no folder {id}")
+}
+/// Apple's check calls a case-sensitive volume corrupt when a folder has the wrong number of folders.
+#[test]
+fn case_sensitive_volume_counts_folders() -> Result<()> {
+    EXACT.set(true);
+    let vault = Folder::new("exact-folders");
+    let drive = Drive::whole(&volume());
+    let mut s = Session::open(drive.disk(), &vault.0)?;
+    let a = s.create("/a", true).unwrap();
+    let b = s.create("/a/b", true).unwrap();
+    s.create("/a/file", false).unwrap();
+    s.checkpoint()?;
+    let now = drive.live();
+    assert_eq!(inside(&now, a), (0x10, 1));
+    assert_eq!(inside(&now, b), (0x10, 0));
+    let root = inside(&now, 2);
+    assert_eq!(root.0 & 0x10, 0x10);
+    s.rename(b, "/b", false).unwrap();
+    s.checkpoint()?;
+    let now = drive.live();
+    assert_eq!(inside(&now, a), (0x10, 0));
+    assert_eq!(inside(&now, 2).1, root.1 + 1);
+    s.remove(b).unwrap();
+    s.checkpoint()?;
+    assert_eq!(inside(&drive.live(), 2), root);
+    Ok(())
+}
 
 /// Only macOS replays a journal under its own mark, so writing needs that mark.
 #[test]

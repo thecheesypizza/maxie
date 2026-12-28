@@ -40,7 +40,8 @@ public static class MacFormatter
 
     /// <param name="length">The size of the disk that is meant. Another size: another disk, nothing is done.</param>
     /// <param name="stillThere">Asked right before the first own write: is it still the same device?</param>
-    public static WindowsFormatter.Result Run(int disk, long length, string format, IReadOnlyList<MacPartition> partitions, Func<bool> stillThere)
+    public static WindowsFormatter.Result Run(int disk, long length, string format, IReadOnlyList<MacPartition> partitions,
+        string? password, string? hint, Func<bool> stillThere)
     {
         var cleared = WindowsPowerShell.Run(ClearScript(disk, length), TimeSpan.FromMinutes(3)) is { } r
             ? WindowsFormatter.Parse(r.Output, r.Errors) : new WindowsFormatter.Result(false, null, "Windows did not finish in time.", true);
@@ -50,7 +51,7 @@ public static class MacFormatter
             using (var device = new RawDiskWriter(disk, WriteGrant.ForErasing()))
             {
                 if (device.Length != length || !stillThere()) return new(false, null, "Another disk is connected in its place.", true);
-                MacFormat.Write(device, format, partitions);
+                MacFormat.Write(device, format, partitions, password, hint);
             }
         }
         catch (Exception e) when (e is ApfsException or IOException or ArgumentException)

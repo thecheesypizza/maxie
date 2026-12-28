@@ -122,7 +122,9 @@ public static partial class FullCheck
     /// Walks the file system tree of every snapshot and compares its nodes with the records visible at that transaction. Most nodes are
     /// shared between snapshots: each is read once and remembered by its block.
     /// </summary>
-    private static void CheckSnapshotTrees(ApfsVolume vol, List<ObjectMap.Record> records, List<SnapshotFacts> snapshots, string label, CheckReport r)
+    /// <param name="meta">The volume's own apfs_snap_meta_ext_oid. macOS copies the superblock for the first snapshot before it sets this
+    /// number, so that snapshot has the record but not the number.</param>
+    private static void CheckSnapshotTrees(ApfsVolume vol, List<ObjectMap.Record> records, List<SnapshotFacts> snapshots, ulong meta, string label, CheckReport r)
     {
         var nodes = new Dictionary<ulong, (int Level, ulong[] Children)>();
         foreach (var s in snapshots)
@@ -146,7 +148,7 @@ public static partial class FullCheck
                 foreach (ulong child in node.Children) stack.Push((child, node.Level - 1));
             }
             foreach (var rec in visible.Values)
-                if ((rec.Flags & ApfsConstants.OmapValDeleted) == 0 && !seen.Contains(rec.Oid) && rec.Oid != s.Meta)
+                if ((rec.Flags & ApfsConstants.OmapValDeleted) == 0 && !seen.Contains(rec.Oid) && rec.Oid != s.Meta && rec.Oid != meta)
                 {
                     r.Error(CoreText.T("Check.SnapshotTree", label, s.Xid, rec.Oid));
                     break;

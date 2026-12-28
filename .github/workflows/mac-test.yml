@@ -19,7 +19,7 @@ env:
 jobs:
   make:
     if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'mac-test'
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v7
@@ -108,13 +108,21 @@ jobs:
           Copy-Item disks\apfs.vhd disks\apfsnew.vhd
           tests\format-for-mac.ps1 -Disk disks\apfsnew.vhd -Name 'New APFS Disk' -Format apfs
           tests\mac\write.ps1 -Disk disks\apfsnew.vhd -Expected disks\apfsnew
+      - name: Format a disk as encrypted APFS and write to it
+        id: secretnew
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: |
+          Copy-Item disks\apfs.vhd disks\secretnew.vhd
+          tests\format-for-mac.ps1 -Disk disks\secretnew.vhd -Name 'New Secret Disk' -Format apfs-encrypted -Password $env:DISK_PASSWORD
+          tests\mac\write.ps1 -Disk disks\secretnew.vhd -Expected disks\secretnew -Password $env:DISK_PASSWORD
       - name: Divide disks into partitions
         id: parts
         if: ${{ !cancelled() }}
         shell: pwsh
         run: |
           foreach ($format in 'hfsplus', 'apfs') {
-            'create vdisk file="{0}" maximum=700 type=expandable' -f "$PWD\disks\parts-$format.vhd" | Set-Content make.txt
+            'create vdisk file="{0}" maximum=700 type=fixed' -f "$PWD\disks\parts-$format.vhd" | Set-Content make.txt
             diskpart /s make.txt
             if ($LASTEXITCODE -ne 0) { throw 'diskpart failed' }
             tests\partitions.ps1 -Disk "disks\parts-$format.vhd" -Expected "disks\parts-$format" -Format $format
@@ -128,13 +136,13 @@ jobs:
           compression-level: 1
           retention-days: 2
     outputs:
-      kinds: ${{ steps.apfs.outcome == 'success' && 'apfs' || '' }} ${{ steps.secret.outcome == 'success' && 'secret' || '' }} ${{ steps.hfs.outcome == 'success' && 'hfs' || '' }} ${{ steps.hfscase.outcome == 'success' && 'hfscase' || '' }} ${{ steps.hfsnew.outcome == 'success' && 'hfsnew' || '' }} ${{ steps.apfsnew.outcome == 'success' && 'apfsnew' || '' }} ${{ steps.parts.outcome == 'success' && 'parts-hfsplus parts-apfs' || '' }}
+      kinds: ${{ steps.apfs.outcome == 'success' && 'apfs' || '' }} ${{ steps.secret.outcome == 'success' && 'secret' || '' }} ${{ steps.hfs.outcome == 'success' && 'hfs' || '' }} ${{ steps.hfscase.outcome == 'success' && 'hfscase' || '' }} ${{ steps.hfsnew.outcome == 'success' && 'hfsnew' || '' }} ${{ steps.apfsnew.outcome == 'success' && 'apfsnew' || '' }} ${{ steps.secretnew.outcome == 'success' && 'secretnew' || '' }} ${{ steps.parts.outcome == 'success' && 'parts-hfsplus parts-apfs' || '' }}
 
   # Checks the disks that Windows could finish, also if another one failed
   check:
     needs: write
     if: ${{ !cancelled() && (contains(needs.write.outputs.kinds, 'apfs') || contains(needs.write.outputs.kinds, 'secret') || contains(needs.write.outputs.kinds, 'hfs')) }}
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     timeout-minutes: 12
     env:
       KINDS: ${{ needs.write.outputs.kinds }}
@@ -157,7 +165,7 @@ jobs:
   # Disks with snapshots, written at random by maxie's own code on the Mac itself.
   snapshots:
     if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'mac-test'
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
@@ -166,10 +174,22 @@ jobs:
           dotnet-version: "10.0.404"
       - run: bash tests/mac/snapshots.sh
 
+  # The other way round: snapshots that Time Machine made. On this older system its service can be started by hand.
+  timemachine:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'mac-test'
+    runs-on: macos-15-intel
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.404"
+      - run: bash tests/mac/timemachine.sh
+
   # APFS disks of many sizes, formatted by maxie's own code on the Mac itself. The images take little real space.
   sizes:
     if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'mac-test'
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7

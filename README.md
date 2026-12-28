@@ -15,7 +15,7 @@ Plug in a drive that was formatted on a Mac, and maxie gives it a drive letter l
 - **Writing.** Create, change, rename and delete files. HFS+ drives open for writing right away. APFS drives open read-only until you press **Allow writing**, which first checks the whole drive.
 - **Encrypted APFS.** Enter the password you set on the Mac. It is remembered only if you ask for that.
 - **Format for Windows.** Erases a Mac drive you no longer need and formats it as exFAT or NTFS.
-- **Format for Mac.** Erases an external drive and formats it as HFS+ (Mac OS Extended, Journaled), which every Mac can use, or as APFS, the current format.
+- **Format for Mac.** Erases an external drive and formats it as HFS+ (Mac OS Extended, Journaled), which every Mac can use, or as APFS, the current format, with a password if you want one.
 - **Read-only setting.** One switch that stops maxie from changing any Mac drive.
 - **Easy to spot.** Mac drives have their own icon in File Explorer.
 - **Check for problems, and repair.** Looks for damage on an HFS+ drive without changing it, and offers a repair if the right values follow from the rest of the drive.
@@ -96,7 +96,7 @@ These tests run on GitHub's machines with virtual disks:
 The goal is to do everything the commercial MacDrive does, except SoftRAID. Still missing:
 
 1. Repairing HFS+ drives with heavier damage, such as damaged file lists (wrong counts and space maps can be repaired)
-2. Formatting as encrypted APFS, and changing the partitions of a drive without erasing it
+2. Changing the partitions of a drive without erasing it
 3. Apple RAID
 4. Formatting drives with 4096-byte sectors for a Mac
 5. Telling Time Machine about files changed in Windows

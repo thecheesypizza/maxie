@@ -9,7 +9,7 @@ using Apfs.Write;
 namespace Apfs.Format;
 
 /// <summary>
-/// Makes an APFS container with one empty, unencrypted volume whose names ignore case, as Disk Utility does. The layout and all
+/// Makes an APFS container with one empty volume, encrypted or not, whose names ignore case, as Disk Utility does. The layout and all
 /// values follow disks that Apple's newfs_apfs made: checkpoint 1 is the bare container, checkpoint 2 adds the volume.
 /// </summary>
 public static class ApfsFormat
@@ -78,13 +78,17 @@ public static class ApfsFormat
 
     /// <param name="volume">The partition, or a whole disk without partitions. Its length must be a multiple of 4096.</param>
     /// <param name="now">Time in UTC.</param>
-    public static void Write(IWritableBlockDevice volume, string name, DateTime now, Guid containerId, Guid volumeId)
+    /// <param name="password">Null: not encrypted.</param>
+    /// <param name="hint">Shown to anyone who has the disk.</param>
+    public static void Write(IWritableBlockDevice volume, string name, DateTime now, Guid containerId, Guid volumeId,
+        string? password = null, string? hint = null)
     {
         if (volume.Length % Block != 0 || volume.Length is < MinimumLength or > MaximumLength)
             throw new ArgumentException("This size is not possible for an APFS container");
         string label = VolumeName(name);
         long time = (now - DateTime.UnixEpoch).Ticks * 100;
         var p = new Plan(volume.Length);
+        using var keys = password is null ? null : new ApfsKeys(containerId, volumeId, password, hint);
 
         void Put(ulong block, byte[] data) => volume.Write((long)block * Block, data);
 
@@ -94,15 +98,25 @@ public static class ApfsFormat
 
         // ---- Blocks after the pool: the container's object map of checkpoint 1, then what checkpoint 2 adds
         ulong map1 = p.MainBase, tree1 = map1 + 1, volumeMap = map1 + 2, volumeTree = map1 + 3, extents = map1 + 4, snapshots = map1 + 5,
-            files = map1 + 6, super = map1 + 7, map2 = map1 + 8, tree2 = map1 + 9, end = map1 + 10;
+            files = map1 + 6, super = map1 + 7, map2 = map1 + 8, tree2 = map1 + 9, volumeBag = map1 + 10,
+            containerBag = map1 + 11, end = map1 + (keys is null ? 10ul : 12);
         Put(map1, ObjectMap(map1, 1, tree1, managed: true));
         Put(tree1, Tree(OmapTree, tree1, 1, 0x12, []));
         Put(volumeMap, ObjectMap(volumeMap, 2, volumeTree, managed: false));
-        Put(volumeTree, Tree(OmapTree, volumeTree, 2, 0x12, [MapRecord(RootTreeOid, files)]));
+        Put(volumeTree, Tree(OmapTree, volumeTree, 2, 0x12, [MapRecord(RootTreeOid, files, encrypted: keys is not null)]));
         Put(extents, Tree(ExtentTree, extents, 2, 0x52, []));
         Put(snapshots, Tree(SnapshotTree, snapshots, 2, 0x52, []));
-        Put(files, Tree(FileTree, RootTreeOid, 2, 0x42, RootFolders(time)));
-        Put(super, VolumeSuperblock(label, volumeId, time, volumeMap, extents, snapshots));
+        var tree = Tree(FileTree, RootTreeOid, 2, 0x42, RootFolders(time, encrypted: keys is not null));
+        if (keys is not null)
+        {
+            U32(tree, 24, ApfsConstants.ObjEncrypted | Bin.U32(tree, 24));
+            using var crypto = keys.Crypto();
+            crypto.EncryptBlock(Seal(tree), files); // the checksum is that of the readable block
+            Put(volumeBag, keys.VolumeBag(volumeBag, 2));
+            Put(containerBag, keys.ContainerBag(containerBag, 2, volumeBag));
+        }
+        Put(files, tree);
+        Put(super, VolumeSuperblock(label, volumeId, time, volumeMap, extents, snapshots, encrypted: keys is not null));
         Put(map2, ObjectMap(map2, 2, tree2, managed: true));
         Put(tree2, Tree(OmapTree, tree2, 2, 0x12, [MapRecord(VolumeOid, super)]));
 
@@ -188,11 +202,12 @@ public static class ApfsFormat
 
         // ---- The superblocks make it a container, the one at the very start last
         ulong sums1 = 7 + p.Cibs + p.Cabs;                                             // blocks sealed so far, kept as a statistic
-        ulong sums2 = sums1 + 12 + (ulong)(lastCib - firstCib + 1) + (p.Cabs > 0 ? 1ul : 0);
-        Put(p.DescBase + 1, Superblock(p, 1, containerId, map1, 0, used1, sums1));
-        Put(p.DescBase + 3, Superblock(p, 2, containerId, map2, used1, used2, sums2));
+        ulong sums2 = sums1 + 12 + (ulong)(lastCib - firstCib + 1) + (p.Cabs > 0 ? 1ul : 0) + (keys is null ? 0ul : 2);
+        ulong locker = keys is null ? 0 : containerBag;
+        Put(p.DescBase + 1, Superblock(p, 1, containerId, map1, 0, used1, sums1, 0));
+        Put(p.DescBase + 3, Superblock(p, 2, containerId, map2, used1, used2, sums2, locker));
         volume.Flush();
-        Put(0, Superblock(p, 2, containerId, map2, used1, used2, sums2 + 3));
+        Put(0, Superblock(p, 2, containerId, map2, used1, used2, sums2 + 3, locker));
         volume.Flush();
     }
 
@@ -353,7 +368,7 @@ public static class ApfsFormat
         return Seal(b);
     }
 
-    private static byte[] Superblock(Plan p, ulong xid, Guid id, ulong objectMap, uint dataIndex, uint dataLength, ulong sums)
+    private static byte[] Superblock(Plan p, ulong xid, Guid id, ulong objectMap, uint dataIndex, uint dataLength, ulong sums, ulong keyLocker)
     {
         var b = New(1, xid, ApfsConstants.ObjEphemeral | ApfsConstants.TypeNxSuperblock);
         "NXSB"u8.CopyTo(b.AsSpan(32));
@@ -368,6 +383,7 @@ public static class ApfsFormat
         U32(b, 180, p.MaxVolumes);
         if (xid > 1) U64(b, 184, VolumeOid);
         U64(b, 984, sums);
+        if (keyLocker != 0) { U64(b, 1264, ApfsConstants.NxCryptoSw); U64(b, 1296, keyLocker); U64(b, 1304, 1); }
         U64(b, 1312, 8ul << 32 | 4 << 16 | 1); // ephemeral objects: at least 8 blocks, 4 per volume, version 1
         return Seal(b);
     }
@@ -381,10 +397,10 @@ public static class ApfsFormat
         return Seal(b);
     }
 
-    private static (byte[], byte[]) MapRecord(ulong oid, ulong at)
+    private static (byte[], byte[]) MapRecord(ulong oid, ulong at, bool encrypted = false)
     {
         var k = new byte[16]; U64(k, 0, oid); U64(k, 8, 2);
-        var v = new byte[16]; U32(v, 4, Block); U64(v, 8, at);
+        var v = new byte[16]; if (encrypted) U32(v, 0, ApfsConstants.OmapValEncrypted); U32(v, 4, Block); U64(v, 8, at);
         return (k, v);
     }
 
@@ -402,16 +418,23 @@ public static class ApfsFormat
     }
 
     /// <summary>The top folder and the hidden folder where a Mac keeps deleted files that are still open.</summary>
-    private static List<(byte[], byte[])> RootFolders(long time)
+    private static List<(byte[], byte[])> RootFolders(long time, bool encrypted)
     {
         const string root = "root", hidden = "private-dir";
-        return // folder entries in the order of their hashes
+        List<(byte[], byte[])> records = // folder entries in the order of their hashes
         [
             (Records.DrecKey(1, hidden, hashed: true, caseInsensitive: true), Records.DrecVal(3, time, DirEntryType.Directory)),
             (Records.DrecKey(1, root, hashed: true, caseInsensitive: true), Records.DrecVal(2, time, DirEntryType.Directory)),
             (Records.Key(2, JType.Inode), Folder(2, 0x41ED, root, time)),
             (Records.Key(3, JType.Inode), Folder(3, 0x41A4, hidden, time)),
         ];
+        if (encrypted)
+        {
+            // All files use the volume's one key, which this record stands for: used once, no key of its own
+            var one = new byte[24]; U32(one, 0, 1);
+            records.Add((Records.Key(4, JType.CryptoState), one));
+        }
+        return records;
     }
 
     private static byte[] Folder(ulong id, ushort mode, string name, long time)
@@ -427,7 +450,7 @@ public static class ApfsFormat
         return v;
     }
 
-    private static byte[] VolumeSuperblock(string name, Guid id, long time, ulong objectMap, ulong extents, ulong snapshots)
+    private static byte[] VolumeSuperblock(string name, Guid id, long time, ulong objectMap, ulong extents, ulong snapshots, bool encrypted)
     {
         const uint physicalTree = ApfsConstants.ObjPhysical | ApfsConstants.TypeBTree;
         var b = New(VolumeOid, 2, ApfsConstants.TypeFs);
@@ -440,7 +463,7 @@ public static class ApfsFormat
         U64(b, 128, objectMap); U64(b, 136, RootTreeOid); U64(b, 144, extents); U64(b, 152, snapshots);
         U64(b, 176, 16); // first number for a file
         id.TryWriteBytes(b.AsSpan(240), bigEndian: true, out _);
-        U64(b, 256, (ulong)time); U64(b, 264, ApfsConstants.ApfsFsUnencrypted);
+        U64(b, 256, (ulong)time); U64(b, 264, encrypted ? ApfsConstants.ApfsFsOneKey : ApfsConstants.ApfsFsUnencrypted);
         "maxie"u8.CopyTo(b.AsSpan(272)); U64(b, 304, (ulong)time); U64(b, 312, 2);
         Encoding.UTF8.GetBytes(name, b.AsSpan(704, 255));
         U32(b, 960, 3); // next document number

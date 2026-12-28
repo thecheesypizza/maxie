@@ -32,9 +32,10 @@ public static class HfsCheck
     }
 
     private const uint RootParent = 1, Root = 2, ExtentsId = 3, CatalogId = 4, BadBlocksId = 5, AllocationId = 6, StartupId = 7, AttributesId = 8, FirstUserId = 16;
+    private const uint HasFolderCount = 0x10;
     private const byte Data = 0, Resource = 0xFF;
 
-    private readonly record struct Item(uint Parent, int NameHash, bool Folder, uint Valence, ulong Record = 0);
+    private readonly record struct Item(uint Parent, int NameHash, bool Folder, uint Valence, ulong Record = 0, ushort Flags = 0, uint Folders = 0);
 
     private sealed class Checker(IBlockDevice partition, CheckReport r, HfsFixes? fixes, Action<string> progress, CancellationToken cancel)
     {
@@ -78,8 +79,8 @@ public static class HfsCheck
         private readonly Dictionary<(uint Id, byte Fork), List<(uint Start, HfsExtent[] Extents)>> _overflow = [];
         private readonly Dictionary<uint, Item> _items = [];
         private readonly Dictionary<uint, Item> _threads = [];
-        private readonly Dictionary<uint, uint> _children = [];
-        private uint _files, _folders;
+        private readonly Dictionary<uint, uint> _children = [], _foldersIn = [];
+        private uint _files, _folders, _linkStore;
         private bool _catalogWhole;
 
         public void Run()
@@ -487,8 +488,12 @@ public static class HfsCheck
             }
             uint id = Be.U32(value, 8);
             bool folder = type == 1;
-            if (!_items.TryAdd(id, new Item(parent, NameHash(key, 4), folder, folder ? Be.U32(value, 4) : 0, _recordAt))) r.Error($"Two items have the number {id}.");
+            if (!_items.TryAdd(id, new Item(parent, NameHash(key, 4), folder, folder ? Be.U32(value, 4) : 0, _recordAt, Be.U16(value, 2), folder ? Be.U32(value, 84) : 0))) r.Error($"Two items have the number {id}.");
             _children[parent] = _children.GetValueOrDefault(parent) + 1;
+            // The hidden folder with the content of linked files comes before what is in it. That is no link, and neither is a Finder alias of a folder.
+            if (folder && parent == Root && key.Length >= 14 && !key.Slice(6, 8).ContainsAnyExcept((byte)0)) _linkStore = id;
+            if (folder || (Be.U16(value, 2) & 0x20) != 0 && value.Slice(48, 8).SequenceEqual("fdrpMACS"u8) && parent != _linkStore)
+                _foldersIn[parent] = _foldersIn.GetValueOrDefault(parent) + 1;
             if (folder) { if (id != Root) _folders++; return; }
             _files++;
             Fork(id, Data, HfsCatalog.DataFork(value), $"file {id}");
@@ -508,6 +513,17 @@ public static class HfsCheck
                 if (!_threads.Remove(id, out var t)) r.Error($"Item {id} has no thread record.");
                 else if (t.Folder != item.Folder || t.Parent != item.Parent || t.NameHash != item.NameHash) r.Error($"The thread record of item {id} does not match.");
                 if (item.Folder && _children.GetValueOrDefault(id) is var n && n != item.Valence) Mend($"Folder {id} says it has {item.Valence} items, it has {n}.", f => Put(f, _catalogFile!, item.Record + 4, n));
+                // Only HX volumes also count the folders in a folder, links to folders included
+                if (!item.Folder || raw[1] != (byte)'X') continue;
+                uint inside = _foldersIn.GetValueOrDefault(id);
+                if ((item.Flags & HasFolderCount) == 0)
+                    Mend($"Folder {id} is not marked as counting the folders in it.", f =>
+                    {
+                        Put(f, _catalogFile!, item.Record, 1u << 16 | item.Flags | HasFolderCount);
+                        Put(f, _catalogFile!, item.Record + 84, inside);
+                    });
+                else if (item.Folders != inside)
+                    Mend($"Folder {id} says it has {item.Folders} folders, it has {inside}.", f => Put(f, _catalogFile!, item.Record + 84, inside));
             }
             foreach (uint id in _threads.Keys) r.Error($"A thread record belongs to item {id}, which does not exist.");
             if (_files != _h.FileCount) MendHeader($"The header says {_h.FileCount} files, there are {_files}.", 32, _files);

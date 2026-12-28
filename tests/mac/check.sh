@@ -18,7 +18,7 @@ fsck() {
     if [[ $kind = hfs* ]]; then sudo fsck_hfs -fn "${part/disk/rdisk}" || fail "fsck_hfs $1"; return; fi
     # GitHub's Macs cannot check an encrypted container by its partition ("failed to enable crypto I/O mode").
     # Unlocked and by its volume they can, and that check covers the container as well.
-    if [ "$kind" != secret ]; then sudo fsck_apfs -n "${part/disk/rdisk}" || fail "fsck_apfs $1"
+    if [[ $kind != secret* ]]; then sudo fsck_apfs -n "${part/disk/rdisk}" || fail "fsck_apfs $1"
     else
         printf %s "$DISK_PASSWORD" | diskutil apfs unlockVolume "$volume" -nomount -stdinpassphrase || fail "unlock $1"
         diskutil verifyVolume "$volume" || fail "verifyVolume $1"

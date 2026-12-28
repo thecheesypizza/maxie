@@ -608,7 +608,7 @@ public static partial class FullCheck
             r.Error(CoreText.T("Check.OmapRecordUnused", label, oid), kind);
         }
 
-        if (snapshots.Count > 0) CheckSnapshotTrees(vol, records, snapshots, label, r);
+        if (snapshots.Count > 0) CheckSnapshotTrees(vol, records, snapshots, Bin.U64(apsb, 1000), label, r);
         CheckFsTree(c, vol, label, phys, snapshots.Count > 0, r);
     }
 
