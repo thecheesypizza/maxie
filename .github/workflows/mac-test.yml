@@ -19,7 +19,7 @@ env:
 jobs:
   make:
     if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'mac-test'
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v7
@@ -142,7 +142,7 @@ jobs:
   check:
     needs: write
     if: ${{ !cancelled() && (contains(needs.write.outputs.kinds, 'apfs') || contains(needs.write.outputs.kinds, 'secret') || contains(needs.write.outputs.kinds, 'hfs')) }}
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     timeout-minutes: 12
     env:
       KINDS: ${{ needs.write.outputs.kinds }}
@@ -165,7 +165,7 @@ jobs:
   # Disks with snapshots, written at random by maxie's own code on the Mac itself.
   snapshots:
     if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'mac-test'
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
@@ -189,7 +189,7 @@ jobs:
   # APFS disks of many sizes, formatted by maxie's own code on the Mac itself. The images take little real space.
   sizes:
     if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'mac-test'
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
