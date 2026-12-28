@@ -75,6 +75,14 @@ function Compare-Files([string]$Root) {
     "$count files compared, $($wrong.Count) problems" | Out-Host
     if ($wrong) { $wrong | Select-Object -First 30 | Out-Host; throw 'The files on the drive are not as expected' }
 }
+# maxie's own check for damage; a disk that can be written is closed meanwhile and opened again
+function Test-Structure($x) {
+    if ($x.V.format -ne 'hfs+') { return $x }
+    $r = Send-Request @{ op = 'check-disk'; disk = $x.Disk }
+    "Check: $($r.message)" | Out-Host
+    if (-not $r.ok -or $r.message -notmatch '^No problems found') { throw 'The check did not pass' }
+    return Wait-For 'the volume after the check' { param($f) $f -and $f.V.mountPoint -and $f.V.writable -eq $x.V.writable }
+}
 # One set of changes, made to the drive and to the folder
 function Update-Files([string]$Root, [byte[]]$Big) {
     $mac = Join-Path $Root 'From Mac'; $win = Join-Path $Root 'From Windows'
@@ -105,6 +113,7 @@ try {
     "$($x.Disk) '$($x.V.name)' as $($x.V.mountPoint), format $($x.V.format ?? 'apfs')" | Out-Host
     $root = $x.V.mountPoint.TrimEnd('\') + '\'
     Compare-Files $root
+    $x = Test-Structure $x
     if ($ReadOnly) {
         if ($x.V.writable -or -not $x.V.writeBlockReason) { throw 'The disk must be read-only, with a reason' }
         "Read-only: $($x.V.writeBlockReason)" | Out-Host
@@ -123,6 +132,7 @@ try {
     "--- Attached again" | Out-Host
     $x = Open-Disk
     Compare-Files ($x.V.mountPoint.TrimEnd('\') + '\')
+    $x = Test-Structure $x
     Close-Disk $x
 }
 catch {

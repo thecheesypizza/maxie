@@ -165,6 +165,18 @@ internal sealed class DiskList
                 finally { details.Busy = false; }
             };
             actions.Children.Insert(0, details);
+            if (d.Volumes.Any(v => v.Format == VolumeStatus.HfsPlus))
+            {
+                var check = new ActionButton("Check for problems", ButtonKind.Quiet) { Context = m.Title, BusyText = "Checking…", IsEnabled = !m.Ejecting };
+                check.Invoked += async () =>
+                {
+                    if (check.Busy) return;
+                    check.Busy = true;
+                    try { await _app.CheckDiskAsync(d, Owner()); }
+                    finally { check.Busy = false; }
+                };
+                actions.Children.Insert(1, check);
+            }
         }
         if (m.Checking) actions.Children.Add(new ActionButton(m.CheckingText, ButtonKind.Quiet) { BusyText = m.CheckingText, Busy = true }); // en sağda
         if (actions.Children.Count > 0) block.Children.Add(Right(actions));

@@ -68,6 +68,23 @@ try {
     '--- Details'; $r.message; '---'
     if (-not $r.ok -or $r.message -notmatch ' free of ' -or $r.message -notmatch 'Model: ') { throw 'The disk details are incomplete' }
 
+    if ($x.V.format -eq 'hfs+') {
+        $s = [IO.File]::Open("$($root)check.txt", 'Create', 'ReadWrite', 'None')
+        $r = Send-Request @{ op = 'check-disk'; disk = $x.Disk }
+        if ($r.ok) { throw 'The disk was checked while a file was open for writing' }
+        "Not checked with an open file: $($r.message)"
+        $s.Close()
+        foreach ($try in 1..15) {
+            $r = Send-Request @{ op = 'check-disk'; disk = $x.Disk }
+            if ($r.ok) { break }
+            Start-Sleep 2
+        }
+        "--- Check"; $r.message; '---'
+        if (-not $r.ok -or $r.message -notmatch '^No problems found') { throw 'The check did not pass' }
+        $x = Wait-For 'the volume after the check' { param($f) $f -and $f.V.writable -and $f.V.mountPoint }
+        $root = $x.V.mountPoint.TrimEnd('\') + '\'
+    }
+
     $s = [IO.File]::Open("$($root)setting.txt", 'Create', 'ReadWrite', 'None')
     $r = Send-Request @{ op = 'set-read-only'; enable = $true }
     if ($r.ok) { throw 'The setting was accepted while a file was open for writing' }
