@@ -185,14 +185,10 @@ impl Search {
         }
     }
     /// Up to `most` free blocks in one piece, at least `least`.
-    pub fn take(&mut self, map: &[u8], least: u32, most: u32) -> Option<(u32, u32)> {
+    pub fn take(&mut self, map: &[u8], total: u32, least: u32, most: u32) -> Option<(u32, u32)> {
         let free = |b: u32| map[b as usize / 8] & (128 >> (b % 8)) == 0;
         loop {
-            let end = if self.around {
-                self.begin
-            } else {
-                map.len() as u32 * 8
-            };
+            let end = if self.around { self.begin } else { total };
             while self.at < end {
                 if self.at % 8 == 0 && map[self.at as usize / 8] == 255 {
                     self.at += 8;
@@ -233,7 +229,7 @@ fn search_gives_each_block_once() -> Result<()> {
     map[63] = 1;
     let mut seen = std::collections::BTreeSet::new();
     let mut search = Search::new(200);
-    while let Some((start, len)) = search.take(&map, 3, 16) {
+    while let Some((start, len)) = search.take(&map, 512, 3, 16) {
         assert!((3..=16).contains(&len));
         for b in start..start + len {
             assert!(map[b as usize / 8] & (128 >> (b % 8)) == 0 && seen.insert(b));
@@ -241,7 +237,14 @@ fn search_gives_each_block_once() -> Result<()> {
     }
     // All but the used ones and the two free blocks in front of the pair in byte 11.
     assert_eq!(seen.len(), 512 - 12 - 2);
-    assert!(search.take(&map, 3, 16).is_none());
+    assert!(search.take(&map, 512, 3, 16).is_none());
+    // Never a block behind the last one, whose bits share its byte.
+    let mut search = Search::new(500);
+    let mut last = 0;
+    while let Some((start, len)) = search.take(&map, 506, 1, 16) {
+        last = last.max(start + len);
+    }
+    assert_eq!(last, 506);
     Ok(())
 }
 #[test]

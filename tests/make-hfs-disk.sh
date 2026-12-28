@@ -4,7 +4,7 @@
 set -eu
 work=$(mktemp -d)
 truncate -s 256M "$work/disk"
-# HFSBridge writes only to volumes whose number of 4 KB blocks is a multiple of 8, so whole megabytes
+# A multiple of 8 blocks. The disks made on a Mac (tests/mac) and session_tests.rs have other counts.
 sgdisk -n 1:2048:+254M -t 1:AF00 -c 1:Spare "$work/disk" > "$work/log"
 first=$(sgdisk -i 1 "$work/disk" | awk '/First sector/{print $3}')
 last=$(sgdisk -i 1 "$work/disk" | awk '/Last sector/{print $3}')

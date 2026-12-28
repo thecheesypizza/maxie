@@ -61,6 +61,14 @@ pub(crate) fn pack(b: &mut [u8], rows: &[Vec<u8>]) -> Result<()> {
     }
     check(records(b)? == rows)
 }
+/// Free blocks in the allocation map. The last byte can hold bits behind the last block.
+pub(crate) fn free_blocks(map: &[u8], total: u32) -> u32 {
+    let (whole, rest) = map.split_at((total / 8) as usize);
+    let beyond = 0xffu8.checked_shr(total % 8).unwrap_or(0);
+    let zeros = |sum: u32, b: &u8| sum + b.count_zeros();
+    let last = rest.first().filter(|_| total % 8 != 0);
+    whole.iter().fold(0, zeros) + last.map_or(0, |b| (b | beyond).count_zeros())
+}
 /// Take the next free block of the allocation map.
 pub(crate) fn allocate(bitmap: &mut [u8], total: u32, hint: u32) -> Result<u32> {
     check(hint > 0 && hint < total && bitmap.len() * 8 >= total as usize)?;
@@ -77,6 +85,14 @@ pub(crate) fn allocate(bitmap: &mut [u8], total: u32, hint: u32) -> Result<u32> 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn free_blocks_ends_at_the_last_block() {
+        let map = [0x80, 0x0f, 0b1000_0001];
+        assert_eq!(free_blocks(&map, 24), 7 + 4 + 6);
+        assert_eq!(free_blocks(&map, 22), 7 + 4 + 5);
+        assert_eq!(free_blocks(&map, 17), 7 + 4);
+        assert_eq!(free_blocks(&map[..2], 16), 7 + 4);
+    }
     #[test]
     fn leaf_roundtrip() {
         let mut b = vec![0; 512];

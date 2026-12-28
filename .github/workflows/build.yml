@@ -102,12 +102,12 @@ jobs:
           cargo build --release --locked --bin hfsbridge
           if ($LASTEXITCODE -ne 0) { throw "cargo build exit code $LASTEXITCODE" }
 
-      - name: Test which drives HFSBridge takes
+      - name: Test HFSBridge on volumes in memory, with power losses
         shell: pwsh
         working-directory: hfsbridge
         run: |
           $env:PATH = "${env:ProgramFiles(x86)}\WinFsp\bin;$env:PATH"
-          cargo test --release --locked --bin hfsbridge serves_only_plain_hfs_drives
+          cargo test --release --locked --bin hfsbridge -- serves_only_plain_hfs_drives session:: nodes:: early:: direct::
           if ($LASTEXITCODE -ne 0) { throw "cargo test exit code $LASTEXITCODE" }
 
       - name: Build the setup
