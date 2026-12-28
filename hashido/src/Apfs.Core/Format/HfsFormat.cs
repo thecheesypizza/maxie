@@ -23,6 +23,7 @@ public static class HfsFormat
     {
         if (volume.Length % (8 * Block) != 0 || volume.Length is < MinimumLength or > MaximumLength)
             throw new ArgumentException("This size is not possible for an HFS+ volume");
+        if (volume.SectorSize is not (512 or Block)) throw new ArgumentException("This sector size is not possible");
         if (volumeId == 0) throw new ArgumentException("The volume id must not be 0");
         string label = VolumeName(name);
         uint total = (uint)(volume.Length / Block);
@@ -133,15 +134,16 @@ public static class HfsFormat
         b.U64(44, (ulong)size);
         volume.Write((long)infoAt * Block, info);
 
+        uint sector = (uint)volume.SectorSize;
         // The journal itself has the byte order of the Mac that uses it
         var head = new byte[Block];
         void U32(int o, uint v) => BinaryPrimitives.WriteUInt32LittleEndian(head.AsSpan(o), v);
         void U64(int o, ulong v) => BinaryPrimitives.WriteUInt64LittleEndian(head.AsSpan(o), v);
         U32(0, 0x4A4E4C78); U32(4, 0x12345678);
-        U64(8, 512); U64(16, 512); // begin and end: empty
+        U64(8, sector); U64(16, sector); // begin and end: empty
         U64(24, (ulong)size);
-        U32(32, (uint)(Math.Clamp(size / 32, 128 << 10, 3 << 20) / 32 / 512 * 512)); // block list of one transaction
-        U32(40, 512);
+        U32(32, (uint)(Math.Clamp(size / 32, 128 << 10, 3 << 20) / 32 / sector * sector)); // block list of one transaction, in whole sectors
+        U32(40, sector); // the journal counts in sectors of the drive
         uint sum = 0;
         for (int i = 0; i < 44; i++) sum = (sum << 8) ^ (sum + head[i]);
         U32(36, ~sum);

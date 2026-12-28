@@ -4,8 +4,12 @@
 set -eu
 work=$(mktemp -d)
 case $1 in
-*.img) # by make-hfs-4k-disk.sh, which always puts the partition here
-    dd if="$1" of="$work/part.hfs" bs=1M skip=1 count=254 status=none ;;
+*.img) # with 4096-byte sectors
+    loop=$(sudo losetup --find --show --read-only --sector-size 4096 "$1")
+    first=$(sudo sgdisk -i "${4:-1}" "$loop" | awk '/First sector/{print $3}')
+    last=$(sudo sgdisk -i "${4:-1}" "$loop" | awk '/Last sector/{print $3}')
+    sudo losetup --detach "$loop"
+    dd if="$1" of="$work/part.hfs" bs=4096 skip="$first" count=$((last - first + 1)) status=none ;;
 *)
     qemu-img convert -f vpc -O raw "$1" "$work/disk"
     first=$(sgdisk -i "${4:-1}" "$work/disk" | awk '/First sector/{print $3}')

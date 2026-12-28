@@ -100,9 +100,8 @@ The goal is to do everything the commercial MacDrive does, except SoftRAID. Stil
 1. Repairing HFS+ drives with heavier damage, such as damaged file lists (wrong counts and space maps can be repaired)
 2. Changing the partitions of a drive without erasing it
 3. Writing to Apple RAID sets
-4. Formatting drives with 4096-byte sectors for a Mac
-5. Telling Time Machine about files changed in Windows
-6. HFS+ defragmentation, and Mac CDs and DVDs
+4. Telling Time Machine about files changed in Windows
+5. HFS+ defragmentation, and Mac CDs and DVDs
 
 ## Privacy
 

@@ -4,7 +4,7 @@
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd); bad=0
 fail() { echo "FAILED: $*"; bad=1; }
-out=$(hdiutil attach -nomount -imagekey diskimage-class=CRawDiskImage "$1") || exit 1
+out=$(hdiutil attach -nomount -imagekey diskimage-class=CRawDiskImage -blocksize "${DISK_SECTOR:-512}" "$1") || exit 1
 echo "$out"; disk=$(awk 'NR==1{print $1}' <<< "$out")
 sudo gpt -r show "$disk"
 parts=$(awk '/Apple_HFS|Apple_APFS/{print $1}' <<< "$out")

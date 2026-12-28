@@ -127,6 +127,24 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw 'diskpart failed' }
             tests\partitions.ps1 -Disk "disks\parts-$format.vhd" -Expected "disks\parts-$format" -Format $format
           }
+      - name: Format disks with 4096-byte sectors and write to them
+        id: large
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: |
+          tests\large-sectors.ps1 -Empty 300MB -Disk large.vhdx
+          tests\format-for-mac.ps1 -Disk large.vhdx -Name 'Large Sectors'
+          tests\write-hfs-disk.ps1 -Disk large.vhdx -Expected disks\hfslargenew
+          tests\large-sectors.ps1 -Image disks\hfslargenew.img -Disk large.vhdx -Back
+          tests\format-for-mac.ps1 -Disk large.vhdx -Name 'Large Sectors' -Format apfs
+          tests\mac\write.ps1 -Disk large.vhdx -Expected disks\apfslargenew
+          tests\large-sectors.ps1 -Image disks\apfslargenew.img -Disk large.vhdx -Back
+          tests\format-for-mac.ps1 -Disk large.vhdx -Name 'Large Secret' -Format apfs-encrypted -Password $env:DISK_PASSWORD
+          tests\mac\write.ps1 -Disk large.vhdx -Expected disks\secretlargenew -Password $env:DISK_PASSWORD
+          tests\large-sectors.ps1 -Image disks\secretlargenew.img -Disk large.vhdx -Back
+          tests\large-sectors.ps1 -Empty 700MB -Disk large-parts.vhdx
+          tests\partitions.ps1 -Disk large-parts.vhdx -Expected disks\parts-large
+          tests\large-sectors.ps1 -Image disks\parts-large.img -Disk large-parts.vhdx -Back
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
@@ -136,7 +154,7 @@ jobs:
           compression-level: 1
           retention-days: 2
     outputs:
-      kinds: ${{ steps.apfs.outcome == 'success' && 'apfs' || '' }} ${{ steps.secret.outcome == 'success' && 'secret' || '' }} ${{ steps.hfs.outcome == 'success' && 'hfs' || '' }} ${{ steps.hfscase.outcome == 'success' && 'hfscase' || '' }} ${{ steps.hfsnew.outcome == 'success' && 'hfsnew' || '' }} ${{ steps.apfsnew.outcome == 'success' && 'apfsnew' || '' }} ${{ steps.secretnew.outcome == 'success' && 'secretnew' || '' }} ${{ steps.parts.outcome == 'success' && 'parts-hfsplus parts-apfs' || '' }}
+      kinds: ${{ steps.apfs.outcome == 'success' && 'apfs' || '' }} ${{ steps.secret.outcome == 'success' && 'secret' || '' }} ${{ steps.hfs.outcome == 'success' && 'hfs' || '' }} ${{ steps.hfscase.outcome == 'success' && 'hfscase' || '' }} ${{ steps.hfsnew.outcome == 'success' && 'hfsnew' || '' }} ${{ steps.apfsnew.outcome == 'success' && 'apfsnew' || '' }} ${{ steps.secretnew.outcome == 'success' && 'secretnew' || '' }} ${{ steps.parts.outcome == 'success' && 'parts-hfsplus parts-apfs' || '' }} ${{ steps.large.outcome == 'success' && 'hfslargenew apfslargenew secretlargenew parts-large' || '' }}
 
   # Checks the disks that Windows could finish, also if another one failed
   check:
@@ -156,9 +174,11 @@ jobs:
           bad=0
           for kind in $KINDS; do
             echo "=== $kind"
-            python3 tests/mac/vhd.py remove "disks/$kind.vhd"
-            if [[ $kind = parts-* ]]; then bash tests/mac/check-parts.sh "disks/$kind.vhd" "disks/$kind" || bad=1; continue; fi
-            bash tests/mac/check.sh all "$kind" "disks/$kind.vhd" "disks/$kind" || bad=1
+            disk=disks/$kind.vhd; export DISK_SECTOR=512
+            if [ -f "disks/$kind.img" ]; then disk=disks/$kind.img DISK_SECTOR=4096
+            else python3 tests/mac/vhd.py remove "$disk"; fi
+            if [[ $kind = parts-* ]]; then bash tests/mac/check-parts.sh "$disk" "disks/$kind" || bad=1; continue; fi
+            bash tests/mac/check.sh all "$kind" "$disk" "disks/$kind" || bad=1
           done
           exit $bad
 

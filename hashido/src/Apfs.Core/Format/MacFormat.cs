@@ -25,8 +25,8 @@ public static class MacFormat
     public static string? Obstacle(string? format, long diskLength, int sectorSize, IReadOnlyList<MacPartition> partitions)
     {
         if (DisplayName(format) is null) return "This format is not offered.";
-        // The journal and HFSBridge both count in 512-byte sectors
-        if (sectorSize != 512) return "This disk has 4096-byte sectors, which maxie can't format for a Mac yet.";
+        // Both formats write in blocks of 4096 bytes
+        if (sectorSize is not (512 or 4096)) return $"This disk has sectors of {sectorSize} bytes, which maxie can't format for a Mac.";
         if (partitions.Count is < 1 or > MaxPartitions) return $"A disk can get 1 to {MaxPartitions} partitions.";
         bool apfs = IsApfs(format), one = partitions.Count == 1;
         long least = apfs ? ApfsFormat.MinimumLength : HfsFormat.MinimumLength;
