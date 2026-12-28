@@ -174,6 +174,18 @@ jobs:
           dotnet-version: "10.0.404"
       - run: bash tests/mac/snapshots.sh
 
+  # The other way round: snapshots that Time Machine made. On this older system its service can be started by hand.
+  timemachine:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'mac-test'
+    runs-on: macos-15-intel
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.404"
+      - run: bash tests/mac/timemachine.sh
+
   # APFS disks of many sizes, formatted by maxie's own code on the Mac itself. The images take little real space.
   sizes:
     if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'mac-test'

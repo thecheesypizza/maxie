@@ -22,7 +22,8 @@ public sealed partial class VolumeWriter
 
     /// <summary>
     /// The volume superblock is copied, without the trees that stay with the volume; the snapshot takes over the extentref tree and the
-    /// volume starts an empty one; snap_meta tree and object map list the snapshot.
+    /// volume starts an empty one; snap_meta tree and object map list the snapshot. One object, new with the first snapshot and after the
+    /// copy, holds the ID of the newest snapshot.
     /// </summary>
     private void WriteSnapshot(ulong xid)
     {
@@ -39,6 +40,20 @@ public sealed partial class VolumeWriter
         BinaryPrimitives.WriteUInt32LittleEndian(copy.AsSpan(24), ApfsConstants.ObjPhysical | ApfsConstants.TypeFs);
         ulong super = _s.Spaceman.AllocateBlock();
         _s.QueueWrite(super, _s.SealPhysical(copy, super, xid));
+
+        ulong extra = Bin.U64(_apsb, 1000);
+        if (extra == 0) BinaryPrimitives.WriteUInt64LittleEndian(_apsb.AsSpan(1000), extra = _s.NewOid());
+        var id = new byte[bs];
+        BinaryPrimitives.WriteUInt64LittleEndian(id.AsSpan(8), extra);
+        BinaryPrimitives.WriteUInt64LittleEndian(id.AsSpan(16), xid);
+        BinaryPrimitives.WriteUInt32LittleEndian(id.AsSpan(24), ApfsConstants.TypeSnapMetaExt);
+        BinaryPrimitives.WriteUInt32LittleEndian(id.AsSpan(32), 1);
+        BinaryPrimitives.WriteUInt64LittleEndian(id.AsSpan(40), xid);
+        Guid.NewGuid().TryWriteBytes(id.AsSpan(48), bigEndian: true, out _);
+        BinaryPrimitives.WriteUInt64LittleEndian(id, Fletcher64.Compute(id));
+        ulong extraAt = AllocMeta();
+        _s.QueueWrite(extraAt, id);
+        PutOmap(extra, extraAt, 0);
 
         ulong extents = Bin.U64(_apsb, 144), fresh = Empty(_extRef.Shape, 0x52);
         BinaryPrimitives.WriteUInt64LittleEndian(_apsb.AsSpan(144), fresh);

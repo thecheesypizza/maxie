@@ -164,9 +164,9 @@ public sealed partial class VolumeWriter
 
     private void RemoveVirtual(ulong oid)
     {
-        // Still part of a snapshot: the live tree's end of it is a record marked as deleted
+        // Still part of a snapshot: the live tree's end of it is a record marked as deleted, which names the old block as macOS does
         if (DropLiveRecords(oid) is { } kept && (Bin.U32(kept.Value, 0) & ApfsConstants.OmapValDeleted) == 0)
-            PutOmap(oid, 0, NodeFlags | ApfsConstants.OmapValDeleted);
+            PutOmap(oid, Bin.U64(kept.Value, 8), NodeFlags | ApfsConstants.OmapValDeleted);
     }
 
     // ---------------------------------------------------------------------------------------------------------------

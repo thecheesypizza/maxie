@@ -2,6 +2,7 @@
 // After each round the full check behind the write gate must find nothing wrong, also when the power goes out during the last commit.
 // Usage: Apfs.Tests [seed] [rounds] [most snapshots] [MB left free] [folder]
 // With a folder, the disk is saved there as disk.img, and what the volume and each snapshot must hold as folders (for tests/mac/snapshots.sh).
+// Usage: Apfs.Tests disk <image> <seed>: the same on a disk whose snapshots macOS made (see MacDisk.cs).
 using Apfs;
 using Apfs.Container;
 using Apfs.Diagnostics;
@@ -9,6 +10,8 @@ using Apfs.Format;
 using Apfs.IO;
 using Apfs.Volume;
 using Apfs.Write;
+
+if (args is ["disk", var image, var number]) return MacDisk.Run(image, int.Parse(number));
 
 int seed = args.Length > 0 ? int.Parse(args[0]) : 1, rounds = args.Length > 1 ? int.Parse(args[1]) : 40;
 var random = new Random(seed);
