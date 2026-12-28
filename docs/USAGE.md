@@ -59,6 +59,14 @@ The internal drive of a Mac with a T2 chip or Apple silicon can't be opened, eve
 
 Press **Safely eject** beside the drive, **every time** before you unplug it. Wait until maxie says that you can unplug it. If a file is still open, close the program that uses it and try again. Right after copying, Windows itself may hold files open for up to a minute, for example to scan them.
 
+## Apple RAID sets
+
+Connect all drives of the set. maxie shows them as one disk with the name of the set, and you can copy from it like from any other Mac drive. It can't write to a RAID set yet.
+
+- **A drive is missing:** a mirror still opens, and maxie tells you that a drive is missing. A striped or joined set needs all of its drives, so maxie waits for them.
+- **Eject:** **Safely eject** closes the set and ejects all of its drives.
+- **Older sets:** maxie can't read sets made before Mac OS X 10.4, nor SoftRAID sets.
+
 ## Format a drive for Windows
 
 For a Mac drive whose files you no longer need.

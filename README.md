@@ -39,7 +39,8 @@ Plug in a drive that was formatted on a Mac, and maxie gives it a drive letter l
 | HFS+ with hard links or files compressed by macOS | yes | no |
 | Case-sensitive HFS+ | yes | yes, unless a folder has two names that differ only in upper and lower case |
 | HFS+ beside APFS on the same drive | yes | the APFS part only |
-| Encrypted HFS+, Fusion Drive, Apple RAID, SoftRAID | no | no |
+| Apple RAID (striped, mirrored or joined drives, made with Disk Utility) | yes | no |
+| Encrypted HFS+, Fusion Drive, SoftRAID | no | no |
 | Internal drive of a Mac with a T2 chip or Apple silicon | no | no |
 
 If a drive can't be written, maxie opens it read-only and says why in its window.
@@ -85,6 +86,7 @@ These tests run on GitHub's machines with virtual disks:
 - **Format for Windows:** exFAT and NTFS. Windows found no errors, and no other disk changed.
 - **Format for Mac:** HFS+ and APFS. Windows could write to the new disks, and Apple's repair tool found no errors before or after a Mac used them. For APFS, this was also done with eight empty disk images from 202 MB to 12 TB, formatted on the Mac.
 - **APFS with snapshots:** thousands of random changes on disks made by maxie's own test code, also on nearly full ones and with the power cut during a save. All files and all snapshots were right each time.
+- **Apple RAID:** a striped, a mirrored and a joined set made by macOS, with HFS+ or APFS. All files matched, also with half of the mirror missing or out of date. This was done by the reading code on Linux; the test in File Explorer is new.
 - **HFS+ check:** found all 15 kinds of damage made on purpose, and reported none on sound volumes.
 - **HFS+ repair:** brought back the original bytes for the 10 repairable kinds of these, also after being cut off between any two writes, and changed nothing for the other 5.
 - **Portable version:** started, wrote to a Mac disk and quit on a PC without maxie. Nothing was left running or installed, even after it was cut off in the middle.
@@ -97,7 +99,7 @@ The goal is to do everything the commercial MacDrive does, except SoftRAID. Stil
 
 1. Repairing HFS+ drives with heavier damage, such as damaged file lists (wrong counts and space maps can be repaired)
 2. Changing the partitions of a drive without erasing it
-3. Apple RAID
+3. Writing to Apple RAID sets
 4. Formatting drives with 4096-byte sectors for a Mac
 5. Telling Time Machine about files changed in Windows
 6. HFS+ defragmentation, and Mac CDs and DVDs
