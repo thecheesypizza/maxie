@@ -1,5 +1,5 @@
 # Erases a virtual disk (empty, used by Windows, or a Mac disk) with maxie's "Format a disk for Mac". maxie must be installed. Needs
-# administrator rights. The disk image is changed. Afterwards maxie must open the new volume for writing.
+# administrator rights. The disk image is changed. Afterwards maxie must open the new volume, and write to it (APFS: when asked to).
 param([Parameter(Mandatory)][string]$Disk, [Parameter(Mandatory)][string]$Name, [string]$Format = 'hfsplus')
 $ErrorActionPreference = 'Stop'
 $Disk = (Resolve-Path $Disk).Path
@@ -50,7 +50,14 @@ try {
 
     foreach ($i in 1..60) {
         $d = (Send-Request @{ op = 'status' }).disks | Where-Object { $_.device -match "PhysicalDrive$number$" }
-        if ($d.volumes.Count -eq 1 -and $d.volumes[0].mountPoint -and $d.volumes[0].writable) { break }
+        if ($d.volumes.Count -eq 1 -and $d.volumes[0].mountPoint) {
+            if ($d.volumes[0].writable) { break }
+            if ($Format -eq 'apfs' -and -not $allowed) {
+                $allowed = Send-Request @{ op = 'set-writable'; disk = $d.id; container = $d.volumes[0].container; enable = $true }
+                "Allow writing: $($allowed.message)"
+                if (-not $allowed.ok) { throw 'Writing was refused' }
+            }
+        }
         Start-Sleep 1
     }
     $v = $d.volumes[0]

@@ -205,6 +205,15 @@ jobs:
             "=== $disk"
             tests\format-for-mac.ps1 -Disk $disk -Name 'Mac Disk'
           }
+          # The same as APFS
+          'create vdisk file="{0}" maximum=300 type=expandable' -f "$PWD\blank-apfs.vhd" | Set-Content make.txt
+          diskpart /s make.txt
+          if ($LASTEXITCODE -ne 0) { throw 'diskpart failed' }
+          foreach ($round in 'never used', 'an APFS disk') {
+            "=== APFS on a disk that is $round"
+            tests\format-for-mac.ps1 -Disk blank-apfs.vhd -Name 'Mac Disk ü' -Format apfs
+          }
+          tests\mac\write.ps1 -Disk blank-apfs.vhd -Expected new-apfs
           New-Item -ItemType Directory formatted | Out-Null
           tests\write-hfs-disk.ps1 -Disk erase-NTFS.vhd -Expected formatted\expected
           Copy-Item erase-NTFS.vhd, blank.vhd formatted
