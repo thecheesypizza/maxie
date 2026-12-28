@@ -37,7 +37,8 @@ Plug in a drive that was formatted on a Mac, and maxie gives it a drive letter l
 | HFS+ (Mac OS Extended, Journaled) | yes | yes, right away |
 | HFS+ without a journal, or not ejected properly on the Mac | yes | no |
 | HFS+ with hard links or files compressed by macOS | yes | no |
-| Case-sensitive HFS+, or HFS+ with 4096-byte sectors | yes | no |
+| Case-sensitive HFS+ | yes | yes, unless a folder has two names that differ only in upper and lower case |
+| HFS+ with 4096-byte sectors | yes | no |
 | HFS+ beside APFS on the same drive | yes | the APFS part only |
 | Encrypted HFS+, Fusion Drive, Apple RAID, SoftRAID | no | no |
 | Internal drive of a Mac with a T2 chip or Apple silicon | no | no |
@@ -98,7 +99,7 @@ The goal is to do everything the commercial MacDrive does, except SoftRAID. Stil
 1. Repairing HFS+ drives with heavier damage, such as damaged file lists (wrong counts and space maps can be repaired)
 2. Dividing a drive into partitions, and formatting as encrypted APFS
 3. Apple RAID
-4. Writing to case-sensitive HFS+ drives and to those with 4096-byte sectors
+4. Writing to HFS+ drives with 4096-byte sectors
 5. Telling Time Machine about files changed in Windows
 6. HFS+ defragmentation, and Mac CDs and DVDs
 

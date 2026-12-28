@@ -16,24 +16,33 @@ fn digest<'a>(rows: impl Iterator<Item = &'a [u8]>) -> u64 {
     }
     hash.finish()
 }
-fn order(row: &[u8]) -> Result<Order> {
+/// How the tree sorts a name: by its letters in lower case, or as it is on a case-sensitive volume.
+fn sorted(units: impl IntoIterator<Item = u16>, exact: bool) -> Vec<u16> {
+    if exact {
+        units.into_iter().collect()
+    } else {
+        crate::names::fold_units(units)
+    }
+}
+fn order(row: &[u8], exact: bool) -> Result<Order> {
     check(
         row.len() >= 10
             && w(row, 0) == 6 + 2 * w(row, 6)
             && w(row, 0) <= 516
             && row.len() >= 4 + w(row, 0),
     )?;
-    let name = crate::names::fold_units(
-        row[8..2 + w(row, 0)]
-            .chunks_exact(2)
-            .map(|p| u16::from_be_bytes([p[0], p[1]])),
-    );
+    let name = row[8..2 + w(row, 0)]
+        .chunks_exact(2)
+        .map(|p| u16::from_be_bytes([p[0], p[1]]));
+    let name = sorted(name, exact);
     Ok((n(row, 2), name))
 }
 
 #[derive(Clone)]
 pub struct Catalog {
     header: Vec<u8>,
+    /// Whether names that differ only in case are different names here.
+    exact: bool,
     rows: BTreeMap<Order, Vec<u8>>,
     /// Node 0 and the levels as loaded, leaves first. Edits stay close to them.
     loaded: std::sync::Arc<(Vec<u8>, Vec<Vec<Shelf>>)>,
@@ -50,6 +59,7 @@ impl Catalog {
         check(matches!(size, 4096 | 8192 | 16384 | 32768))?;
         let mut header = vec![0; size];
         read_spans(d, spans, 0, &mut header)?;
+        let exact = header[51] == 0xbc;
         let root = n(&header, 16);
         let capacity = n(&header, 36);
         check(
@@ -87,7 +97,7 @@ impl Catalog {
             }
             levels[height - 1].push((
                 id,
-                order(&items[0])?,
+                order(&items[0], exact)?,
                 digest(items.iter().map(Vec::as_slice)),
             ));
             if height > 1 {
@@ -99,7 +109,7 @@ impl Catalog {
             } else {
                 check(id == next && n(&node, 4) == last)?;
                 for row in items {
-                    let key = order(&row)?;
+                    let key = order(&row, exact)?;
                     check(rows.last_key_value().is_none_or(|(last, _)| last < &key))?;
                     rows.insert(key, row);
                 }
@@ -122,6 +132,7 @@ impl Catalog {
         header[248..size - 8].fill(0);
         Ok(Self {
             header,
+            exact,
             rows,
             loaded,
         })
@@ -283,6 +294,7 @@ impl Catalog {
     #[cfg(test)]
     pub fn blank(header: Vec<u8>) -> Self {
         Self {
+            exact: header[51] == 0xbc,
             header,
             rows: BTreeMap::new(),
             loaded: Default::default(),
@@ -316,7 +328,7 @@ impl Catalog {
     pub fn complete(&self, parent: u32, name: &str, id: u32, dir: bool) -> bool {
         let row = self
             .rows
-            .get(&(parent, crate::names::fold_units(name.encode_utf16())));
+            .get(&(parent, sorted(name.encode_utf16(), self.exact)));
         let thread = self.rows.get(&(id, vec![]));
         row.zip(thread).is_some_and(|(row, thread)| {
             let k = w(row, 0) + 2;
@@ -335,7 +347,7 @@ impl Catalog {
     }
     /// The name is the one on disk.
     pub fn detach(&mut self, parent: u32, name: &str, id: u32, dir: bool) -> Result<Vec<u8>> {
-        let key = (parent, crate::names::fold_units(name.encode_utf16()));
+        let key = (parent, sorted(name.encode_utf16(), self.exact));
         let row = self
             .rows
             .remove(&key)
@@ -356,7 +368,15 @@ impl Catalog {
         Ok(data.to_vec())
     }
     pub fn reserved(&self, parent: u32, name: &str) -> bool {
-        self.rows.contains_key(&(parent, crate::names::key(name)))
+        if !self.exact {
+            return self.rows.contains_key(&(parent, crate::names::key(name)));
+        }
+        // Windows would not tell the new name from one that differs only in case.
+        let same = crate::names::key(name);
+        self.rows
+            .range((parent, Vec::new())..)
+            .take_while(|(k, _)| k.0 == parent)
+            .any(|(k, _)| !k.1.is_empty() && crate::names::fold_units(k.1.iter().copied()) == same)
     }
     pub fn subtract_root(&mut self, removed: u32) -> Result<()> {
         let root = self
@@ -372,8 +392,8 @@ impl Catalog {
     }
 
     pub fn add_pair(&mut self, file: Vec<u8>, thread: Vec<u8>) -> Result<()> {
-        let fk = order(&file)?;
-        let tk = order(&thread)?;
+        let fk = order(&file, self.exact)?;
+        let tk = order(&thread, self.exact)?;
         check(!self.rows.contains_key(&fk) && !self.rows.contains_key(&tk) && fk != tk)?;
         self.rows.insert(fk, file);
         self.rows.insert(tk, thread);

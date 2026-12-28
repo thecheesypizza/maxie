@@ -23,11 +23,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: sudo apt-get update -q && sudo apt-get install -y -q hfsprogs gdisk qemu-utils
-      - run: tests/make-hfs-disk.sh empty.vhd
+      - run: tests/make-hfs-disk.sh empty.vhd && tests/make-hfs-disk.sh case-sensitive.vhd -s
       - uses: actions/upload-artifact@v7
         with:
           name: empty-hfs-disk
-          path: empty.vhd
+          path: "*.vhd"
           if-no-files-found: error
           retention-days: 1
 
@@ -177,15 +177,18 @@ jobs:
 
       - name: Write to the HFS+ disk through its drive letter
         shell: pwsh
-        run: tests\write-hfs-disk.ps1 -Disk disk\empty.vhd -Expected expected
+        run: |
+          tests\write-hfs-disk.ps1 -Disk disk\empty.vhd -Expected expected
+          tests\write-hfs-disk.ps1 -Disk disk\case-sensitive.vhd -Expected expected-case
 
       - name: Keep the written disk for the check
         uses: actions/upload-artifact@v7
         with:
           name: written-hfs-disk
           path: |
-            disk/empty.vhd
+            disk/
             expected/
+            expected-case/
           if-no-files-found: error
           retention-days: 1
 
@@ -302,7 +305,9 @@ jobs:
         with:
           dotnet-version: "10.0.404"
       - run: dotnet build tests/check -c Release --artifacts-path checker
-      - run: tests/check-hfs-disk.sh disk/empty.vhd expected "$PWD/checker/bin/CheckHfs/release/CheckHfs"
+      - run: |
+          tests/check-hfs-disk.sh disk/empty.vhd expected "$PWD/checker/bin/CheckHfs/release/CheckHfs"
+          tests/check-hfs-disk.sh disk/case-sensitive.vhd expected-case "$PWD/checker/bin/CheckHfs/release/CheckHfs"
       - uses: actions/download-artifact@v8
         with:
           name: formatted-disks

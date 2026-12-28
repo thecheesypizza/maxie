@@ -27,7 +27,7 @@ pub fn replayed(d: Disk) -> Result<Disk> {
     let word = |b: &[u8], i: usize| u32::from_be_bytes(b[i..i + 4].try_into().unwrap());
     let flags = word(&h, 4);
     let bs = word(&h, 40) as u64;
-    if h[..4] != *b"H+\0\x04" || h[8..12] != *b"HFSJ" || flags & 0x2800 != 0x2000 {
+    if !crate::hfs::signed(&h) || h[8..12] != *b"HFSJ" || flags & 0x2800 != 0x2000 {
         return Ok(d);
     }
     check((512..=1 << 20).contains(&bs) && bs.is_power_of_two() && word(&h, 12) > 0)?;

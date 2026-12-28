@@ -14,6 +14,10 @@ fn word(b: &[u8], i: usize) -> u16 {
 fn num(b: &[u8], i: usize) -> u32 {
     u32::from_be_bytes(b[i..i + 4].try_into().unwrap())
 }
+/// The start of the header of an HFS+ volume. "HX" is the kind that can tell case apart.
+pub fn signed(h: &[u8]) -> bool {
+    h[..4] == *b"H+\0\x04" || h[..4] == *b"HX\0\x05"
+}
 type Runs = Vec<(u32, u32)>;
 type Overflow = HashMap<(u32, u32), Runs>;
 fn runs(b: &[u8]) -> Runs {
@@ -147,7 +151,7 @@ impl Volume {
         d.read(1024, &mut h)?;
         let bs = num(&h, 40) as u64;
         check(
-            &h[..4] == b"H+\0\x04"
+            signed(&h)
                 && (512..=1048576).contains(&bs)
                 && bs.is_power_of_two()
                 && num(&h, 44) as u64 == d.size / bs

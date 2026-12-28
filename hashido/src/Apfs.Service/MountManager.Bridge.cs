@@ -6,7 +6,7 @@ namespace Apfs.Service;
 
 /// <summary>
 /// Plain HFS+ drives belong to the HFSBridge service, which can write them. Each physical drive has exactly one owner: HFSBridge if all
-/// its Mac partitions are plain HFS+, this service otherwise (APFS, mixed, case-sensitive HFS+). Here the drives of HFSBridge are kept out
+/// its Mac partitions are plain HFS+, this service otherwise (APFS, mixed). Here the drives of HFSBridge are kept out
 /// of the scan, shown in the disk list, and their buttons are passed on.
 /// </summary>
 internal sealed partial class MountManager

@@ -71,6 +71,11 @@ jobs:
         if: ${{ !cancelled() }}
         shell: pwsh
         run: tests\mac\write.ps1 -Disk disks\hfs.vhd -Expected disks\hfs
+      - name: Case-sensitive HFS+
+        id: hfscase
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: tests\mac\write.ps1 -Disk disks\hfscase.vhd -Expected disks\hfscase
       - name: HFS+ with hard links and compressed files
         if: ${{ !cancelled() }}
         shell: pwsh
@@ -112,7 +117,7 @@ jobs:
           compression-level: 1
           retention-days: 2
     outputs:
-      kinds: ${{ steps.apfs.outcome == 'success' && 'apfs' || '' }} ${{ steps.secret.outcome == 'success' && 'secret' || '' }} ${{ steps.hfs.outcome == 'success' && 'hfs' || '' }} ${{ steps.hfsnew.outcome == 'success' && 'hfsnew' || '' }} ${{ steps.apfsnew.outcome == 'success' && 'apfsnew' || '' }}
+      kinds: ${{ steps.apfs.outcome == 'success' && 'apfs' || '' }} ${{ steps.secret.outcome == 'success' && 'secret' || '' }} ${{ steps.hfs.outcome == 'success' && 'hfs' || '' }} ${{ steps.hfscase.outcome == 'success' && 'hfscase' || '' }} ${{ steps.hfsnew.outcome == 'success' && 'hfsnew' || '' }} ${{ steps.apfsnew.outcome == 'success' && 'apfsnew' || '' }}
 
   # Checks the disks that Windows could finish, also if another one failed
   check:
