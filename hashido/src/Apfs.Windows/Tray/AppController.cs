@@ -1,3 +1,4 @@
+using Apfs.Format;
 using System.Diagnostics;
 using System.Text.Json;
 using Apfs.Windows.Ipc;
@@ -790,6 +791,68 @@ public sealed partial class AppController : IDisposable
             await PollAsync();
             RaiseIfChanged();
         }
+    }
+
+    /// <summary>The list of disks is being read or a disk is being formatted for a Mac.</summary>
+    public bool FormattingForMac { get; private set; }
+
+    /// <summary>Lets the person choose a Mac disk or an external disk and formats it for a Mac, after a second question.</summary>
+    public async Task FormatForMacAsync(object? owner)
+    {
+        if (FormattingForMac) return;
+        FormattingForMac = true;
+        Changed?.Invoke();
+        string? id = null;
+        try
+        {
+            var (reached, list) = await RequestAsync<FormatDisksResponse>(new Request("format-disks"), TimeSpan.FromMinutes(2));
+            if (!reached || list?.Disks is not { } disks)
+            {
+                await InformAsync(owner, null, reached ? "Windows did not list its disks. Try again." : WinText.U("Error.ServiceUnreachable"), InformIcon.Warning);
+                return;
+            }
+            disks = [.. disks.Where(d => !_ejecting.Contains(d.Id) && !_erasing.Contains(d.Id) && !SwitchingDisk(_switching, d.Id))];
+            if (disks.Count == 0)
+            {
+                await InformAsync(owner, "No disk to format", "Connect the external disk that you want to use with a Mac, then try again. maxie does not offer the disks built into this PC.", InformIcon.Info);
+                return;
+            }
+            if (await ModalAsync(() => _ui.AskFormatAsync(owner, disks)) is not { } answer) return;
+            var d = answer.Disk;
+            string what = d.Volumes.Count > 0 ? $"{d.Description}, with {string.Join(", ", d.Volumes)}" : d.Description;
+            if (!await ConfirmAsync(owner, "Erase everything on this disk?",
+                $"{what}\n\nThis cannot be undone. Programs that use files on this disk lose them. The disk will be empty, named \"{answer.Name}\", and formatted as {MacFormat.DisplayName(answer.Format)}.",
+                "Erase and format", ConfirmTone.Alert)) return;
+            if (!_erasing.Add(d.Id)) return;
+            id = d.Id;
+            int images = _images.Count;
+            if (Status?.Disks.FirstOrDefault(s => s.Id == d.Id) is { } shown && !await CloseImagesOnAsync(shown.Volumes, owner)) return;
+            _ui.Notify($"Erasing {d.Description}. Do not unplug it.", NoticeLevel.Info);
+            var r = await AfterImagesAsync(images, () => SendFormatAsync(answer, force: false));
+            if (r is { Busy: true })
+            {
+                if (!await ConfirmAsync(owner, "Files on this disk are in use", r.Message, "Erase anyway", ConfirmTone.Alert)) return;
+                r = await SendFormatAsync(answer, force: true);
+            }
+            await PollAsync();
+            await InformAsync(owner, r is { Ok: true } ? "The disk is ready" : null, r?.Message ?? "The disk could not be formatted.",
+                r is { Ok: true } ? InformIcon.Info : InformIcon.Warning);
+        }
+        finally
+        {
+            if (id is not null) _erasing.Remove(id);
+            FormattingForMac = false;
+            Changed?.Invoke();
+            await PollAsync();
+            RaiseIfChanged();
+        }
+    }
+
+    private async Task<UnlockResponse?> SendFormatAsync(FormatAnswer a, bool force)
+    {
+        var (reached, r) = await RequestAsync<UnlockResponse>(
+            new Request("format-mac", Disk: a.Disk.Id, Format: a.Format, Name: a.Name, Instance: a.Disk.Instance, Force: force), TimeSpan.FromMinutes(20));
+        return reached ? r : new UnlockResponse(false, WinText.U("Error.ServiceUnreachable"));
     }
 
     private async Task<UnlockResponse?> SendEraseAsync(string disk, string format, bool force)

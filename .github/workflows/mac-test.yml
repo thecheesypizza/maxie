@@ -87,6 +87,14 @@ jobs:
         run: |
           Copy-Item disks\apfs.vhd erase.vhd
           tests\format-for-windows.ps1 -Disk erase.vhd -Format exFAT
+      - name: Format an APFS disk as HFS+ and write to it
+        id: hfsnew
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: |
+          Copy-Item disks\apfs.vhd disks\hfsnew.vhd
+          tests\format-for-mac.ps1 -Disk disks\hfsnew.vhd -Name 'New Mac Disk'
+          tests\write-hfs-disk.ps1 -Disk disks\hfsnew.vhd -Expected disks\hfsnew
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
@@ -96,7 +104,7 @@ jobs:
           compression-level: 1
           retention-days: 2
     outputs:
-      kinds: ${{ steps.apfs.outcome == 'success' && 'apfs' || '' }} ${{ steps.secret.outcome == 'success' && 'secret' || '' }} ${{ steps.hfs.outcome == 'success' && 'hfs' || '' }}
+      kinds: ${{ steps.apfs.outcome == 'success' && 'apfs' || '' }} ${{ steps.secret.outcome == 'success' && 'secret' || '' }} ${{ steps.hfs.outcome == 'success' && 'hfs' || '' }} ${{ steps.hfsnew.outcome == 'success' && 'hfsnew' || '' }}
 
   # Checks the disks that Windows could finish, also if another one failed
   check:

@@ -114,6 +114,10 @@ internal sealed class PipeServer(MountManager manager, ReportRecorder reports, S
                     "erase" when req.Disk is not null => CallerAdmin(server).Admin
                         ? await WithOperation(() => Task.Run(() => manager.Erase(req.Disk, req.Format, req.Force), ct))
                         : new UnlockResponse(false, "Only an administrator of this PC can erase a disk."),
+                    "format-disks" => await Task.Run(manager.FormatDisks, ct),
+                    "format-mac" when req.Disk is not null => CallerAdmin(server).Admin
+                        ? await WithOperation(() => Task.Run(() => manager.FormatForMac(req.Disk, req.Format, req.Name, req.Instance, req.Force), ct))
+                        : new UnlockResponse(false, "Only an administrator of this PC can erase a disk."),
                     "set-writable" when req.Disk is not null => await WithOperation(() =>
                         Task.Run(() => manager.SetWritable(req.Disk, req.Container, req.Enable, req.Force, req.RecycleBin), ct)),
                     "disk-details" when req.Disk is not null => await Task.Run(() => manager.Details(req.Disk), ct),

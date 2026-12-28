@@ -30,18 +30,26 @@ if [ "$what" = all ]; then
     diskutil mount "$volume" || fail "mount"
     v=$(diskutil info -plist "$volume" | plutil -extract MountPoint raw -); echo "Mounted at $v"
     f="$v/From Mac"
+    if [ "$kind" = hfsnew ]; then # formatted by maxie: nothing on it is from a Mac
+        diskutil info "$volume" | grep -E 'Volume Name|Personality|Owners'
+        diskutil list "$disk"
+    fi
     python3 "$here/compare.py" "$4" "$v" || fail "files differ"
+    if [ "$kind" != hfsnew ]; then
     [ "$(xattr -p com.example.note "$f/report.txt")" = "keep me" ] || fail "attribute of an edited file"
     [ "$(xattr -px com.example.large "$f/untouched.bin" | tr -d ' \n' | wc -c | tr -d ' ')" = 40000 ] || fail "large attribute"
     [ "$kind" = hfs ] || [ "$f/one.txt" -ef "$f/two.txt" ] || fail "hard link"
     [ "$(readlink "$f/link")" = report.txt ] || fail "symbolic link"
     [ "$kind" = hfs ] || ls -lO "$f/compressed.txt"
+    fi
 
     # The Mac goes on working with what Windows wrote
     mkdir "$v/Mac again" && for i in $(seq 1 200); do echo "again $i" > "$v/Mac again/$i.txt"; done
     head -c 9000000 /dev/urandom > "$v/Mac again/big.bin" || fail "write"
-    echo "from the Mac" >> "$v/From Windows/hello.txt" || fail "append"
-    rm -r "$v/From Windows/Small" || fail "delete"
+    if [ "$kind" != hfsnew ]; then
+        echo "from the Mac" >> "$v/From Windows/hello.txt" || fail "append"
+        rm -r "$v/From Windows/Small" || fail "delete"
+    fi
     sync; diskutil unmount "$volume" || fail "unmount"
     hdiutil detach "$disk"; attach; fsck "after more work on the Mac"
 fi

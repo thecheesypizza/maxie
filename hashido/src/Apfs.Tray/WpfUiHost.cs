@@ -19,6 +19,8 @@ internal sealed class WpfUiHost(Action<string, NoticeLevel>? notify = null) : IU
     public Task<int?> ChooseAsync(object? owner, string heading, string text, string first, string second, ConfirmTone tone) =>
         MessageWindow.ChooseAsync(owner as Window, heading, text, first, second, tone);
 
+    public Task<FormatAnswer?> AskFormatAsync(object? owner, IReadOnlyList<Apfs.Windows.Ipc.FormatDisk> disks) => FormatWindow.AskAsync(owner as Window, disks);
+
     public Task InformAsync(object? owner, string? heading, string text, InformIcon icon) =>
         MessageWindow.InformAsync(owner as Window, heading, text, icon);
 

@@ -1,3 +1,5 @@
+using Apfs.Windows.Ipc;
+
 namespace Apfs.Windows.Tray;
 
 /// <summary>Balonun düzeyi (ikonu). Hizmetin "hata"/"uyarı" düzeylerinden ve tepsinin kendi bilgi balonlarından.</summary>
@@ -39,6 +41,9 @@ public interface IUiHost
     /// Vazgeç, Esc, Enter ve kapatma → null (açılışta odak Vazgeç'te).
     /// </summary>
     Task<int?> ChooseAsync(object? owner, string heading, string text, string first, string second, ConfirmTone tone);
+
+    /// <summary>Asks which disk to format for a Mac, how, and under which name. Cancel → null.</summary>
+    Task<FormatAnswer?> AskFormatAsync(object? owner, IReadOnlyList<FormatDisk> disks) => Task.FromResult<FormatAnswer?>(null);
 
     /// <summary>Bilgi/uyarı kutusu: isteğe bağlı başlık, metin, tek "Tamam".</summary>
     Task InformAsync(object? owner, string? heading, string text, InformIcon icon);

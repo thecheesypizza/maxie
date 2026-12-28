@@ -8,6 +8,7 @@
 - [Drives with a password](#drives-with-a-password)
 - [Eject a drive](#eject-a-drive)
 - [Format a drive for Windows](#format-a-drive-for-windows)
+- [Format a drive for Mac](#format-a-drive-for-mac)
 - [Open all drives read-only](#open-all-drives-read-only)
 - [Details and health](#details-and-health)
 - [Check an HFS+ drive for problems](#check-an-hfs-drive-for-problems)
@@ -77,9 +78,25 @@ maxie offers this only for Mac drives in its list, never for the drive Windows r
 
 This is a quick format. The old data isn't overwritten, and special software may be able to bring some of it back. Don't rely on it before selling or giving away a drive.
 
+## Format a drive for Mac
+
+Makes an external drive an empty Mac drive that maxie can also write to.
+
+> [!CAUTION]
+> This erases **everything** on the whole drive, including partitions the window doesn't show. It can't be undone.
+
+1. Disconnect other drives you don't need, so you can't pick the wrong one.
+2. Press the drive button at the top of the window (**Format a disk for Mac…**).
+3. Choose the drive. The list shows Mac drives and external drives, with what is on them. It leaves out other drives built into the PC, and never shows the one Windows runs from.
+4. Type a name, press **Continue…** and confirm once more.
+
+The format is HFS+ (Mac OS Extended, Journaled). Every Mac can read and write it, but newer Macs can't start from it. The drive gets one partition with its full size. APFS isn't offered yet, nor are drives with 4096-byte sectors or more than 16 TB.
+
+This is a quick format too: the old data isn't overwritten.
+
 ## Open all drives read-only
 
-Turn on **Open all Mac drives read-only** in the settings. maxie then changes nothing on Mac drives. The only exceptions are completing a save that was cut short, and **Format for Windows**. The setting also covers drives you connect later. It can't be turned on while a file on a Mac drive is open.
+Turn on **Open all Mac drives read-only** in the settings. maxie then changes nothing on Mac drives. The only exceptions are completing a save that was cut short, and formatting a drive. The setting also covers drives you connect later. It can't be turned on while a file on a Mac drive is open.
 
 It's a good choice if you only want to copy files off old drives.
 
