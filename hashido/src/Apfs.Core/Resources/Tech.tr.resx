@@ -381,8 +381,8 @@
   <data name="Check.LabelSnapMetaTree" xml:space="preserve">
     <value>snap_meta ağacı</value>
   </data>
-  <data name="Check.LabelSnapshotExtension" xml:space="preserve">
-    <value>anlık görüntü uzantısı</value>
+  <data name="Check.LabelSnapshotSuperblock" xml:space="preserve">
+    <value>{0}: anlık görüntü süper bloğu</value>
   </data>
   <data name="Check.LabelTier2" xml:space="preserve">
     <value>ikinci katman</value>
@@ -582,6 +582,18 @@
   <data name="Check.SmStructSize" xml:space="preserve">
     <value>alan yöneticisi: yapı boyu {0}, beklenen 2520</value>
   </data>
+  <data name="Check.SnapshotBlockOwner" xml:space="preserve">
+    <value>{0}: {1} numaralı dosya bloğunun tam bir sahibi (fiziksel extent kaydı) yok</value>
+  </data>
+  <data name="Check.SnapshotBusy" xml:space="preserve">
+    <value>{0}: macOS bir anlık görüntüyü değiştirmeyi ya da silmeyi bitirmemiş</value>
+  </data>
+  <data name="Check.SnapshotLists" xml:space="preserve">
+    <value>{0}: anlık görüntü listeleri birbirini tutmuyor</value>
+  </data>
+  <data name="Check.SnapshotTree" xml:space="preserve">
+    <value>{0}: anlık görüntü {1}: dosya sistemi düğümü {2} nesne haritasıyla uyuşmuyor</value>
+  </data>
   <data name="Check.SpacemanBlockCount" xml:space="preserve">
     <value>alan yöneticisi: blok sayısı kapsayıcıdan farklı</value>
   </data>
@@ -638,9 +650,6 @@
   </data>
   <data name="Check.VolOmapRecordSize" xml:space="preserve">
     <value>{0}: omap kaydı {1} boyutu {2}</value>
-  </data>
-  <data name="Check.VolumeHasSnapshots" xml:space="preserve">
-    <value>{0}: anlık görüntüsü var; anlık görüntü blokları denetlenmedi</value>
   </data>
   <data name="Check.VolumeKeybagRecordShort" xml:space="preserve">
     <value>kapsayıcı anahtar deposu: birim anahtar deposu kaydı kısa</value>

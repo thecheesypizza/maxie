@@ -122,7 +122,9 @@ APFS drives are checked when you press **Allow writing**.
 
 ## Time Machine
 
-An APFS drive with Time Machine backups has a folder `Time Machine` with one folder for each backup, named by date. Copy only what you need: copying every date takes many times the space of the drive. Such drives are read-only.
+An APFS drive with Time Machine backups has a folder `Time Machine` with one folder for each backup, named by date. Copy only what you need: copying every date takes many times the space of the drive. Time Machine drives are read-only.
+
+Other APFS drives can have snapshots too. Those are in a folder `Snapshots`, which is there while the drive is open read-only. You can allow writing on such a drive: the snapshots keep the old state of your files, so deleting a file that is in a snapshot doesn't free its space.
 
 Backups on older HFS+ drives are ordinary folders under `Backups.backupdb`.
 

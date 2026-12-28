@@ -87,9 +87,6 @@
   <data name="Gate.Sealed" xml:space="preserve">
     <value>"{0}" mühürlü bir sistem birimi.</value>
   </data>
-  <data name="Gate.Snapshots" xml:space="preserve">
-    <value>"{0}" biriminde anlık görüntü (ör. Time Machine) var; böyle disklere yazma desteklenmiyor.</value>
-  </data>
   <data name="Gate.ReserveQuota" xml:space="preserve">
     <value>"{0}" biriminde macOS'ta kota ya da ayrılmış alan tanımlı; böyle disklere yazma desteklenmiyor.</value>
   </data>

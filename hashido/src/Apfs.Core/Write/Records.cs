@@ -145,6 +145,9 @@ internal static class Records
     public static byte[] PhysExtKey(ulong paddr) => Key(paddr, JType.Extent);
 
     public const byte PeKindNew = 1;
+    /// <summary>A change to the count of blocks that belong to a snapshot; such a record names no owner.</summary>
+    public const byte PeKindUpdate = 2;
+    public const ulong PeNoOwner = ulong.MaxValue;
 
     /// <summary>j_phys_ext_val_t: uzunluk (blok) + tür (üst 4 bit), sahip nesne kimliği, başvuru sayısı.</summary>
     public static byte[] PhysExtVal(ulong blocks, ulong ownerId, int refcnt, byte kind = PeKindNew)

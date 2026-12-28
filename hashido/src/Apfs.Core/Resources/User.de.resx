@@ -87,9 +87,6 @@
   <data name="Gate.Sealed" xml:space="preserve">
     <value>"{0}" ist ein versiegeltes Systemvolume.</value>
   </data>
-  <data name="Gate.Snapshots" xml:space="preserve">
-    <value>Das Volume "{0}" enthält Schnappschüsse (z. B. von Time Machine); das Schreiben auf solche Datenträger wird nicht unterstützt.</value>
-  </data>
   <data name="Gate.ReserveQuota" xml:space="preserve">
     <value>Für das Volume "{0}" ist in macOS ein Kontingent oder reservierter Speicherplatz festgelegt; das Schreiben auf solche Datenträger wird nicht unterstützt.</value>
   </data>

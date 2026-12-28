@@ -87,9 +87,6 @@
   <data name="Gate.Sealed" xml:space="preserve">
     <value>"{0}" は署名済みシステムボリュームです。</value>
   </data>
-  <data name="Gate.Snapshots" xml:space="preserve">
-    <value>ボリューム "{0}" にはスナップショット（Time Machine など）があります。このようなディスクへの書き込みはサポートされていません。</value>
-  </data>
   <data name="Gate.ReserveQuota" xml:space="preserve">
     <value>ボリューム "{0}" には macOS でクォータまたは予約領域が設定されています。このようなディスクへの書き込みはサポートされていません。</value>
   </data>

@@ -220,6 +220,27 @@ public sealed class BTree
         }
     }
 
+    /// <summary>Level and children (object ids) of one node, with the checks of <see cref="EnumerateNodes"/>; for walking a tree by hand.</summary>
+    internal (int Level, ulong[] Children) ReadShape(ulong paddr, ulong oid, bool encrypted, bool root)
+    {
+        if (encrypted && _crypto is null)
+            throw new ApfsException(ApfsErrorCode.Encrypted, CoreText.T("BTree.NoKeyForEncryptedNode"));
+        var data = _reader.ReadObject(paddr, root ? ApfsConstants.TypeBTree : ApfsConstants.TypeBTreeNode, oid, encrypted ? _crypto : null);
+        CheckSubtype(data, paddr);
+        var node = Node.Parse(data, paddr, _fixedKeySize, _fixedValSize);
+        if (((node.Flags & ApfsConstants.BtNodeLeaf) != 0) != (node.Level == 0))
+            throw ApfsException.Corrupt(CoreText.T("BTree.LeafFlagLevelMismatch", paddr));
+        if (node.Level == 0) return (0, []);
+        var children = new ulong[node.Count];
+        for (int i = 0; i < node.Count; i++)
+        {
+            var e = node.Entry(i, leaf: false);
+            if (e.ValLen < 8) throw ApfsException.Corrupt(CoreText.T("BTree.InvalidIndexValue", paddr));
+            children[i] = Bin.U64(data, e.ValOff);
+        }
+        return (node.Level, children);
+    }
+
     private void CheckSubtype(byte[] data, ulong paddr)
     {
         uint subtype = Bin.U32(data, 28) & ApfsConstants.ObjectTypeMask;

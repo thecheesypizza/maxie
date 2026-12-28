@@ -9,7 +9,7 @@ namespace Apfs.Write;
 public sealed record GateResult(bool Allowed, IReadOnlyList<string> Reasons, WriteGrant? Grant, CheckReport? Report)
 {
     /// <summary>
-    /// <see cref="Reasons"/> ile AYNI sırada ve uzunlukta, her nedenin metin kaynağı anahtarı (ör. "Gate.Snapshots"). Raporlama
+    /// <see cref="Reasons"/> ile AYNI sırada ve uzunlukta, her nedenin metin kaynağı anahtarı (ör. "Gate.Sealed"). Raporlama
     /// metin yerine bunu kullanır: anahtar dile bağlı değildir ve birim adı gibi yer tutucu değerleri taşımaz.
     /// </summary>
     public IReadOnlyList<string> ReasonKeys { get; init; } = [];
@@ -35,7 +35,7 @@ public sealed record LockedVolume(int Index, string Name);
 /// Yazma kapısı: bir kapsayıcıya yazmaya başlamadan önce yapılan denetim. Tek bir kural bile tutmazsa disk salt okunur kalır.
 /// Kurallar:
 /// <list type="bullet">
-/// <item>kapsayıcıdaki BÜTÜN birimler anlık görüntüsüz, mühürsüz ve rolsüz/Kullanıcı rollü olmalı (alan yöneticisi ortak
+/// <item>kapsayıcıdaki BÜTÜN birimler mühürsüz ve rolsüz/Kullanıcı rollü olmalı (alan yöneticisi ortak
 /// olduğu için kardeş birimler de önemlidir);</item>
 /// <item>şifreli birim (1.2.0) yalnızca: yazılım şifrelemesi tek anahtarla (fs bayrakları tam ONEKEY), kapsayıcıda NX_CRYPTO_SW,
 /// şifreleme işlemi yok/bitmiş (er_state 0, ENC_ROLLED yok, omap'te şifreleme/anahtar değiştirme bayrağı yok), dosya başına
@@ -127,7 +127,6 @@ public static class WriteGate
             // Kota yazıcıda gözetilmez; rezerv yalnız yazılan birim için gözetilir (kardeşin rezervi tüketilebilirdi)
             if (Bin.U64(v, 80) != 0 || (sb.FsOids.Count > 1 && Bin.U64(v, 72) != 0))
                 Add("Gate.ReserveQuota", CoreText.U("Gate.ReserveQuota", name));
-            if (Bin.U64(v, 216) != 0) Add("Gate.Snapshots", CoreText.U("Gate.Snapshots", name));
             if (role is not (ApfsConstants.RoleNone or ApfsConstants.RoleUser))
                 Add("Gate.SystemVolume", CoreText.U("Gate.SystemVolume", name));
             if (Bin.U64(v, 976) != 0)
