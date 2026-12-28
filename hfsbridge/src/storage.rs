@@ -76,7 +76,7 @@ fn query<const N: usize>(file: &File, code: u32) -> Result<[u8; N]> {
 impl Disk {
     /// Take the drive that the service passed as standard input. The device itself
     /// tells its number and sizes. Number 0 stands for an image file.
-    pub(crate) fn handed(number: u32, base: u64, size: u64, writer: bool) -> Result<Self> {
+    pub(crate) fn handed(number: u32, base: u64, size: u64) -> Result<Self> {
         use std::os::windows::io::AsHandle;
         let file = File::from(std::io::stdin().as_handle().try_clone_to_owned()?);
         let word = |b: &[u8], i: usize| u32::from_le_bytes(b[i..i + 4].try_into().unwrap());
@@ -95,9 +95,6 @@ impl Disk {
             let total = u64::from_le_bytes(query::<8>(&file, 0x7405c)?);
             (total, word(&geometry, 20))
         };
-        if writer && sector != 512 {
-            return Err(Error::other("Writing needs a drive with 512-byte sectors"));
-        }
         let unit = sector as u64;
         check(
             matches!(sector, 512 | 4096)
@@ -117,6 +114,26 @@ impl Disk {
             sector: sector as usize,
         })
     }
+    /// The smallest piece that the device writes.
+    pub(crate) fn sector(&self) -> usize {
+        self.sector
+    }
+    /// The sectors that hold the given bytes, with these bytes in place, and where they start.
+    pub(crate) fn framed(&self, pos: u64, data: &[u8]) -> Result<(u64, Vec<u8>)> {
+        let unit = self.sector as u64;
+        let start = pos / unit * unit;
+        let skip = (pos - start) as usize;
+        let len = (skip + data.len()).next_multiple_of(self.sector);
+        if len == data.len() {
+            return Ok((pos, data.to_vec()));
+        }
+        let mut whole = vec![0; len];
+        self.read(start, &mut whole)?;
+        whole[skip..skip + data.len()].copy_from_slice(data);
+        Ok((start, whole))
+    }
+    /// The volume header and the journal header can be smaller than a sector. Their sector is
+    /// then written as a whole, and nothing but the header changes in it.
     pub(crate) fn write_sectors(&self, pos: u64, data: &[u8]) -> Result<()> {
         check(
             self.plain()
@@ -126,6 +143,14 @@ impl Disk {
                 && pos <= self.size
                 && data.len() as u64 <= self.size - pos,
         )?;
+        let whole;
+        let (pos, data) = if pos % self.sector as u64 == 0 && data.len() % self.sector == 0 {
+            (pos, data)
+        } else {
+            check(data.len() == 512)?;
+            whole = self.framed(pos, data)?;
+            (whole.0, &whole.1[..])
+        };
         let mut f = self
             .file
             .lock()
@@ -173,6 +198,10 @@ impl Disk {
     #[cfg(test)]
     pub(crate) fn simulated(device: impl Device + 'static, size: u64) -> Self {
         Self::simulated_at(device, 0, size)
+    }
+    #[cfg(test)]
+    pub(crate) fn with_sector(self, sector: usize) -> Self {
+        Self { sector, ..self }
     }
     #[cfg(test)]
     pub(crate) fn simulated_at(device: impl Device + 'static, base: u64, size: u64) -> Self {

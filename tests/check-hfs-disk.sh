@@ -1,12 +1,17 @@
 #!/bin/sh
-# Checks a disk that Windows has written to: check-hfs-disk.sh <disk.vhd> <folder with the expected files> [CheckHfs]
+# Checks a disk that Windows has written to: check-hfs-disk.sh <disk.vhd or .img> <folder with the expected files> [CheckHfs]
 # The file system must be free of errors, and the files must have the same content. Needs hfsprogs, gdisk, 7zip.
 set -eu
 work=$(mktemp -d)
-qemu-img convert -f vpc -O raw "$1" "$work/disk"
-first=$(sgdisk -i 1 "$work/disk" | awk '/First sector/{print $3}')
-last=$(sgdisk -i 1 "$work/disk" | awk '/Last sector/{print $3}')
-dd if="$work/disk" of="$work/part.hfs" bs=512 skip="$first" count=$((last - first + 1)) status=none
+case $1 in
+*.img) # by make-hfs-4k-disk.sh, which always puts the partition here
+    dd if="$1" of="$work/part.hfs" bs=1M skip=1 count=254 status=none ;;
+*)
+    qemu-img convert -f vpc -O raw "$1" "$work/disk"
+    first=$(sgdisk -i 1 "$work/disk" | awk '/First sector/{print $3}')
+    last=$(sgdisk -i 1 "$work/disk" | awk '/Last sector/{print $3}')
+    dd if="$work/disk" of="$work/part.hfs" bs=512 skip="$first" count=$((last - first + 1)) status=none ;;
+esac
 fsck.hfsplus -fn "$work/part.hfs"
 # maxie's own check must agree
 [ -z "${3:-}" ] || "$3" "$work/part.hfs"
