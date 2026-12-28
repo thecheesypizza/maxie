@@ -48,6 +48,8 @@ internal sealed partial class MountManager
         /// <summary>Sıradaki HFS+ bölümünün sırası: kalkan bölümün sırası yeniden kullanılmaz (tepsinin elindeki istek başka bölüme gitmesin).</summary>
         public int NextHfsContainer { get; set; }
         public DeviceNotifications.Registration? RemovalWatch { get; set; }
+        /// <summary>For a RAID set: one registration for each of its drives.</summary>
+        public List<DeviceNotifications.Registration> DriveWatches { get; } = [];
         /// <summary>Windows'un çıkarma sorusuyla bırakıldı (<see cref="_removing"/>): çıkınca verilecek bildirimin içeriği.</summary>
         public RemovalOutcome? Removal { get; set; }
         /// <summary>Disk bırakılınca (çıkarma, içerik değişimi, hizmet durması) iptal edilir: süren kilit açma kayıtlar arasında durur.</summary>

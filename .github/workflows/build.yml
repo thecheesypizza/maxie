@@ -25,12 +25,17 @@ jobs:
       - run: sudo apt-get update -q && sudo apt-get install -y -q hfsprogs gdisk qemu-utils
       - run: tests/make-hfs-disk.sh empty.vhd && tests/make-hfs-disk.sh case-sensitive.vhd -s
       - run: tests/make-hfs-4k-disk.sh large-sectors.img
+      - name: Apple RAID sets made on a Mac
+        run: |
+          mkdir raid && tar -xJf tests/raid/mac-made.tar.xz -C raid
+          for image in raid/*.img; do python3 -I tests/mac/vhd.py add "$image" && mv "$image" "${image%.img}.vhd"; done
       - uses: actions/upload-artifact@v7
         with:
           name: empty-hfs-disk
           path: |
             *.vhd
             large-sectors.img
+            raid/
           if-no-files-found: error
           retention-days: 1
 
@@ -48,6 +53,10 @@ jobs:
           seq 1 24 | xargs -P 4 -I{} ./out/Apfs.Tests {} 20 12
           seq 25 40 | xargs -P 2 -I{} ./out/Apfs.Tests {} 8 12 2
           seq 41 44 | xargs -P 4 -I{} ./out/Apfs.Tests {} 20 0
+      - name: Read Apple RAID sets made on a Mac
+        run: |
+          dotnet build tests/raid -c Release -o raid-reader -v q
+          tests/raid/check.sh raid-reader/ReadRaid
 
   build:
     needs: make-disk
@@ -197,6 +206,7 @@ jobs:
           name: written-hfs-disk
           path: |
             disk/
+            !disk/raid/
             expected/
             expected-case/
             expected-large/
@@ -208,6 +218,10 @@ jobs:
         run: |
           Copy-Item disk\empty.vhd read-only.vhd
           tests\read-only-setting.ps1 -Disk read-only.vhd
+
+      - name: Open Apple RAID sets
+        shell: pwsh
+        run: tests\raid.ps1 -Folder disk\raid
 
       - name: Repair a damaged HFS+ disk
         shell: pwsh

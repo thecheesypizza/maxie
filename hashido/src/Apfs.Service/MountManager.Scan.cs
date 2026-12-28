@@ -78,12 +78,27 @@ internal sealed partial class MountManager
     private void RescanCore()
     {
         YieldToBridge();
+        CheckRaidDrives();
+        var raid = new List<(string Key, IBlockDevice Device, DiskSurvey Survey)>();
+        try { ScanDrives(raid); }
+        catch
+        {
+            foreach (var d in raid) d.Device.Dispose();
+            throw;
+        }
+        AttachRaid(raid); // takes over the devices
+        if (CheckForRemovedDisks()) ScanRequested?.Invoke();
+    }
+
+    /// <param name="raid">Gets the drives with a member of an Apple RAID set, each with a handle of its own.</param>
+    private void ScanDrives(List<(string Key, IBlockDevice Device, DiskSurvey Survey)> raid)
+    {
         foreach (var (key, open) in EnumerateSources())
         {
             lock (_gate)
             {
                 if (_disposed) return; // hizmet durduruluyor
-                if (_disks.ContainsKey(key) || _released.Contains(key)) continue;
+                if (_disks.ContainsKey(key) || _released.Contains(key) || RaidOn(key) is not null) continue;
             }
             if (SkipForBridge(key)) continue;
             IBlockDevice? device = null;
@@ -93,6 +108,7 @@ internal sealed partial class MountManager
                 device = open();
                 if (device is null) { ForgetUnreadable(key); ForgetBridgeWait(key); continue; }
                 var survey = PartitionLocator.Survey(device);
+                if (survey.Raid.Count > 0 && open() is { } member) raid.Add((key, member, survey));
                 if (survey.Apfs.Count == 0 && survey.Hfs.Count == 0)
                 {
                     ForgetUnreadable(key);
@@ -124,11 +140,10 @@ internal sealed partial class MountManager
                 device?.Dispose();
             }
         }
-        if (CheckForRemovedDisks()) ScanRequested?.Invoke();
     }
 
     /// <summary>Aygıtın anlamlı adı; geliştirme modunda görüntülerin adı <c>APFS_DEV_DISK_MODEL</c>'den (hepsine aynı).</summary>
-    private string? ModelOf(IBlockDevice device) => DiskName.Meaningful(device is RawDiskDevice raw ? raw.Model
+    private string? ModelOf(IBlockDevice device) => device is RaidDisk set ? $"{set.Name}, Apple RAID" : DiskName.Meaningful(device is RawDiskDevice raw ? raw.Model
         : _imageSources is not null ? Environment.GetEnvironmentVariable("APFS_DEV_DISK_MODEL") : null);
 
     /// <summary>

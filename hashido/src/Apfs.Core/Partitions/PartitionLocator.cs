@@ -16,7 +16,14 @@ public sealed record HfsPartition(long Offset, long Length, int Index, string De
 
 /// <summary>Bir diskin sınıflaması (1.9.6; HFS+ bölümleri 1.9.7). <paramref name="Scheme"/>: bölüm tablosunun türü ("gpt", "mbr", "apm");
 /// tablo yoksa ya da tanınan bölüm bulunmadıysa null.</summary>
-public sealed record DiskSurvey(IReadOnlyList<ApfsPartition> Apfs, IReadOnlyList<HfsPartition> Hfs, string? Scheme);
+public sealed record DiskSurvey(IReadOnlyList<ApfsPartition> Apfs, IReadOnlyList<HfsPartition> Hfs, string? Scheme)
+{
+    /// <summary>Partitions that may be a member of an Apple software RAID set (<see cref="Raid.RaidMember"/>).</summary>
+    public IReadOnlyList<RaidPartition> Raid { get; init; } = [];
+}
+
+/// <summary>A partition of the type that Apple's software RAID uses. Whether it is a member shows its header.</summary>
+public sealed record RaidPartition(long Offset, long Length, int Index);
 
 /// <summary>Bölüm tablosunu okuyup APFS (GPT) ve HFS+ (GPT, MBR, Apple Partition Map) bölümlerini bulur. Bölüm tablosu yoksa aygıtın
 /// tamamını kapsayıcı ya da birim kabul eder.</summary>
@@ -38,6 +45,10 @@ public static class PartitionLocator
 
     /// <summary>Apple'ın HFS+ bölüm türü (GPT).</summary>
     public static readonly Guid HfsPlusPartitionType = Guid.Parse("48465300-0000-11AA-AA11-00306543ECAC");
+    /// <summary>Apple software RAID: a member of a set, and one that macOS marked as offline.</summary>
+    public static readonly Guid RaidPartitionType = Guid.Parse("52414944-0000-11AA-AA11-00306543ECAC");
+    public static readonly Guid RaidOfflinePartitionType = Guid.Parse("52414944-5F4F-11AA-AA11-00306543ECAC");
+    private const int MaxRaidPartitions = 32;
     /// <summary>MBR'de Apple HFS/HFS+ bölüm türü baytı.</summary>
     private const byte MbrHfsType = 0xAF;
 
@@ -69,8 +80,8 @@ public static class PartitionLocator
             // Birincil imza kayıpsa, MBR'ye çevrilmiş disklerde kalmış eski bir GPT yedeğini kullanma.
             if (!hasPrimary && !(protectiveMbr ??= HasProtectiveMbr(device, ref readError))) continue;
 
-            var partitions = ParseGpt(device, hasPrimary ? primary : null, sector, ref readError, out string? candidateProblem, out var hfs);
-            if (partitions is not null) return new(partitions, hfs, "gpt");
+            var partitions = ParseGpt(device, hasPrimary ? primary : null, sector, ref readError, out string? candidateProblem, out var hfs, out var raid);
+            if (partitions is not null) return new(partitions, hfs, "gpt") { Raid = raid };
             problem ??= candidateProblem;
         }
         if (readError is not null) ExceptionDispatchInfo.Throw(readError);
@@ -88,12 +99,13 @@ public static class PartitionLocator
     {
         Exception? ignored = null;
         var result = new List<HfsPartition>();
+        var raid = new List<RaidPartition>();
         var head = new byte[512];
         if (!TryRead(device, 0, head, ref ignored)) return new([], [], null);
         if (head[0] == (byte)'E' && head[1] == (byte)'R')
         {
             foreach (int block in new[] { (head[2] << 8) | head[3], 512 }.Distinct())
-                if (block is 512 or 1024 or 2048 or 4096 && ParseAppleMap(device, block, result)) return new([], result, result.Count > 0 ? "apm" : null);
+                if (block is 512 or 1024 or 2048 or 4096 && ParseAppleMap(device, block, result, raid)) return new([], result, result.Count > 0 ? "apm" : null) { Raid = raid };
         }
         bool mbr = Bin.U16(head, 510) == 0xAA55;
         bool anyEntry = false;
@@ -115,7 +127,7 @@ public static class PartitionLocator
     /// Apple Partition Map (PowerPC dönemi diskler): 1. bloktan başlayan 512 baytlık "PM" girdileri, alanlar büyük sonlu. İlk girdi "PM"
     /// değilse false (başka blok boyu denensin).
     /// </summary>
-    private static bool ParseAppleMap(IBlockDevice device, int block, List<HfsPartition> result)
+    private static bool ParseAppleMap(IBlockDevice device, int block, List<HfsPartition> result, List<RaidPartition> raid)
     {
         Exception? ignored = null;
         long entries = 1;
@@ -125,6 +137,12 @@ public static class PartitionLocator
             if (!TryReadInside(device, (long)i * block, e, ref ignored) || e[0] != (byte)'P' || e[1] != (byte)'M') return i > 1;
             entries = Be.U32(e, 4);
             string type = Ascii(e.AsSpan(48, 32));
+            if (type is "Apple_RAID" or "Apple_RAID_Offline" && raid.Count < MaxRaidPartitions)
+            {
+                long start = (long)Be.U32(e, 8) * block, length = (long)Be.U32(e, 12) * block;
+                if (length > 0 && start <= device.Length - length) raid.Add(new RaidPartition(start, length, i));
+                continue;
+            }
             if (type is not ("Apple_HFS" or "Apple_HFSX")) continue;
             AddIfHfs(device, (long)Be.U32(e, 8) * block, (long)Be.U32(e, 12) * block, i, Ascii(e.AsSpan(16, 32)), result);
         }
@@ -262,16 +280,17 @@ public static class PartitionLocator
     /// <see cref="ParseEntries"/> atlar.
     /// </summary>
     private static List<ApfsPartition>? ParseGpt(IBlockDevice device, byte[]? primary, int sector,
-        ref Exception? readError, out string? problem, out List<HfsPartition> hfs)
+        ref Exception? readError, out string? problem, out List<HfsPartition> hfs, out List<RaidPartition> raid)
     {
         long sectors = device.Length / sector;
         problem = null;
         hfs = [];
+        raid = [];
         byte[] table;
         if (primary is not null)
         {
             if (TryReadTable(device, primary, sector, 1, ref readError, out table, out string primaryProblem))
-                return ParseEntries(device, primary, table, sector, out hfs);
+                return ParseEntries(device, primary, table, sector, out hfs, out raid);
             problem = primaryProblem;
         }
 
@@ -283,7 +302,7 @@ public static class PartitionLocator
             var backup = new byte[sector];
             if (!TryRead(device, lba * sector, backup, ref readError) || !HasGptSignature(backup)) continue;
             if (TryReadTable(device, backup, sector, lba, ref readError, out table, out _))
-                return ParseEntries(device, backup, table, sector, out hfs);
+                return ParseEntries(device, backup, table, sector, out hfs, out raid);
             problem ??= CoreText.T("Partition.GptHeaderInvalid");
         }
         return null;
@@ -334,9 +353,10 @@ public static class PartitionLocator
     }
 
     /// <param name="hfs">Tablodaki Apple HFS+ türlü, aralığı geçerli girdiler (imzaya bakılmadan; bkz. <see cref="Survey"/>).</param>
-    private static List<ApfsPartition> ParseEntries(IBlockDevice device, byte[] header, byte[] table, int sector, out List<HfsPartition> hfs)
+    private static List<ApfsPartition> ParseEntries(IBlockDevice device, byte[] header, byte[] table, int sector, out List<HfsPartition> hfs, out List<RaidPartition> raid)
     {
         hfs = [];
+        raid = [];
         uint count = Bin.U32(header, 80);
         uint entrySize = Bin.U32(header, 84);
         ulong firstUsable = Bin.U64(header, 40), lastUsable = Bin.U64(header, 48);
@@ -353,6 +373,8 @@ public static class PartitionLocator
             ulong f = Bin.U64(entry, 32), l = Bin.U64(entry, 40);
             if (f > l) continue;
             others.Add((f, l));
+            if ((type == RaidPartitionType || type == RaidOfflinePartitionType) && raid.Count < MaxRaidPartitions && f >= firstUsable && l <= lastUsable && l < sectors)
+                raid.Add(new RaidPartition((long)f * sector, (long)(l - f + 1) * sector, i + 1));
             if (type != HfsPlusPartitionType || hfs.Count >= MaxHfsPartitions) continue;
             // APFS girdileriyle aynı sınır: kullanılabilir aralığın ya da diskin dışındaki girdi atlanır
             if (f < firstUsable || l > lastUsable || l >= sectors) continue;

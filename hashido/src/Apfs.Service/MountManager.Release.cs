@@ -27,6 +27,7 @@ internal sealed partial class MountManager
         lock (_gate)
         {
             _released.Clear();
+            _raidReleased.Clear();
             foreach (var d in _removing.Values) d.RemovalWatch?.Dispose();
             _removing.Clear();
             foreach (var part in _disks.Values.SelectMany(d => d.Hfs)) part.NextTry = 0; // okunamayan HFS+ bölümü de hemen denensin
@@ -277,11 +278,14 @@ internal sealed partial class MountManager
         foreach (var key in released)
         {
             // Aygıt yolu \\.\ önekiyle (1.8.2): öneksiz ad göreli dosya yoluydu, çıkarılamayan disk hemen yeniden bağlanıyordu
-            if (_imageSources is null ? RawDiskDevice.IsPresent(key) : File.Exists(key)) continue;
+            string[]? drives;
+            lock (_gate) drives = _raidReleased.GetValueOrDefault(key);
+            if (drives is null ? DrivePresent(key) : drives.Any(DrivePresent)) continue;
             TrackedDisk? removed;
             lock (_gate)
             {
                 _released.Remove(key);
+                _raidReleased.Remove(key);
                 removed = _removing.GetValueOrDefault(key);
             }
             if (removed is not null && TakeRemoving(removed)) OnRemoved(removed);
@@ -308,7 +312,13 @@ internal sealed partial class MountManager
     /// <summary>Windows reports a disk as newly connected: an earlier "Safely eject" under this number was about the one before it.</summary>
     public void DiskArrived(string key)
     {
-        lock (_gate) if (!_released.Remove(key)) return;
+        lock (_gate)
+        {
+            bool known = _released.Remove(key);
+            foreach (var set in _raidReleased.Where(r => r.Value.Contains(key, StringComparer.OrdinalIgnoreCase)).Select(r => r.Key).ToList())
+                known |= _raidReleased.Remove(set) | _released.Remove(set);
+            if (!known) return;
+        }
         ScanRequested?.Invoke();
     }
 
@@ -381,6 +391,8 @@ internal sealed partial class MountManager
                 disk.Removal = new RemovalOutcome([.. mounted.Where(v => v.State == VolumeStatus.Mounted).Select(v => v.Name)], lostChanges,
                     Quiet: (notSaved && !lostChanges) || (sleepOutcome != SleepNone && plainWrites == 0));
             else disk.RemovalWatch?.Dispose();
+            // Not here: a registration can't be ended from inside its own callback
+            if (disk.DriveWatches.Count > 0) ThreadPool.UnsafeQueueUserWorkItem(_ => { foreach (var w in disk.DriveWatches) w.Dispose(); }, null);
             List<VolumeKey> keys;
             lock (_gate) { keys = [.. disk.Keys.Values]; disk.Keys.Clear(); }
             foreach (var k in keys) k.Dispose(); // çıkarılan/değişen diskin anahtarı bellekte kalmasın
