@@ -16,6 +16,10 @@ A Windows app that shows Mac drives in File Explorer, for reading and writing. P
 
 Two Windows services do the work, and one window shows all drives. A drive belongs to exactly one service. `HFSBridge` takes drives whose Mac partitions are all plain HFS+. `APFSforWindows` takes all others, and asks HFSBridge every 2 seconds which drives it has (`hashido/src/Apfs.Service/MountManager.Bridge.cs`). If HFSBridge does not answer for 15 seconds, HFS+ drives are opened read-only.
 
+## Without installing
+
+`portable/` builds `maxie.exe`, which starts maxie from an unzipped folder. It asks for permission once, copies the program to an administrator-only folder, adds the two services and, if missing, the WinFsp driver, and removes all of it when maxie is closed. After a power failure the next start cleans up. A save that could not be completed is never deleted. `tests/portable.ps1` checks this on a machine without maxie and WinFsp.
+
 ## Building
 
 GitHub Actions builds the setup for every pull request and every change on `main`: open the run and download `maxie-Setup-…-unsigned`. The steps are in `.github/workflows/build.yml`.

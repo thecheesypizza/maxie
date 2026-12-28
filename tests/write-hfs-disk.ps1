@@ -1,15 +1,15 @@
 # Attaches a virtual HFS+ disk, uses it like a person would, and ejects it. maxie must be installed. Needs administrator rights.
 # The files that must be on the disk afterwards are put in the folder -Expected.
-param([Parameter(Mandatory)][string]$Disk, [Parameter(Mandatory)][string]$Expected)
+param([Parameter(Mandatory)][string]$Disk, [Parameter(Mandatory)][string]$Expected, [string]$Program = "$env:ProgramFiles\maxie")
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
-$bridge = "$env:ProgramFiles\maxie\hfsbridge\hfsbridge.exe"
+$bridge = "$Program\hfsbridge\hfsbridge.exe"
 $Disk = (Resolve-Path $Disk).Path
 $Expected = (New-Item -ItemType Directory -Force $Expected).FullName
 
 function Show-Logs {
     & $bridge ask HFSBridge status
-    Get-ChildItem "$env:ProgramFiles\maxie\hfsbridge\data" -Recurse -Filter *.log -ErrorAction SilentlyContinue | ForEach-Object { "--- $($_.Name)"; Get-Content $_.FullName -Tail 40 }
+    Get-ChildItem "$Program\hfsbridge\data" -Recurse -Filter *.log -ErrorAction SilentlyContinue | ForEach-Object { "--- $($_.Name)"; Get-Content $_.FullName -Tail 40 }
     '--- APFS service'; Get-Content "$env:ProgramData\maxie\log.txt" -Tail 40
 }
 # The line of the volume: volume, drive number, letter, state, enabled, size, start, note

@@ -30,6 +30,8 @@
 #define ToastScheme "hashido-tray"
 
 [Setup]
+; Held by the portable version while it is open: both use the same services
+AppMutex=Global\maxie.portable.serve
 AppId={{5E0D7C34-91B2-4C6A-8F27-3D4B1A9E60C8}
 AppName={#AppName}
 AppVersion={#AppVersion}

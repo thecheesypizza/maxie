@@ -123,6 +123,20 @@ jobs:
           Get-FileHash $setup -Algorithm SHA256 | Format-List Algorithm, Hash, Path
           "version=$version" >> $env:GITHUB_OUTPUT
 
+      - name: Put the portable version together
+        shell: pwsh
+        working-directory: hashido
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File tools\build-portable.ps1
+          if ($LASTEXITCODE -ne 0) { throw "build-portable.ps1 exit code $LASTEXITCODE" }
+
+      - name: Upload the portable version
+        uses: actions/upload-artifact@v7
+        with:
+          name: maxie-portable-${{ steps.setup.outputs.version }}
+          path: hashido/publish/maxie-portable/
+          if-no-files-found: error
+
       - name: Install it and check both services
         shell: pwsh
         run: |
@@ -183,6 +197,26 @@ jobs:
             hashido/publish/maxie-Setup-${{ steps.setup.outputs.version }}.exe
             hashido/publish/APFS for Windows/
           if-no-files-found: error
+
+  # On a machine that has neither maxie nor WinFsp.
+  portable:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: maxie-portable-*
+          path: portable-version
+          merge-multiple: true
+      - uses: actions/download-artifact@v8
+        with:
+          name: empty-hfs-disk
+          path: disk
+      - name: Run it, quit it and look for anything left behind
+        shell: pwsh
+        run: tests\portable.ps1 -Folder portable-version -Disk disk\empty.vhd -Expected expected
 
   # Another file system checker and another reader look at what Windows wrote.
   check-disk:
