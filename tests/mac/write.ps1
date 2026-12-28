@@ -83,6 +83,32 @@ function Test-Structure($x) {
     if (-not $r.ok -or $r.message -notmatch '^No problems found') { throw 'The check did not pass' }
     return Wait-For 'the volume after the check' { param($f) $f -and $f.V.mountPoint -and $f.V.writable -eq $x.V.writable }
 }
+# A file or folder that another program still has open disappears only when that program closes it, as on exFAT and network drives.
+# Until then the folder around it is "not empty". Windows itself opens things for moments. What stays longer is an error.
+function Remove-Folder([string]$Path) {
+    $until = (Get-Date).AddSeconds(20)
+    while (Test-Path -LiteralPath $Path) {
+        try { Remove-Item -LiteralPath $Path -Recurse }
+        catch {
+            $left = @(Get-ChildItem -LiteralPath $Path -Recurse -Force -ErrorAction SilentlyContinue | ForEach-Object FullName)
+            "Not removed yet: $($_.Exception.Message) Left: $($left -join ', ')" | Out-Host
+            if ((Get-Date) -gt $until) { throw }
+            Start-Sleep 1
+        }
+    }
+}
+# The same on purpose: delete a file while it is open, then close it
+function Test-DeleteWhileOpen([string]$Root) {
+    $folder = (New-Item -ItemType Directory (Join-Path $Root 'Deleted while open')).FullName
+    [IO.File]::WriteAllText("$folder\open.txt", 'open')
+    $open = [IO.File]::Open("$folder\open.txt", 'Open', 'Read', 'ReadWrite, Delete')
+    try {
+        Remove-Item -LiteralPath "$folder\open.txt"
+        try { [IO.Directory]::Delete($folder); 'Deleted while open: the folder went at once' | Out-Host }
+        catch { "Deleted while open: $($_.Exception.InnerException.Message)" | Out-Host }
+    } finally { $open.Dispose() }
+    Remove-Folder $folder
+}
 # One set of changes, made to the drive and to the folder
 function Update-Files([string]$Root, [byte[]]$Big) {
     $mac = Join-Path $Root 'From Mac'; $win = Join-Path $Root 'From Windows'
@@ -100,7 +126,7 @@ function Update-Files([string]$Root, [byte[]]$Big) {
     $s.Close()
     $s = [IO.File]::Open("$mac\shorten.bin", 'Open', 'ReadWrite'); $s.SetLength(1234567); $s.Close()
     Remove-Item "$mac\old.bin"
-    Remove-Item "$mac\Old folder" -Recurse
+    Remove-Folder "$mac\Old folder"
     foreach ($i in 1..100) { Remove-Item "$mac\Many\note $i.txt" }
     foreach ($i in 101..150) { Rename-Item "$mac\Many\note $i.txt" "renamed $i.txt" }
     foreach ($i in 151..170) { Move-Item "$mac\Many\note $i.txt" $win }
@@ -125,6 +151,7 @@ try {
     $x = Enable-Writing $x
     $root = $x.V.mountPoint.TrimEnd('\') + '\'
     $big = [byte[]]::new(40MB); [Random]::new(1).NextBytes($big)
+    Test-DeleteWhileOpen $root
     Update-Files $root $big
     Update-Files $Expected $big
     Compare-Files $root
