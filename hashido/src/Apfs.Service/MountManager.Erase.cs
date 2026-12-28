@@ -42,12 +42,12 @@ internal sealed partial class MountManager
 
     /// <summary>Erases a disk of <see cref="FormatDisks"/> and formats it for a Mac.</summary>
     /// <param name="instance">The device that the person chose; if another one has its number by now, nothing is erased.</param>
-    public UnlockResponse FormatForMac(string diskKey, string? format, string? name, string? instance, bool force)
+    public UnlockResponse FormatForMac(string diskKey, string? format, IReadOnlyList<MacPartition> partitions, string? instance, bool force)
     {
         if (MacFormat.DisplayName(format) is not { } display) return new UnlockResponse(false, "This format is not offered.");
         if (string.IsNullOrEmpty(instance)) return new UnlockResponse(false, WinText.U("Disk.Gone"));
-        return Erase(diskKey, instance, force, display, (number, length, same) => MacFormatter.Run(number, length, format!, name!, same),
-            (length, sector) => MacFormat.Obstacle(format, length, sector, name ?? ""));
+        return Erase(diskKey, instance, force, display, (number, length, same) => MacFormatter.Run(number, length, format!, partitions, same),
+            (length, sector) => MacFormat.Obstacle(format, length, sector, partitions));
     }
 
     /// <param name="chosen">Null: only a Mac disk of the list. Otherwise also an external disk, if it is still this device.</param>

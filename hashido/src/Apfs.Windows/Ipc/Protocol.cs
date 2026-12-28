@@ -1,3 +1,4 @@
+using Apfs.Format;
 using System.IO.Pipes;
 using System.Runtime.InteropServices;
 using System.Security.AccessControl;
@@ -162,6 +163,7 @@ public sealed record ReportsResponse(List<QueuedReport>? Reports, bool More = fa
 /// UiActive (1.9.5, "status"ta): tepsinin ana penceresi görünür ya da bir kutusu/parola penceresi açık — hizmet bu sırada kendiliğinden
 /// kurmaz (tepsiyi kapatırdı). Eski tepside yok → false.
 /// Sorunlar (1.9.9): "problems" (ReportAfter: bu kimliğe kadarı işlendi, silinir) kalan sorunları verir.
+/// "format-mac": Partitions, or only Name for one volume on the whole disk.
 /// Kurtarma (1.9.8; Recovery: oturumun kimliği): "recover-list"; "recover-start" (Disk; Container: yalnız o bölüm, -1 = hepsi; Recovery + Enable: süren
 /// oturumda diskin tamamını tara); "recover-status" (60 sn sorulmazsa oturum biter); "recover-unlock" (Container, Volume, Password; parola yoksa birim
 /// atlanır); "recover-folders" (Since: kaçıncı klasörden); "recover-retry" (atlanan yerler yeniden okunabilsin); "recover-stop".
@@ -169,7 +171,7 @@ public sealed record ReportsResponse(List<QueuedReport>? Reports, bool More = fa
 public sealed record Request(string Op, long Since = 0, string? Disk = null, int Volume = 0, string? Password = null, bool Force = false, bool Enable = false,
     int Container = 0, string? Lang = null, long ReportAfter = 0, string? Culture = null, string? ReportLease = null, bool RecycleBin = false,
     bool UiActive = false, string? Recovery = null, string? Format = null,
-    string? Name = null, string? Instance = null);
+    string? Name = null, string? Instance = null, List<MacPartition>? Partitions = null);
 
 /// <summary>
 /// Adlandırılmış kanal: her bağlantıda tek satır JSON istek, tek satır JSON yanıt. Erişim listesi yalnızca SYSTEM, Yöneticiler ve

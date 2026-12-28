@@ -1,6 +1,7 @@
 // Writes at random to an APFS disk in memory that has snapshots, and compares the volume and every snapshot with what they must hold.
 // After each round the full check behind the write gate must find nothing wrong, also when the power goes out during the last commit.
-// Usage: Apfs.Tests [seed] [rounds] [most snapshots] [MB left free]
+// Usage: Apfs.Tests [seed] [rounds] [most snapshots] [MB left free] [folder]
+// With a folder, the disk is saved there as disk.img, and what the volume and each snapshot must hold as folders (for tests/mac/snapshots.sh).
 using Apfs;
 using Apfs.Container;
 using Apfs.Diagnostics;
@@ -71,6 +72,15 @@ for (int round = 0; round < rounds; round++)
 }
 var last = WriteGate.Evaluate(ApfsContainer.Open(disk));
 if (!last.Allowed) return Fail($"at the end: {Why(last)}");
+if (args.Length > 4)
+{
+    disk.Save(Path.Combine(Directory.CreateDirectory(args[4]).FullName, "disk.img"));
+    foreach (var (name, files) in snapshots.Append(new("volume", live)))
+    {
+        string to = Directory.CreateDirectory(Path.Combine(args[4], name)).FullName;
+        foreach (var (file, content) in files) File.WriteAllBytes(Path.Combine(to, file), content);
+    }
+}
 Console.WriteLine($"seed {seed}: {rounds} rounds, {live.Count} files, {snapshots.Count} snapshots, {writes} writes, {deletes} deletes, {clones} clones, disk full {full} times: all right");
 return 0;
 
@@ -202,6 +212,7 @@ sealed class MemoryDisk(long length) : IWritableBlockDevice
         _undone = !_undone;
     }
     private bool _undone;
+    public void Save(string path) => File.WriteAllBytes(path, _data);
     public void Flush() { }
     public void Dispose() { }
 }

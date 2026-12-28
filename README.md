@@ -96,7 +96,7 @@ These tests run on GitHub's machines with virtual disks:
 The goal is to do everything the commercial MacDrive does, except SoftRAID. Still missing:
 
 1. Repairing HFS+ drives with heavier damage, such as damaged file lists (wrong counts and space maps can be repaired)
-2. Dividing a drive into partitions, and formatting as encrypted APFS
+2. Formatting as encrypted APFS, and changing the partitions of a drive without erasing it
 3. Apple RAID
 4. Formatting drives with 4096-byte sectors for a Mac
 5. Telling Time Machine about files changed in Windows

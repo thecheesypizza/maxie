@@ -247,6 +247,17 @@ jobs:
           tests\write-hfs-disk.ps1 -Disk erase-NTFS.vhd -Expected formatted\expected
           Copy-Item erase-NTFS.vhd, blank.vhd formatted
 
+      - name: Divide disks into partitions
+        shell: pwsh
+        run: |
+          foreach ($format in 'hfsplus', 'apfs') {
+            'create vdisk file="{0}" maximum=700 type=expandable' -f "$PWD\parts-$format.vhd" | Set-Content make.txt
+            diskpart /s make.txt
+            if ($LASTEXITCODE -ne 0) { throw 'diskpart failed' }
+            tests\partitions.ps1 -Disk "parts-$format.vhd" -Expected "formatted\parts-$format" -Format $format
+          }
+          Copy-Item parts-hfsplus.vhd formatted
+
       - uses: actions/upload-artifact@v7
         with:
           name: formatted-disks
@@ -329,6 +340,7 @@ jobs:
           mkdir nothing
           tests/check-hfs-disk.sh formatted/erase-NTFS.vhd formatted/expected "$PWD/checker/bin/CheckHfs/release/CheckHfs"
           tests/check-hfs-disk.sh formatted/blank.vhd nothing "$PWD/checker/bin/CheckHfs/release/CheckHfs"
+          for i in 1 2 3; do tests/check-hfs-disk.sh formatted/parts-hfsplus.vhd formatted/parts-hfsplus/$i "$PWD/checker/bin/CheckHfs/release/CheckHfs" $i; done
       - name: Format disk images of several sizes for a Mac
         run: |
           dotnet build tests/format -c Release --artifacts-path formatter
