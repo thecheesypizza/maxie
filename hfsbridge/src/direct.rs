@@ -63,6 +63,8 @@ pub struct Layout {
     pub metadata: [crate::storage::Spans; 4],
     pub journal: Span,
     pub block_list: usize,
+    /// The journal counts in sectors of the drive, and its header takes one.
+    pub unit: usize,
     pub catalog_size: usize,
     pub catalog_nodes: u32,
     pub descriptor: u64,
@@ -71,7 +73,9 @@ pub struct Layout {
 impl Layout {
     /// Metadata bytes that one commit can publish through the journal.
     pub fn room(&self) -> usize {
-        let ring = ((self.journal.1 - self.journal.0) as usize - 1536).min(MAX_RECORD);
+        // Both volume headers go into the journal with the rest of their sectors.
+        let ring = ((self.journal.1 - self.journal.0) as usize - 3 * self.unit).min(MAX_RECORD)
+            - 2 * (self.unit - 512);
         let pages = (self.block_list / 16 - 2) * BS as usize;
         let group = self.block_list + pages;
         ring / group * pages + (ring % group).saturating_sub(self.block_list) / 4096 * 4096
@@ -155,19 +159,21 @@ impl Layout {
         check(special.windows(2).all(|pair| pair[0].1 <= pair[1].0))?;
         let head = read(d, start, 512)?;
         let block_list = small(&head, 32);
+        let unit = small(&head, 40);
         let mut sealed = head.clone();
         seal(&mut sealed, 36, 44);
         check(
             head == sealed
                 && &head[..8] == b"xLNJ\x78\x56\x34\x12"
                 && le(&head, 24) == len
-                && small(&head, 40) == 512
-                && block_list >= 512
-                && block_list % 512 == 0
+                && unit == d.sector()
+                && d.size % unit as u64 == 0
+                && block_list >= unit
+                && block_list % unit == 0
                 && block_list <= (u16::MAX as usize) * 16,
         )?;
         for p in [8, 16] {
-            check((512..=len).contains(&le(&head, p)) && le(&head, p) % 512 == 0)?;
+            check((unit as u64..=len).contains(&le(&head, p)) && le(&head, p) % unit as u64 == 0)?;
         }
         let cat = read(d, metadata[2][0].0, 512)?;
         let catalog_size = w(&cat, 32);
@@ -182,6 +188,7 @@ impl Layout {
             metadata,
             journal: (start, start + len),
             block_list,
+            unit,
             catalog_size,
             catalog_nodes,
             descriptor,
@@ -189,15 +196,15 @@ impl Layout {
         })
     }
     fn permits(&self, pos: u64, len: usize) -> bool {
-        pos % 512 == 0
-            && len % 512 == 0
-            && len > 0
+        len > 0
             && (((pos == 1024 || pos == self.length - 1024) && len == 512)
-                || self
-                    .metadata
-                    .iter()
-                    .flatten()
-                    .any(|&(a, b)| pos >= a && pos < b && len as u64 <= b - pos))
+                || pos % self.unit as u64 == 0
+                    && len % self.unit == 0
+                    && self
+                        .metadata
+                        .iter()
+                        .flatten()
+                        .any(|&(a, b)| pos >= a && pos < b && len as u64 <= b - pos))
     }
     pub fn validate_owners(
         &self,
@@ -286,14 +293,14 @@ impl Layout {
     }
 }
 
-fn advance(pos: u64, n: u64, size: u64) -> u64 {
-    512 + (pos - 512 + n) % (size - 512)
+fn advance(pos: u64, n: u64, size: u64, unit: u64) -> u64 {
+    unit + (pos - unit + n) % (size - unit)
 }
 fn journal_io(d: &Disk, l: &Layout, start: u64, log: &[u8], writing: bool) -> Result<()> {
     let size = l.journal.1 - l.journal.0;
-    let pos = advance(start, 0, size);
+    let pos = advance(start, 0, size, l.unit as u64);
     let first = log.len().min((size - pos) as usize);
-    for (offset, block) in [(pos, &log[..first]), (512, &log[first..])] {
+    for (offset, block) in [(pos, &log[..first]), (l.unit as u64, &log[first..])] {
         if block.is_empty() {
             continue;
         }
@@ -309,24 +316,28 @@ fn journal_io(d: &Disk, l: &Layout, start: u64, log: &[u8], writing: bool) -> Re
     Ok(())
 }
 
-fn record(changes: &[Change], l: &Layout, seq: u32) -> Result<Vec<u8>> {
+fn record(d: &Disk, changes: &[Change], l: &Layout, seq: u32) -> Result<Vec<u8>> {
+    let changes = changes
+        .iter()
+        .map(|(pos, _, new)| d.framed(*pos, new))
+        .collect::<Result<Vec<_>>>()?;
     let max = l.block_list / 16 - 1;
     let mut out = Vec::new();
     for (part, rows) in changes.chunks(max - 1).enumerate() {
         let mut list = vec![0; l.block_list];
-        let size = l.block_list + rows.iter().map(|r| r.2.len()).sum::<usize>();
+        let size = l.block_list + rows.iter().map(|r| r.1.len()).sum::<usize>();
         check(
             out.len() + size <= MAX_RECORD
-                && ((out.len() + size + 1024) as u64) < l.journal.1 - l.journal.0,
+                && ((out.len() + size + 2 * l.unit) as u64) < l.journal.1 - l.journal.0,
         )?;
         list[..2].copy_from_slice(&(max as u16).to_le_bytes());
         list[2..4].copy_from_slice(&((rows.len() + 1) as u16).to_le_bytes());
         list[4..8].copy_from_slice(&(size as u32).to_le_bytes());
         list[12..16].copy_from_slice(&(if part == 0 { 3u32 } else { 1u32 }).to_le_bytes());
         list[28..32].copy_from_slice(&seq.to_le_bytes());
-        for (i, (off, _, data)) in rows.iter().enumerate() {
+        for (i, (off, data)) in rows.iter().enumerate() {
             let p = 32 + 16 * i;
-            list[p..p + 8].copy_from_slice(&(off / 512).to_le_bytes());
+            list[p..p + 8].copy_from_slice(&(off / l.unit as u64).to_le_bytes());
             list[p + 8..p + 12].copy_from_slice(&(data.len() as u32).to_le_bytes());
             list[p + 12..p + 16].copy_from_slice(&checksum(data).to_le_bytes());
             list.extend_from_slice(data);
@@ -507,7 +518,7 @@ fn states(jh: &[u8], len: usize) -> Result<(Vec<u8>, Vec<u8>)> {
     let seq = (small(jh, 44) as u32)
         .checked_add(1)
         .ok_or_else(|| Error::other("Journal sequence full"))?;
-    let end = advance(le(jh, 8), len as u64, le(jh, 24));
+    let end = advance(le(jh, 8), len as u64, le(jh, 24), small(jh, 40) as u64);
     pending[16..24].copy_from_slice(&end.to_le_bytes());
     pending[44..48].copy_from_slice(&seq.to_le_bytes());
     seal(&mut pending, 36, 44);
@@ -560,10 +571,11 @@ pub fn recover(d: &Disk, dir: &Path) -> Result<Outcome> {
     check(
         jh[..8] == actual[..8]
             && jh[24..36] == actual[24..36]
+            && jh[40..44] == actual[40..44]
             && le(jh, 8) == le(jh, 16)
-            && le(jh, 8) >= 512
+            && le(jh, 8) >= l.unit as u64
             && le(jh, 8) <= le(jh, 24)
-            && le(jh, 8) % 512 == 0,
+            && le(jh, 8) % l.unit as u64 == 0,
     )?;
     let mut rows = Vec::new();
     let mut i = 1032;
@@ -590,7 +602,7 @@ pub fn recover(d: &Disk, dir: &Path) -> Result<Outcome> {
     let seq = (small(jh, 44) as u32)
         .checked_add(1)
         .ok_or_else(|| Error::other("Sequence overflow"))?;
-    let log = record(&rows, &l, seq)?;
+    let log = record(d, &rows, &l, seq)?;
     let (pending, clean) = states(jh, log.len())?;
     if actual == pending {
         for (off, old, new) in &rows {
@@ -770,7 +782,7 @@ impl<'a> Transaction<'a> {
         let seq = (small(&self.journal, 44) as u32)
             .checked_add(1)
             .ok_or_else(|| Error::other("Sequence full"))?;
-        let log = record(rows, &self.layout, seq)?;
+        let log = record(self.disk, rows, &self.layout, seq)?;
         let (pending, clean) = states(&self.journal, log.len())?;
         let d = self.disk;
         // Read the proposed volume as if it had been written.
@@ -812,7 +824,7 @@ impl Prepared {
         let (d, l) = (&self.disk, &self.layout);
         // Replay looks past the end for further records. End ours with an invalid
         // one, or the tail of an earlier unpublished record could follow it.
-        self.log.extend([0; 512]);
+        self.log.resize(self.log.len() + l.unit, 0);
         journal_io(d, l, self.start, &self.log, true)?;
         journal_io(d, l, self.start, &self.log, false)?;
         store(d, l.journal.0, &self.pending)?;

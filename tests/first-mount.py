@@ -8,7 +8,7 @@ Mac in the automatic test. Never use it on a real drive.
 import struct
 import sys
 
-SECTOR = 512
+SECTOR = int(sys.argv[2]) if len(sys.argv) > 2 else 512  # of the drive
 
 
 def checksum(data):

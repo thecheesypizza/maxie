@@ -1307,12 +1307,7 @@ pub fn serve(args: &[String]) -> Result<()> {
     let number = |s: &str| s.parse::<u64>().map_err(Error::other);
     check(letter.len() == 1 && (b'H'..=b'Z').contains(&letter.as_bytes()[0]))?;
     let letter = letter.as_bytes()[0];
-    let disk = Disk::handed(
-        number(&args[1])? as u32,
-        number(base)?,
-        number(size)?,
-        mode != Mode::Read,
-    )?;
+    let disk = Disk::handed(number(&args[1])? as u32, number(base)?, number(size)?)?;
     let vault = Path::new(vault);
     if mode != Mode::Read {
         let mut h = [0; 512];

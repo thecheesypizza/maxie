@@ -39,7 +39,6 @@ static const WCHAR *translate(const WCHAR *s){
         {L"Case-sensitive HFS+ is not supported",L"HFS+ mit Groß-/Kleinschreibung wird nicht unterstützt."},
         {L"No readable HFS+ volume found",L"Kein lesbares HFS+ gefunden."},
         {L"Writing is not possible on this volume",L"Auf diesem Laufwerk ist Schreiben nicht möglich."},
-        {L"Writing needs a drive with 512-byte sectors",L"Schreiben geht nur auf Laufwerken mit 512-Byte-Sektoren."},
         {L"The drive was not ejected on the Mac. Connect it there once and eject it",L"Das Laufwerk wurde am Mac nicht ausgeworfen. Bitte dort einmal anschließen und auswerfen."},
         {L"Writing needs a journal. Turn it on in Disk Utility on a Mac",L"Zum Schreiben braucht das Laufwerk ein Journal. Das lässt sich am Mac im Festplattendienstprogramm einschalten."},
         {L"Writing needs more free space on this PC",L"Zum Schreiben braucht dieser PC mehr freien Speicherplatz."},

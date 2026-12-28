@@ -21,7 +21,10 @@ fn catalog(odd: bool) -> [(usize, usize); 2] {
 const INFO: usize = 80;
 const LOG: usize = 100;
 const LOG_LEN: usize = 1 << 20;
-const LIST: usize = 1024;
+/// The block lists of the journal. They consist of whole sectors.
+fn list() -> usize {
+    SECTOR.get().max(1024)
+}
 
 struct Ram {
     stable: Vec<u8>,
@@ -29,6 +32,7 @@ struct Ram {
     cache: Vec<(usize, Vec<u8>)>,
     pos: usize,
     left: usize,
+    sector: usize,
 }
 #[derive(Clone)]
 struct Drive(Arc<Mutex<Ram>>);
@@ -40,13 +44,14 @@ impl Drive {
             cache: Vec::new(),
             pos: 0,
             left,
+            sector: SECTOR.get(),
         })))
     }
     fn whole(image: &[u8]) -> Self {
         Self::new(image, usize::MAX)
     }
     fn disk(&self) -> Disk {
-        Disk::simulated(self.clone(), self.live().len() as u64)
+        Disk::simulated(self.clone(), self.live().len() as u64).with_sector(SECTOR.get())
     }
     fn live(&self) -> Vec<u8> {
         self.0.lock().unwrap().live.clone()
@@ -57,9 +62,9 @@ impl Drive {
         let mut image = ram.stable.clone();
         let all = random.below(4);
         for (pos, data) in &ram.cache {
-            for (i, sector) in data.chunks(512).enumerate() {
+            for (i, sector) in data.chunks(ram.sector).enumerate() {
                 if all == 0 || (all > 1 && random.below(2) == 0) {
-                    let at = pos + i * 512;
+                    let at = pos + i * ram.sector;
                     image[at..at + sector.len()].copy_from_slice(sector);
                 }
             }
@@ -83,6 +88,7 @@ impl std::io::Read for Drive {
             return Err(Error::other("Power lost"));
         }
         let pos = r.pos;
+        assert!(pos % r.sector == 0 && out.len() % r.sector == 0);
         out.copy_from_slice(&r.live[pos..pos + out.len()]);
         r.pos += out.len();
         Ok(out.len())
@@ -92,7 +98,7 @@ impl std::io::Write for Drive {
     fn write(&mut self, data: &[u8]) -> Result<usize> {
         let mut r = self.0.lock().unwrap();
         let pos = r.pos;
-        assert!(pos % 512 == 0 && data.len() % 512 == 0);
+        assert!(pos % r.sector == 0 && data.len() % r.sector == 0);
         // The write during which power fails may still land in part.
         r.cache.push((pos, data.to_vec()));
         r.event()?;
@@ -229,6 +235,8 @@ fn attributes() -> Vec<u8> {
 thread_local! {
     /// Whether build() makes a volume that tells case apart, as "Case-sensitive, Journaled" does.
     static EXACT: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    /// The sector size of the simulated drives.
+    static SECTOR: std::cell::Cell<usize> = const { std::cell::Cell::new(512) };
 }
 /// With odd entries, the volume also holds what ordinary Mac drives contain and
 /// Windows or this writer cannot fully handle.
@@ -367,7 +375,7 @@ fn build(odd: bool) -> Vec<u8> {
     for (at, value) in [(8, LOG_LEN - 8192), (16, LOG_LEN - 8192), (24, LOG_LEN)] {
         log[at..at + 8].copy_from_slice(&(value as u64).to_le_bytes());
     }
-    for (at, value) in [(32, LIST), (40, 512), (44, 77)] {
+    for (at, value) in [(32, list()), (40, SECTOR.get()), (44, 77)] {
         log[at..at + 4].copy_from_slice(&(value as u32).to_le_bytes());
     }
     seal(log);
@@ -488,19 +496,20 @@ fn mac_opens(image: &mut [u8]) {
         le64(image, base + 24),
     );
     let stop = end;
+    let (unit, list_size) = (le32(image, base + 40), le32(image, base + 32));
     if at != stop && image[1032..1036] == *b"HFSJ" {
         let ring = |image: &[u8], from: usize, len: usize| -> Vec<u8> {
             (0..len)
-                .map(|i| image[base + 512 + (from - 512 + i) % (size - 512)])
+                .map(|i| image[base + unit + (from - unit + i) % (size - unit)])
                 .collect()
         };
-        let next = |from: usize, len: usize| 512 + (from - 512 + len) % (size - 512);
+        let next = |from: usize, len: usize| unit + (from - unit + len) % (size - unit);
         let mut writes = Vec::new();
         let mut last = 0;
         let mut beyond = false;
         loop {
             beyond |= at == stop;
-            let mut list = ring(image, at, LIST);
+            let mut list = ring(image, at, list_size);
             let expected = le32(&list, 8);
             list[8..12].fill(0);
             let seq = le32(&list, 28);
@@ -513,13 +522,13 @@ fn mac_opens(image: &mut [u8]) {
             assert!(!beyond, "Replay ran past the published end");
             last = seq;
             let count = list[2] as usize + 256 * list[3] as usize;
-            let mut data = next(at, LIST);
+            let mut data = next(at, list_size);
             for i in 1..count {
                 let p = 16 + 16 * i;
                 let page = ring(image, data, le32(&list, p + 8));
                 assert_eq!(sum(&page) as usize, le32(&list, p + 12));
                 data = next(data, page.len());
-                writes.push((le64(&list, p) * 512, page));
+                writes.push((le64(&list, p) * unit, page));
             }
             assert_eq!(data, next(at, le32(&list, 4)));
             at = data;
@@ -559,6 +568,16 @@ fn edit(s: &mut Session) {
 #[test]
 fn power_loss_on_a_plain_volume() -> Result<()> {
     power_loss(false)
+}
+#[test]
+fn power_loss_with_large_sectors() -> Result<()> {
+    SECTOR.set(4096);
+    power_loss(true)
+}
+#[test]
+fn many_commits_with_large_sectors() -> Result<()> {
+    SECTOR.set(4096);
+    many_commits_around_the_journal()
 }
 #[test]
 fn power_loss_on_a_case_sensitive_volume() -> Result<()> {
@@ -637,6 +656,7 @@ fn deleting_removes_mac_extras() -> Result<()> {
 /// Cut the power at every write and flush of a commit.
 fn power_loss(odd: bool) -> Result<()> {
     let vault = Folder::new(match (odd, EXACT.get()) {
+        _ if SECTOR.get() > 512 => "sector-cut",
         (_, true) => "exact-cut",
         (true, _) => "odd-cut",
         _ => "cut",
@@ -813,7 +833,11 @@ fn odd_entries_stay_intact() -> Result<()> {
 
 #[test]
 fn many_commits_around_the_journal() -> Result<()> {
-    let vault = Folder::new("many");
+    let vault = Folder::new(if SECTOR.get() > 512 {
+        "many-large"
+    } else {
+        "many"
+    });
     let drive = Drive::new(&volume(), usize::MAX);
     let mut s = Session::open(drive.disk(), &vault.0)?;
     let mut random = Random(0xfeed_beef_1234_5677);
