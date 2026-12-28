@@ -122,7 +122,7 @@ jobs:
         shell: pwsh
         run: |
           foreach ($format in 'hfsplus', 'apfs') {
-            'create vdisk file="{0}" maximum=700 type=expandable' -f "$PWD\disks\parts-$format.vhd" | Set-Content make.txt
+            'create vdisk file="{0}" maximum=700 type=fixed' -f "$PWD\disks\parts-$format.vhd" | Set-Content make.txt
             diskpart /s make.txt
             if ($LASTEXITCODE -ne 0) { throw 'diskpart failed' }
             tests\partitions.ps1 -Disk "disks\parts-$format.vhd" -Expected "disks\parts-$format" -Format $format
