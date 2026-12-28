@@ -81,12 +81,12 @@ Finished with the drive for good? Press **Format for Windows…** under it. This
 
 These tests run on GitHub's machines with virtual disks:
 
-- **Disks made on a real Mac:** maxie wrote to an APFS, an encrypted APFS and an HFS+ disk. Every file matched afterwards, and Apple's own repair tool found no errors.
+- **Disks made on a real Mac:** maxie wrote to an APFS, an encrypted APFS, an HFS+ and a case-sensitive HFS+ disk. Every file matched afterwards, and Apple's own repair tool found no errors.
 - **HFS+ with hard links and compressed files:** all 530 files were there and correct, read-only.
 - **Format for Windows:** exFAT and NTFS. Windows found no errors, and no other disk changed.
-- **Format for Mac:** HFS+ and APFS. Windows could write to the new disks, and Apple's repair tool found no errors before or after a Mac used them. For APFS, this was also done with eight empty disk images from 202 MB to 12 TB, formatted on the Mac.
-- **APFS with snapshots:** thousands of random changes on disks made by maxie's own test code, also on nearly full ones and with the power cut during a save. All files and all snapshots were right each time.
-- **Apple RAID:** a striped, a mirrored and a joined set made by macOS, with HFS+ or APFS. All files matched, also with half of the mirror missing or out of date. This was done by the reading code on Linux; the test in File Explorer is new.
+- **Format for Mac:** HFS+, APFS and encrypted APFS, also with three partitions on one disk (HFS+ and APFS). Windows could write to the new disks, and Apple's repair tool found no errors before or after a Mac used them. For APFS, this was also done with eight empty disk images from 202 MB to 12 TB, formatted on the Mac.
+- **APFS with snapshots:** thousands of random changes on disks made by maxie's own test code, also on nearly full ones and with the power cut during a save. All files and all snapshots were right each time. Apple's repair tool found no errors on such disks, before or after macOS deleted some of the snapshots. The same goes for disks with real Time Machine snapshots.
+- **Apple RAID:** a striped, a mirrored and a joined set made by macOS, with HFS+ or APFS. All files matched, also with half of the mirror missing or out of date. On Windows, the sets opened as one disk, refused changes, and a mirror went on after losing a drive.
 - **HFS+ check:** found all 15 kinds of damage made on purpose, and reported none on sound volumes.
 - **HFS+ repair:** brought back the original bytes for the 10 repairable kinds of these, also after being cut off between any two writes, and changed nothing for the other 5.
 - **Portable version:** started, wrote to a Mac disk and quit on a PC without maxie. Nothing was left running or installed, even after it was cut off in the middle.
