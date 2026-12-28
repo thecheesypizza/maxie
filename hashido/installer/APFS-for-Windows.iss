@@ -527,7 +527,7 @@ begin
       Log('WinFsp upgrade skipped: another WinFsp volume is mounted (or fsptool failed); retried at the next update.')
     else
     begin
-      Code := Run(ExpandConstant('{sys}\msiexec.exe'), '/i "' + ExpandConstant('{tmp}\{#WinFspMsi}') + '" /qn /norestart');
+      Code := Run(ExpandConstant('{sys}\msiexec.exe'), '/i "' + ExpandConstant('{tmp}\{#WinFspMsi}') + '" /qn /norestart MSIRESTARTMANAGERCONTROL=Disable');
       Log(Format('WinFsp upgrade to {#WinFspVersion}: msiexec exit code %d.', [Code]));
       if Code = 3010 then RestartNeeded := True;
     end;
@@ -535,7 +535,7 @@ begin
   else if NeedWinFsp then
   begin
     WizardForm.StatusLabel.Caption := CustomMessage('InstallingWinFsp');
-    Code := Run(ExpandConstant('{sys}\msiexec.exe'), '/i "' + ExpandConstant('{tmp}\{#WinFspMsi}') + '" /qn /norestart');
+    Code := Run(ExpandConstant('{sys}\msiexec.exe'), '/i "' + ExpandConstant('{tmp}\{#WinFspMsi}') + '" /qn /norestart MSIRESTARTMANAGERCONTROL=Disable');
     if Code = 3010 then RestartNeeded := True
     else if Code <> 0 then
       SuppressibleMsgBox(FmtMessage(CustomMessage('WinFspFailed'), [IntToStr(Code)]), mbError, MB_OK, IDOK);

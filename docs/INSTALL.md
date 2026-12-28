@@ -73,4 +73,5 @@ When you quit, it saves and closes all drives and removes all of these. What sta
 - **Power failure:** leftovers stay on the PC but don't start with Windows. The next start of `maxie.exe` cleans them up.
 - **Drive unplugged during a save:** maxie tells you and keeps what is needed to complete the save. Connect the drive and start maxie on the same PC again.
 - **Another program uses WinFsp:** the driver stays.
+- **Another program still has a file of the driver open:** Windows deletes that file at the next restart. maxie doesn't close your other programs.
 - **Log of starting and quitting:** `maxie-portable.log` in the temporary folder of the account that gave permission (`%TEMP%`).

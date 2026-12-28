@@ -33,6 +33,18 @@ function Start-Portable {
     return $p
 }
 function Wait-Clean { Wait-Until 'everything to be removed' 180 { -not (Get-Left) } }
+# Any program that has opened a Mac drive can have the DLL of the driver loaded. Removing the driver must not close such programs.
+function Start-Witness {
+    $dll = "${env:ProgramFiles(x86)}\WinFsp\bin\winfsp-x64.dll"
+    $code = @"
+Add-Type -Namespace W -Name K -MemberDefinition '[DllImport("kernel32", CharSet=CharSet.Unicode)] public static extern IntPtr LoadLibrary(string f);'
+if ([W.K]::LoadLibrary('$dll') -eq [IntPtr]::Zero) { exit 7 }
+Start-Sleep 900
+"@
+    $w = Start-Process powershell -ArgumentList '-NoProfile', '-EncodedCommand', ([Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($code))) -PassThru
+    Wait-Until 'the witness to load the DLL' 30 { if ($w.HasExited) { throw "The witness ended with code $($w.ExitCode)" }; (Get-Process -Id $w.Id).Modules.ModuleName -contains 'winfsp-x64.dll' }
+    return $w
+}
 
 try {
     if ($left = Get-Left) { throw "Not a clean PC: $left" }
@@ -44,8 +56,13 @@ try {
     $second = Start-Process $exe -PassThru
     if (-not $second.WaitForExit(20000)) { throw 'A second start does not end' }
     if ($p.HasExited) { throw 'A second start closed the first' }
+    $witness = Start-Witness
     Stop-Process -Name apfs-tray -Force
     Wait-Clean
+    Start-Sleep 3
+    if ($witness.HasExited) { throw 'Removing the driver closed another program' }
+    'Another program that had the DLL of the driver loaded is still open'
+    # It stays open: the next start must work although the old DLL is still in use
 
     '--- The starter is cut off: the rest is still removed'
     $p = Start-Portable
@@ -66,6 +83,5 @@ try {
     Get-Process maxie, apfs-tray -ErrorAction SilentlyContinue | Format-Table Name, Id, MainWindowTitle
     throw
 } finally {
-    '--- maxie-portable.log'
-    Get-Content "$env:TEMP\maxie-portable.log" -ErrorAction SilentlyContinue
+    if ($witness) { Stop-Process -Id $witness.Id -Force -ErrorAction SilentlyContinue }
 }

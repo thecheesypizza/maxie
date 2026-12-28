@@ -217,6 +217,14 @@ jobs:
       - name: Run it, quit it and look for anything left behind
         shell: pwsh
         run: tests\portable.ps1 -Folder portable-version -Disk disk\empty.vhd -Expected expected
+      # In a step of its own, because Windows Installer has closed the test itself before
+      - name: Logs
+        if: always()
+        shell: pwsh
+        run: |
+          Get-Content "$env:TEMP\maxie-portable.log" -ErrorAction SilentlyContinue
+          Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'Microsoft-Windows-RestartManager', 'MsiInstaller' } -MaxEvents 40 -ErrorAction SilentlyContinue |
+            Sort-Object TimeCreated | ForEach-Object { "$($_.TimeCreated.ToString('HH:mm:ss')) $($_.ProviderName) $($_.Id) $(($_.Message -split "`n")[0])" }
 
   # Another file system checker and another reader look at what Windows wrote.
   check-disk:

@@ -28,6 +28,11 @@ internal static class Program
 {
     private const string ApfsService = "APFSforWindows", HfsService = "HFSBridge", TrayMutex = @"Local\APFSforWindows.Tray";
     private const string Msi = "winfsp-2.2.26323.msi", MsiSha256 = "36CE01F9EEDBBE6842B7FB4BEDC79D7D4F71983E8ACEB6877B46A07B331C7E19";
+    /// <summary>
+    /// Without the last part, Windows Installer closes every program that has WinFsp's DLL loaded, and that can be any program that has
+    /// opened a Mac drive. With it, the files in use go away at the next restart of the PC.
+    /// </summary>
+    private const string MsiOptions = "/qn /norestart MSIRESTARTMANAGERCONTROL=Disable";
     private static readonly Version OldestWinFsp = new(2, 1);
 
     private static readonly string Package = AppDomain.CurrentDomain.BaseDirectory;
@@ -162,7 +167,7 @@ internal static class Program
         using (var file = File.OpenRead(msi))
             if (BitConverter.ToString(sha.ComputeHash(file)).Replace("-", "") != MsiSha256) throw new Problem("The driver file is damaged. Download maxie again.");
         File.WriteAllText(OwnDriver, "");
-        int code = Run("msiexec.exe", $"/i \"{msi}\" /qn /norestart");
+        int code = Run("msiexec.exe", $"/i \"{msi}\" {MsiOptions}");
         Log($"WinFsp added: {code}");
         if (code is not (0 or 3010)) throw new Problem($"The WinFsp driver could not be set up (code {code}).");
     }
@@ -199,7 +204,7 @@ internal static class Program
         // Another program may have begun to use it
         string tool = Path.Combine(WinFspDir() ?? "", "bin", "fsptool-x64.exe");
         if (File.Exists(tool) && Run(tool, "lsvol", out string volumes) == 0 && volumes.Trim().Length > 0) { Log("WinFsp kept, in use"); return; }
-        int code = Run("msiexec.exe", $"/x \"{msi}\" /qn /norestart");
+        int code = Run("msiexec.exe", $"/x \"{msi}\" {MsiOptions}");
         Log($"WinFsp removed: {code}");
         if (code is 0 or 3010 or 1605) File.Delete(OwnDriver); // 1605: not installed any more
     }
