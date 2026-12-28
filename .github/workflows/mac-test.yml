@@ -108,6 +108,17 @@ jobs:
           Copy-Item disks\apfs.vhd disks\apfsnew.vhd
           tests\format-for-mac.ps1 -Disk disks\apfsnew.vhd -Name 'New APFS Disk' -Format apfs
           tests\mac\write.ps1 -Disk disks\apfsnew.vhd -Expected disks\apfsnew
+      - name: Divide disks into partitions
+        id: parts
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: |
+          foreach ($format in 'hfsplus', 'apfs') {
+            'create vdisk file="{0}" maximum=700 type=expandable' -f "$PWD\disks\parts-$format.vhd" | Set-Content make.txt
+            diskpart /s make.txt
+            if ($LASTEXITCODE -ne 0) { throw 'diskpart failed' }
+            tests\partitions.ps1 -Disk "disks\parts-$format.vhd" -Expected "disks\parts-$format" -Format $format
+          }
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
@@ -117,7 +128,7 @@ jobs:
           compression-level: 1
           retention-days: 2
     outputs:
-      kinds: ${{ steps.apfs.outcome == 'success' && 'apfs' || '' }} ${{ steps.secret.outcome == 'success' && 'secret' || '' }} ${{ steps.hfs.outcome == 'success' && 'hfs' || '' }} ${{ steps.hfscase.outcome == 'success' && 'hfscase' || '' }} ${{ steps.hfsnew.outcome == 'success' && 'hfsnew' || '' }} ${{ steps.apfsnew.outcome == 'success' && 'apfsnew' || '' }}
+      kinds: ${{ steps.apfs.outcome == 'success' && 'apfs' || '' }} ${{ steps.secret.outcome == 'success' && 'secret' || '' }} ${{ steps.hfs.outcome == 'success' && 'hfs' || '' }} ${{ steps.hfscase.outcome == 'success' && 'hfscase' || '' }} ${{ steps.hfsnew.outcome == 'success' && 'hfsnew' || '' }} ${{ steps.apfsnew.outcome == 'success' && 'apfsnew' || '' }} ${{ steps.parts.outcome == 'success' && 'parts-hfsplus parts-apfs' || '' }}
 
   # Checks the disks that Windows could finish, also if another one failed
   check:
@@ -138,6 +149,7 @@ jobs:
           for kind in $KINDS; do
             echo "=== $kind"
             python3 tests/mac/vhd.py remove "disks/$kind.vhd"
+            if [[ $kind = parts-* ]]; then bash tests/mac/check-parts.sh "disks/$kind.vhd" "disks/$kind" || bad=1; continue; fi
             bash tests/mac/check.sh all "$kind" "disks/$kind.vhd" "disks/$kind" || bad=1
           done
           exit $bad

@@ -821,7 +821,7 @@ public sealed partial class AppController : IDisposable
             var d = answer.Disk;
             string what = d.Volumes.Count > 0 ? $"{d.Description}, with {string.Join(", ", d.Volumes)}" : d.Description;
             if (!await ConfirmAsync(owner, "Erase everything on this disk?",
-                $"{what}\n\nThis cannot be undone. Programs that use files on this disk lose them. The disk will be empty, named \"{answer.Name}\", and formatted as {MacFormat.DisplayName(answer.Format)}.",
+                $"{what}\n\nThis cannot be undone. Programs that use files on this disk lose them. The disk will be empty and formatted as {MacFormat.DisplayName(answer.Format)}, {(answer.Partitions.Count == 1 ? "named" : $"with {answer.Partitions.Count} partitions:")} {string.Join(", ", answer.Partitions.Select(p => $"\"{p.Name}\""))}.",
                 "Erase and format", ConfirmTone.Alert)) return;
             if (!_erasing.Add(d.Id)) return;
             id = d.Id;
@@ -851,7 +851,7 @@ public sealed partial class AppController : IDisposable
     private async Task<UnlockResponse?> SendFormatAsync(FormatAnswer a, bool force)
     {
         var (reached, r) = await RequestAsync<UnlockResponse>(
-            new Request("format-mac", Disk: a.Disk.Id, Format: a.Format, Name: a.Name, Instance: a.Disk.Instance, Force: force), TimeSpan.FromMinutes(20));
+            new Request("format-mac", Disk: a.Disk.Id, Format: a.Format, Partitions: [.. a.Partitions], Instance: a.Disk.Instance, Force: force), TimeSpan.FromMinutes(20));
         return reached ? r : new UnlockResponse(false, WinText.U("Error.ServiceUnreachable"));
     }
 

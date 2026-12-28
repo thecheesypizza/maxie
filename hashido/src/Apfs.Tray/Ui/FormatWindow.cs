@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -9,14 +10,16 @@ using Apfs.Windows.Tray;
 namespace Apfs.Tray.Ui;
 
 /// <summary>
-/// "Format a disk for Mac": which disk, which name, which format. No disk is chosen at first, so that nobody erases one by pressing Enter twice. The caller
+/// "Format a disk for Mac": which disk, how many partitions with which names and sizes, which format. No disk is chosen at first, so that nobody erases one by pressing Enter twice. The caller
 /// asks once more before anything happens.
 /// </summary>
 internal sealed class FormatWindow : DialogWindow
 {
     private readonly List<(FormatDisk Disk, RadioButton Button)> _disks = [];
     private readonly List<(string Format, RadioButton Button)> _formats = [];
-    private readonly TextBox _name = new() { Text = "Untitled", MaxLength = 100 };
+    private readonly ComboBox _count = new() { MinWidth = 200, HorizontalAlignment = HorizontalAlignment.Left };
+    private readonly List<(FrameworkElement Row, TextBox Name, TextBox Size, TextBlock Unit)> _parts = [];
+    private readonly TextBlock _sizes = UiKit.Text("1 GB is 1,000,000,000 bytes, as on the disk's label. The last partition gets what is left.", 12, Role.InkSoft);
     private readonly TextBlock _error = UiKit.Text("", role: Role.Alert);
     private FormatAnswer? _answer;
 
@@ -38,9 +41,18 @@ internal sealed class FormatWindow : DialogWindow
             _disks.Add((d, b));
             body.Children.Add(b);
         }
-        body.Children.Add(UiKit.Margin(UiKit.Text("Name", strong: true), 0, 16, 0, 6));
-        AutomationProperties.SetName(_name, "Name");
-        body.Children.Add(_name);
+        body.Children.Add(UiKit.Margin(UiKit.Text("Partitions", strong: true), 0, 16, 0, 6));
+        _count.Items.Add("1 (the whole disk)");
+        for (int n = 2; n <= MacFormat.MaxPartitions; n++) _count.Items.Add($"{n}");
+        AutomationProperties.SetName(_count, "Partitions");
+        Motion.PressOnlyCloses(_count);
+        Motion.WinUiDropDown(_count);
+        body.Children.Add(_count);
+        for (int i = 0; i < MacFormat.MaxPartitions; i++) body.Children.Add(PartitionRow(i));
+        body.Children.Add(UiKit.Margin(_sizes, 0, 6, 0, 0));
+        _count.SelectedIndex = 0;
+        ShowRows();
+        _count.SelectionChanged += (_, _) => { ShowRows(); Refit(); };
         body.Children.Add(UiKit.Margin(UiKit.Text("Format", strong: true), 0, 16, 0, 2));
         foreach (var (format, note) in new[]
         {
@@ -64,15 +76,67 @@ internal sealed class FormatWindow : DialogWindow
         Layout(body, Button(WinText.U("Action.CancelDialog"), ButtonKind.Secondary, Close), Button("Continue…", ButtonKind.Accent, Submit));
     }
 
+    private FrameworkElement PartitionRow(int i)
+    {
+        var name = new TextBox { Text = i == 0 ? "Untitled" : $"Untitled {i + 1}", MaxLength = 100 };
+        var size = new TextBox { MaxLength = 12, Width = 90, Margin = new Thickness(8, 0, 0, 0) };
+        var rest = UiKit.Text("GB", role: Role.InkSoft);
+        rest.Margin = new Thickness(8, 0, 0, 0);
+        rest.VerticalAlignment = VerticalAlignment.Center;
+        AutomationProperties.SetName(name, $"Name of partition {i + 1}");
+        AutomationProperties.SetName(size, $"Size of partition {i + 1} in GB");
+        var row = new DockPanel { Margin = new Thickness(0, 8, 0, 0) };
+        DockPanel.SetDock(rest, Dock.Right);
+        DockPanel.SetDock(size, Dock.Right);
+        row.Children.Add(rest);
+        row.Children.Add(size);
+        row.Children.Add(name);
+        _parts.Add((row, name, size, rest));
+        return row;
+    }
+
+    private int Count => _count.SelectedIndex + 1;
+
+    /// <summary>Only as many rows as partitions; the last one has no size of its own.</summary>
+    private void ShowRows()
+    {
+        for (int i = 0; i < _parts.Count; i++)
+        {
+            var p = _parts[i];
+            p.Row.Visibility = UiKit.Vis(i < Count);
+            p.Size.Visibility = UiKit.Vis(i < Count - 1);
+            p.Unit.Visibility = UiKit.Vis(Count > 1);
+            p.Unit.Text = i < Count - 1 ? "GB" : "the rest";
+        }
+        _sizes.Visibility = UiKit.Vis(Count > 1);
+    }
+
+    /// <returns>What is wrong; null if every row is usable. Whether the disk has room is checked by the service before it erases anything.</returns>
+    private string? ReadParts(string format, List<MacPartition> parts)
+    {
+        for (int i = 0; i < Count; i++)
+        {
+            string name = _parts[i].Name.Text.Trim();
+            if (!MacFormat.NameFits(format, name)) return Count == 1 ? "This name can't be used. Choose another one." : $"The name of partition {i + 1} can't be used. Choose another one.";
+            long length = 0;
+            if (i < Count - 1)
+            {
+                if (!decimal.TryParse(_parts[i].Size.Text.Trim(), NumberStyles.AllowDecimalPoint, CultureInfo.CurrentCulture, out decimal gb) || gb is <= 0 or > 1_000_000)
+                    return $"Type the size of partition {i + 1} in GB, for example 250.";
+                length = (long)(gb * 1_000_000_000);
+            }
+            parts.Add(new(name, length));
+        }
+        return null;
+    }
+
     private void Submit()
     {
         var disk = _disks.FirstOrDefault(d => d.Button.IsChecked == true).Disk;
         string format = _formats.First(f => f.Button.IsChecked == true).Format;
-        string name = _name.Text.Trim();
+        var parts = new List<MacPartition>();
         string? error = disk is null ? "Choose the disk first." : null;
-        if (error is null)
-            try { _ = format == MacFormat.Apfs ? ApfsFormat.VolumeName(name) : HfsFormat.VolumeName(name); }
-            catch (ArgumentException) { error = "This name can't be used. Choose another one."; }
+        error ??= ReadParts(format, parts);
         if (error is not null)
         {
             _error.Text = error;
@@ -80,7 +144,7 @@ internal sealed class FormatWindow : DialogWindow
             Refit();
             return;
         }
-        _answer = new FormatAnswer(disk!, format, name);
+        _answer = new FormatAnswer(disk!, format, parts);
         Close();
     }
 
