@@ -156,6 +156,15 @@ internal sealed class DiskList
             var erase = new ActionButton("Format for Windows…", ButtonKind.Quiet) { Context = m.Title, IsEnabled = !m.Ejecting && !m.Checking };
             erase.Invoked += async () => await _app.EraseAsync(d, Owner());
             actions.Children.Insert(0, erase);
+            var details = new ActionButton("Details", ButtonKind.Quiet) { Context = m.Title, BusyText = "Reading…", IsEnabled = !m.Ejecting };
+            details.Invoked += async () =>
+            {
+                if (details.Busy) return;
+                details.Busy = true;
+                try { await _app.ShowDiskDetailsAsync(d, Owner()); }
+                finally { details.Busy = false; }
+            };
+            actions.Children.Insert(0, details);
         }
         if (m.Checking) actions.Children.Add(new ActionButton(m.CheckingText, ButtonKind.Quiet) { BusyText = m.CheckingText, Busy = true }); // en sağda
         if (actions.Children.Count > 0) block.Children.Add(Right(actions));

@@ -1,6 +1,6 @@
 # The setting "Open all Mac drives read-only" on a virtual Mac disk that can be written. maxie must be installed. Needs administrator rights.
 # Refused while a file is open, then in force at once, after a restart of both services and for a newly attached disk, which must not
-# change by a single byte. Afterwards turned off again.
+# change by a single byte. Afterwards turned off again. Also shows the disk details once.
 param([Parameter(Mandatory)][string]$Disk)
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
@@ -63,6 +63,10 @@ try {
     }
     $x = Wait-For 'the writable volume' { param($f) $f -and $f.V.writable -and $f.V.mountPoint }
     $root = $x.V.mountPoint.TrimEnd('\') + '\'
+
+    $r = Send-Request @{ op = 'disk-details'; disk = $x.Disk }
+    '--- Details'; $r.message; '---'
+    if (-not $r.ok -or $r.message -notmatch ' free of ' -or $r.message -notmatch 'Model: ') { throw 'The disk details are incomplete' }
 
     $s = [IO.File]::Open("$($root)setting.txt", 'Create', 'ReadWrite', 'None')
     $r = Send-Request @{ op = 'set-read-only'; enable = $true }

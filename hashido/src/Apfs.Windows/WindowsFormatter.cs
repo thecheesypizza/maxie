@@ -1,6 +1,3 @@
-using System.Diagnostics;
-using System.Text;
-
 namespace Apfs.Windows;
 
 /// <summary>
@@ -19,21 +16,8 @@ public static class WindowsFormatter
     public static Result Run(int disk, long length, string fileSystem, TimeSpan timeout)
     {
         if (FileSystem(fileSystem) != fileSystem) throw new ArgumentException(fileSystem, nameof(fileSystem));
-        var info = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe"))
-        {
-            UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true,
-        };
-        foreach (string a in new[] { "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand",
-            Convert.ToBase64String(Encoding.Unicode.GetBytes(Script(disk, length, fileSystem))) }) info.ArgumentList.Add(a);
-        using var p = Process.Start(info) ?? throw new IOException("PowerShell did not start");
-        var output = p.StandardOutput.ReadToEndAsync();
-        var errors = p.StandardError.ReadToEndAsync();
-        if (!p.WaitForExit(timeout))
-        {
-            p.Kill(entireProcessTree: true);
-            return new Result(false, null, "Windows did not finish in time.", true);
-        }
-        return Parse(output.GetAwaiter().GetResult(), errors.GetAwaiter().GetResult());
+        return WindowsPowerShell.Run(Script(disk, length, fileSystem), timeout) is { } r ? Parse(r.Output, r.Errors)
+            : new Result(false, null, "Windows did not finish in time.", true);
     }
 
     public static Result Parse(string output, string errors)

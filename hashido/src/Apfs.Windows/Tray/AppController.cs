@@ -977,6 +977,14 @@ public sealed partial class AppController : IDisposable
         }
     }
 
+    /// <summary>Shows what is known about the disk: space, model, health.</summary>
+    public async Task ShowDiskDetailsAsync(DiskStatus d, object? owner)
+    {
+        var (reached, r) = await RequestAsync<UnlockResponse>(new Request("disk-details", Disk: d.Id), TimeSpan.FromSeconds(45));
+        string text = reached && r is not null ? r.Message : WinText.U("Error.ServiceUnreachable");
+        await InformAsync(owner, d.Description, text, r is { Ok: true } ? InformIcon.Info : InformIcon.Warning);
+    }
+
     /// <summary>The setting "Open all Mac drives read-only"; the reason if it could not be changed.</summary>
     public async Task<string?> SetReadOnlyAsync(bool enable)
     {
