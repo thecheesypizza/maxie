@@ -1,12 +1,12 @@
 # Uses a Mac-made virtual disk through maxie as a person would: unlock, allow writing, work on files, eject, attach again, compare.
 # Talks to maxie's service in the same way as its window does. maxie must be installed. Needs administrator rights.
 # With -ReadOnly the disk has files that maxie can read but not keep up when writing: all must be there, and writing must be off.
-# The same changes are made to the folder -Expected, which check.sh compares on the Mac.
+# The same changes are made to the folder -Expected, which check.sh compares on the Mac. For a new, empty disk the folder need not exist.
 param([Parameter(Mandatory)][string]$Disk, [Parameter(Mandatory)][string]$Expected, [string]$Password, [switch]$ReadOnly)
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
 $Disk = (Resolve-Path $Disk).Path
-$Expected = (Resolve-Path $Expected).Path
+$Expected = (New-Item -ItemType Directory -Force $Expected).FullName
 
 function Send-Request([hashtable]$Request) {
     $Request.lang = 'en'
@@ -93,6 +93,7 @@ function Update-Files([string]$Root, [byte[]]$Big) {
     [IO.File]::WriteAllBytes("$win\empty.bin", [byte[]]::new(0))
     foreach ($i in 1..300) { [IO.File]::WriteAllText("$win\Small\small $i.txt", "small $i") }
 
+    if (-not (Test-Path $mac)) { return } # a new disk
     [IO.File]::AppendAllText("$mac\report.txt", "and on Windows`n")
     $s = [IO.File]::Open("$mac\edit.bin", 'Open', 'ReadWrite')
     foreach ($at in 0, 4095, 1000000, 8999000) { $s.Position = $at; $s.Write($Big, $at, 9000) }

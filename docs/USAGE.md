@@ -88,9 +88,12 @@ Makes an external drive an empty Mac drive that maxie can also write to.
 1. Disconnect other drives you don't need, so you can't pick the wrong one.
 2. Press the drive button at the top of the window (**Format a disk for Mac…**).
 3. Choose the drive. The list shows Mac drives and external drives, with what is on them. It leaves out other drives built into the PC, and never shows the one Windows runs from.
-4. Type a name, press **Continue…** and confirm once more.
+4. Type a name and choose the format:
+   - **Mac OS Extended (Journaled)**, also called HFS+, works with every Mac and is best for hard disks. Newer Macs can't start from it. maxie writes to it right away.
+   - **APFS** is the current format and best for SSDs. It needs macOS 10.13 or later. Press **Allow writing** under the drive before you copy files to it.
+5. Press **Continue…** and confirm once more.
 
-The format is HFS+ (Mac OS Extended, Journaled). Every Mac can read and write it, but newer Macs can't start from it. The drive gets one partition with its full size. APFS isn't offered yet, nor are drives with 4096-byte sectors or more than 16 TB.
+The drive gets one partition with its full size. Drives with 4096-byte sectors can't be formatted yet, nor can drives over 16 TB (HFS+) or 20 TB (APFS). APFS needs at least 202 MB, and is made without a password.
 
 This is a quick format too: the old data isn't overwritten.
 

@@ -18,7 +18,7 @@ fsck() {
     if [[ $kind = hfs* ]]; then sudo fsck_hfs -fn "${part/disk/rdisk}" || fail "fsck_hfs $1"; return; fi
     # GitHub's Macs cannot check an encrypted container by its partition ("failed to enable crypto I/O mode").
     # Unlocked and by its volume they can, and that check covers the container as well.
-    if [ "$kind" = apfs ]; then sudo fsck_apfs -n "${part/disk/rdisk}" || fail "fsck_apfs $1"
+    if [ "$kind" != secret ]; then sudo fsck_apfs -n "${part/disk/rdisk}" || fail "fsck_apfs $1"
     else
         printf %s "$DISK_PASSWORD" | diskutil apfs unlockVolume "$volume" -nomount -stdinpassphrase || fail "unlock $1"
         diskutil verifyVolume "$volume" || fail "verifyVolume $1"
@@ -30,12 +30,12 @@ if [ "$what" = all ]; then
     diskutil mount "$volume" || fail "mount"
     v=$(diskutil info -plist "$volume" | plutil -extract MountPoint raw -); echo "Mounted at $v"
     f="$v/From Mac"
-    if [ "$kind" = hfsnew ]; then # formatted by maxie: nothing on it is from a Mac
+    if [[ $kind = *new ]]; then # formatted by maxie: nothing on it is from a Mac
         diskutil info "$volume" | grep -E 'Volume Name|Personality|Owners'
         diskutil list "$disk"
     fi
     python3 "$here/compare.py" "$4" "$v" || fail "files differ"
-    if [ "$kind" != hfsnew ]; then
+    if [[ $kind != *new ]]; then
     [ "$(xattr -p com.example.note "$f/report.txt")" = "keep me" ] || fail "attribute of an edited file"
     [ "$(xattr -px com.example.large "$f/untouched.bin" | tr -d ' \n' | wc -c | tr -d ' ')" = 40000 ] || fail "large attribute"
     [ "$kind" = hfs ] || [ "$f/one.txt" -ef "$f/two.txt" ] || fail "hard link"
@@ -46,7 +46,7 @@ if [ "$what" = all ]; then
     # The Mac goes on working with what Windows wrote
     mkdir "$v/Mac again" && for i in $(seq 1 200); do echo "again $i" > "$v/Mac again/$i.txt"; done
     head -c 9000000 /dev/urandom > "$v/Mac again/big.bin" || fail "write"
-    if [ "$kind" != hfsnew ]; then
+    if [[ $kind != *new ]]; then
         echo "from the Mac" >> "$v/From Windows/hello.txt" || fail "append"
         rm -r "$v/From Windows/Small" || fail "delete"
     fi
