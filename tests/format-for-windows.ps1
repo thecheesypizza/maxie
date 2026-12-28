@@ -69,7 +69,9 @@ try {
     $letter = (Get-Partition -DiskNumber $number | Where-Object DriveLetter | Select-Object -First 1).DriveLetter
     $back = [IO.File]::ReadAllBytes("$($letter):\big.bin")
     if (-not [Linq.Enumerable]::SequenceEqual[byte]($bytes, $back)) { throw 'The file is different after attaching the disk again' }
-    if ((Repair-Volume -DriveLetter $letter -Scan) -ne 'NoErrorsFound') { throw 'Windows finds errors on the new drive' }
+    # Only looks, without /f. Repair-Volume cannot scan exFAT.
+    $check = chkdsk "$($letter):" | Out-String
+    if ($LASTEXITCODE -ne 0) { throw "chkdsk ended with $LASTEXITCODE on the new drive: $check" }
     Start-Sleep 10
     if ((Send-Request @{ op = 'status' }).disks | Where-Object device -match "PhysicalDrive$number$") { throw 'maxie still shows the disk as a Mac disk' }
     $now = Get-Disk | Where-Object Number -ne $number | ForEach-Object { "$($_.Number) $($_.PartitionStyle) $($_.NumberOfPartitions)" }
