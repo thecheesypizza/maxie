@@ -156,11 +156,12 @@ public sealed record UpdateServices(
     Func<bool>? WorkInProgress = null)
 {
     public static UpdateServices Default { get; } = new(
-        (local, sent) => new ReportClient(() => UserSettings.ReportsConsent, local, new ServiceReportSource(),
+        (local, sent) => !Branding.Online ? null : new ReportClient(() => UserSettings.ReportsConsent, local, new ServiceReportSource(),
             new ReportUploader(ReportClient.Endpoint, sent)),
         UpdateChecker.CurrentVersion,
         async current =>
         {
+            if (!Branding.Online) return new UpdateCheckResult(false, null, "Off");
             using var checker = new UpdateChecker(UpdateChecker.Api);
             return await checker.QueryAsync(current);
         },

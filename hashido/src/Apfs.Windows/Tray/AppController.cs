@@ -182,7 +182,7 @@ public sealed partial class AppController : IDisposable
 
     /// <summary>Açık kalıcı pencere yok; çıkarma, yazma durumu değişimi, kilit açma (yazmaya açmak için olan dahil), yeniden tarama sürmüyor; açılmakta ya da
     /// kullanımda olan disk görüntüsü, süren kurtarma ya da açık kurtarma penceresi yok (1.9.8).</summary>
-    public bool Idle => _openDialogs == 0 && _ejecting.Count == 0 && _switching.Count == 0 && _unlocking.Count == 0 && _chaining.Count == 0 && !Rescanning
+    public bool Idle => _openDialogs == 0 && _erasing.Count == 0 && _ejecting.Count == 0 && _switching.Count == 0 && _unlocking.Count == 0 && _chaining.Count == 0 && !Rescanning
         && _images.All(i => i.Phase != ImagePhase.Opening && !i.Busy) && _recovery is not ({ Active: true } or { WindowOpen: true });
 
     public IEnumerable<VolumeStatus> MountedVolumes =>
@@ -743,6 +743,54 @@ public sealed partial class AppController : IDisposable
         }
     }
 
+    // ---------------- Format for Windows ----------------
+
+    private readonly HashSet<string> _erasing = [];
+
+    /// <summary>
+    /// Erases the whole disk and formats it for Windows. Asks twice, naming the disk and its volumes; Cancel is the default both times.
+    /// The disk leaves the list while this runs, so the outcome is always told.
+    /// </summary>
+    public async Task EraseAsync(DiskStatus d, object? owner)
+    {
+        if (ImageOf(d.Id) is not null || _ejecting.Contains(d.Id) || SwitchingDisk(_switching, d.Id) || !_erasing.Add(d.Id)) return;
+        try
+        {
+            var names = d.Volumes.Where(v => v.State != VolumeStatus.Hidden).Select(v => $"\"{v.Name}\"").Distinct().ToList();
+            string what = names.Count > 0 ? $"{d.Description}, with {string.Join(", ", names)}" : d.Description;
+            string text = $"{what}\n\nEverything on this disk will be deleted, including partitions that are not shown here. Copy what you still need first.\n\n"
+                + "exFAT: works on Windows and on Macs.\nNTFS: for Windows only, a Mac can read it but not write to it.";
+            if (await ModalAsync(() => _ui.ChooseAsync(owner, "Format this disk for Windows?", text, "exFAT", "NTFS", ConfirmTone.Alert)) is not { } choice) return;
+            string format = choice == 0 ? "exFAT" : "NTFS";
+            if (!await ConfirmAsync(owner, "Erase everything on this disk?", $"{what}\n\nThis cannot be undone. The disk will be empty and formatted as {format}.",
+                "Erase and format", ConfirmTone.Alert)) return;
+            int images = _images.Count;
+            if (!await CloseImagesOnAsync(d.Volumes, owner)) return;
+            _ui.Notify($"Erasing {d.Description}. Do not unplug it.", NoticeLevel.Info);
+            var r = await AfterImagesAsync(images, () => SendEraseAsync(d.Id, format, force: false));
+            if (r is { Busy: true })
+            {
+                if (!await ConfirmAsync(owner, "Files on this disk are in use", r.Message, "Erase anyway", ConfirmTone.Alert)) return;
+                r = await SendEraseAsync(d.Id, format, force: true);
+            }
+            await PollAsync();
+            await InformAsync(owner, r is { Ok: true } ? "The disk is ready" : null, r?.Message ?? "The disk could not be formatted.",
+                r is { Ok: true } ? InformIcon.Info : InformIcon.Warning);
+        }
+        finally
+        {
+            _erasing.Remove(d.Id);
+            await PollAsync();
+            RaiseIfChanged();
+        }
+    }
+
+    private async Task<UnlockResponse?> SendEraseAsync(string disk, string format, bool force)
+    {
+        var (reached, r) = await RequestAsync<UnlockResponse>(new Request("erase", Disk: disk, Format: format, Force: force), TimeSpan.FromMinutes(20));
+        return reached ? r : new UnlockResponse(false, WinText.U("Error.ServiceUnreachable"));
+    }
+
     // ---------------- Açılıştaki güncelleme için diskler (1.9.2) ----------------
 
     /// <summary>Hizmetin disk bildirimleri balona çıkmıyor (imleç yine ilerler): yalnız açılıştaki güncelleme diskleri çıkarırken.</summary>
@@ -850,7 +898,7 @@ public sealed partial class AppController : IDisposable
                 return;
             }
         }
-        else if (enable && !await ConfirmAsync(owner, WinText.U("Write.ConfirmHeading"), TrayModel.WriteConfirmText(label, UserSettings.RecycleBin), WinText.U("Action.AllowWriting"), ConfirmTone.Caution)) return;
+        else if (enable && !await ConfirmAsync(owner, WinText.U("Write.ConfirmHeading"), TrayModel.WriteConfirmText(label, UserSettings.RecycleBin && !d.Id.StartsWith(DiskStatus.HfsBridgePrefix, StringComparison.Ordinal)), WinText.U("Action.AllowWriting"), ConfirmTone.Caution)) return;
         await SwitchAsync(d, container, enable, owner);
     }
 
@@ -927,6 +975,32 @@ public sealed partial class AppController : IDisposable
             await PollAsync();
             RaiseIfChanged();
         }
+    }
+
+    /// <summary>Shows what is known about the disk: space, model, health.</summary>
+    public async Task ShowDiskDetailsAsync(DiskStatus d, object? owner)
+    {
+        var (reached, r) = await RequestAsync<UnlockResponse>(new Request("disk-details", Disk: d.Id), TimeSpan.FromSeconds(45));
+        string text = reached && r is not null ? r.Message : WinText.U("Error.ServiceUnreachable");
+        await InformAsync(owner, d.Description, text, r is { Ok: true } ? InformIcon.Info : InformIcon.Warning);
+    }
+
+    /// <summary>Looks for damage on the HFS+ volumes of the disk; nothing is changed.</summary>
+    public async Task CheckDiskAsync(DiskStatus d, object? owner)
+    {
+        var (reached, r) = await RequestAsync<UnlockResponse>(new Request("check-disk", Disk: d.Id), TimeSpan.FromHours(2));
+        string text = reached && r is not null ? r.Message : WinText.U("Error.ServiceUnreachable");
+        await PollAsync();
+        await InformAsync(owner, d.Description, text, r is { Ok: true } ? InformIcon.Info : InformIcon.Warning);
+    }
+
+    /// <summary>The setting "Open all Mac drives read-only"; the reason if it could not be changed.</summary>
+    public async Task<string?> SetReadOnlyAsync(bool enable)
+    {
+        var (reached, r) = await RequestAsync<UnlockResponse>(new Request("set-read-only", Enable: enable), TimeSpan.FromMinutes(5));
+        await PollAsync();
+        RaiseIfChanged();
+        return !reached || r is null ? WinText.U("Error.ServiceUnreachable") : r.Ok ? null : r.Message;
     }
 
     private async Task<UnlockResponse?> SendSetWritableAsync(string disk, int container, bool enable, bool force)

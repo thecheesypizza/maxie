@@ -16,7 +16,7 @@
     <value>{0}: {1}</value>
   </data>
   <data name="About.Text" xml:space="preserve">
-    <value>Opens Mac-formatted APFS and HFS+ disks in Windows: read-only by default, optional writing on APFS (experimental). Open source, GPLv3 license.</value>
+    <value>Opens Mac-formatted APFS and HFS+ disks in Windows. HFS+ disks can be written right away, APFS disks after you allow it (experimental). Combines Hashido by Ersin Zorba and HFSBridge by its contributors. Open source, GPLv3 license.</value>
   </data>
   <data name="Action.AllowWriting" xml:space="preserve">
     <value>Allow writing</value>
@@ -222,7 +222,7 @@
     <value>Yes, send</value>
   </data>
   <data name="Design.Brand" xml:space="preserve">
-    <value>Hashido</value>
+    <value>maxie</value>
   </data>
   <data name="Design.Windows" xml:space="preserve">
     <value>Windows 11</value>
@@ -357,7 +357,7 @@
     <value>{0} could not be opened. {1}</value>
   </data>
   <data name="Notice.Detached" xml:space="preserve">
-    <value>{0} was released; Hashido no longer uses this disk. To mount it again, use "Scan again".</value>
+    <value>{0} was released; maxie no longer uses this disk. To mount it again, use "Scan again".</value>
   </data>
   <data name="Notice.DiskMounted" xml:space="preserve">
     <value>{0}: drives {1} were mounted (read-only).</value>
@@ -504,16 +504,16 @@
     <value>The disk was removed or its connection was lost.</value>
   </data>
   <data name="Recovery.EndedService" xml:space="preserve">
-    <value>The Hashido service ended the recovery. You can start it again.</value>
+    <value>The maxie service ended the recovery. You can start it again.</value>
   </data>
   <data name="Recovery.EndedSleep" xml:space="preserve">
     <value>The computer went to sleep.</value>
   </data>
   <data name="Recovery.ExitText" xml:space="preserve">
-    <value>If Hashido closes now, recovery stops halfway. The files copied so far stay where they are.</value>
+    <value>If maxie closes now, recovery stops halfway. The files copied so far stay where they are.</value>
   </data>
   <data name="Recovery.Intro" xml:space="preserve">
-    <value>Hashido copies the files it can read to another disk and never writes to the damaged one. It does not bring back deleted files. If the disk clicks or keeps disconnecting, stop and take it to a specialist.</value>
+    <value>maxie copies the files it can read to another disk and never writes to the damaged one. It does not bring back deleted files. If the disk clicks or keeps disconnecting, stop and take it to a specialist.</value>
   </data>
   <data name="Recovery.NoDisks" xml:space="preserve">
     <value>No Mac disk or removable disk is connected. Connect the disk; it appears here within a few seconds.</value>
@@ -630,7 +630,7 @@
     <value>Damaged disk</value>
   </data>
   <data name="Settings.DamagedText" xml:space="preserve">
-    <value>If a Mac disk does not open or some of its files cannot be read, Hashido can copy the readable files to another disk.</value>
+    <value>If a Mac disk does not open or some of its files cannot be read, maxie can copy the readable files to another disk.</value>
   </data>
   <data name="Settings.Design" xml:space="preserve">
     <value>Design</value>
@@ -877,10 +877,10 @@ Writing is EXPERIMENTAL. Make sure you have a backup of your important files.
     <value>The disk was mounted read-only again.</value>
   </data>
   <data name="Recovery.Folder" xml:space="preserve">
-    <value>Hashido recovery {0}</value>
+    <value>maxie recovery {0}</value>
   </data>
   <data name="Recovery.ReportFile" xml:space="preserve">
-    <value>Hashido recovery report.txt</value>
+    <value>maxie recovery report.txt</value>
   </data>
   <data name="Recovery.IncompleteMark" xml:space="preserve">
     <value> (incomplete)</value>
@@ -895,7 +895,7 @@ Writing is EXPERIMENTAL. Make sure you have a backup of your important files.
     <value>{0}: {1} of {2} missing</value>
   </data>
   <data name="Recovery.ReportTitle" xml:space="preserve">
-    <value>Hashido recovery report, {0}</value>
+    <value>maxie recovery report, {0}</value>
   </data>
   <data name="Recovery.ReportStopped" xml:space="preserve">
     <value>Recovery was stopped before it finished; the files below were copied up to that point.</value>

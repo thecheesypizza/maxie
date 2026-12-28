@@ -84,6 +84,14 @@ impl Layout {
     }
     /// During recovery the header may be older than the catalog, which can have grown.
     fn locate(d: &Disk, h: &[u8]) -> Result<Self> {
+        Self::basics(d, h).inspect_err(|_| {
+            let words = h.chunks(4).take(28).map(|w| format!("{:08x}", n(w, 0)));
+            let words = words.collect::<Vec<_>>().join(" ");
+            eprintln!("Volume of {} bytes with the header {words}", d.size);
+        })?;
+        Self::places(d, h)
+    }
+    fn basics(d: &Disk, h: &[u8]) -> Result<()> {
         check(
             h.len() == 512
                 && h[..4] == *b"H+\0\x04"
@@ -91,12 +99,13 @@ impl Layout {
                 && &h[8..12] == SIGNATURE
                 && n(h, 40) == 4096
                 && n(h, 44) as u64 * BS == d.size
-                && n(h, 44) % 8 == 0
                 && n(h, 48) < n(h, 44)
                 && n(h, 64) >= 16
                 && n(h, 68) < u32::MAX
                 && h[104..112].iter().any(|b| *b != 0),
-        )?;
+        )
+    }
+    fn places(d: &Disk, h: &[u8]) -> Result<Self> {
         let mut special = Vec::new();
         let mut metadata: [crate::storage::Spans; 4] = Default::default();
         for (i, p) in [112usize, 192, 272, 352, 432].into_iter().enumerate() {
@@ -122,7 +131,7 @@ impl Layout {
             check(used == count as u64 && be(h, p) <= used * BS)?;
         }
         check(
-            be(h, 112) >= n(h, 44) as u64 / 8
+            be(h, 112) >= n(h, 44).div_ceil(8) as u64
                 && be(h, 192) == n(h, 204) as u64 * BS
                 && be(h, 272) == n(h, 284) as u64 * BS
                 && be(h, 272) <= 512 << 20,
@@ -198,7 +207,7 @@ impl Layout {
         let mut claim = |first: u64, end: u64| -> Result<()> {
             check(
                 first < end
-                    && end <= map.len() as u64 * 8
+                    && end <= self.length / BS
                     && occupied
                         .range(..end)
                         .next_back()

@@ -62,7 +62,7 @@ public sealed class ReportRecorder
     /// <summary>Olaylar toplanıyor mu (hizmette hesap başına seçimlerden türeyen etkin değer).</summary>
     public bool Enabled
     {
-        get { lock (_gate) return _enabled; }
+        get { lock (_gate) return _enabled && Branding.Online; }
     }
 
     /// <summary>Tek hesaplı seçim (tepsinin kendi çökme kuyruğu: sahibi tek hesap). Kapatınca kuyruk silinir.</summary>
@@ -194,7 +194,7 @@ public sealed class ReportRecorder
             if (Build(build) is not { } e) return;
             lock (_gate)
             {
-                if (!_enabled) return;
+                if (!Enabled) return;
                 Queue.Enqueue(e);
             }
         }
@@ -226,6 +226,7 @@ public sealed class ReportRecorder
             Record(build);
             return;
         }
+        if (!Branding.Online) return;
         try
         {
             if (Build(build) is not { } e) return;
@@ -250,7 +251,7 @@ public sealed class ReportRecorder
             Record(() => ReportEvents.Crash(ex, process));
             return;
         }
-        if (WindowsShuttingDown) return;
+        if (WindowsShuttingDown || !Branding.Online) return;
         try
         {
             if (Build(() => ReportEvents.Crash(ex, process)) is not { } e) return;
@@ -303,7 +304,7 @@ public sealed class ReportRecorder
     /// </summary>
     public void HoldCrash()
     {
-        if (PeekCrash() is not { } crash) return;
+        if (!Branding.Online || PeekCrash() is not { } crash) return;
         Held.Add(HeldProblems.CrashScope, null, crash);
         var left = CrashAge - (_time.GetUtcNow() - File.GetLastWriteTimeUtc(CrashPath(Directory)));
         _crashExpiry = _time.CreateTimer(_ =>

@@ -46,7 +46,11 @@ public sealed record VolumeStatus(int Index, string Name, string State, string? 
 /// <param name="Writable">Diskin en az bir bölümü yazmaya açık.</param>
 /// <param name="WriteBlockReason">Son "yazmaya izin ver" denemesi reddedildiyse nedeni (sade Türkçe; çok bölümlüde ilk bölümünki,
 /// bölüm başına neden <see cref="VolumeStatus.WriteBlockReason"/>'da).</param>
-public sealed record DiskStatus(string Id, string Device, string Description, List<VolumeStatus> Volumes, bool Writable = false, string? WriteBlockReason = null);
+public sealed record DiskStatus(string Id, string Device, string Description, List<VolumeStatus> Volumes, bool Writable = false, string? WriteBlockReason = null)
+{
+    /// <summary><see cref="Id"/> of a drive that the HFSBridge service reads and writes, followed by the drive number.</summary>
+    public const string HfsBridgePrefix = "HFSBridge:";
+}
 
 /// <summary>Kullanıcıya gösterilecek bildirim. Parola veya dosya içeriği asla içermez.</summary>
 /// <param name="Requested">Kullanıcının istediği işin sonucu (Güvenle çıkar, yazmaya aç/kapat; 1.8.0): tepsi "yalnız önemli
@@ -62,7 +66,7 @@ public sealed record Notice(long Id, string Level, string Text, DateTime Time, b
 /// <param name="Update">Hizmetin sessiz güncelleme durumu (1.9.5, surum195Plan P3.2); eski hizmette null (tepsi kendi UAC'li yolunu kullanır).</param>
 /// <param name="Problem">Kullanıcıya sorulmayı bekleyen sorunların en büyük kimliği (1.9.9; "problems" isteği verir); yoksa ve eski hizmette 0.</param>
 public sealed record StatusResponse(List<DiskStatus> Disks, List<Notice> Notices, long LastNoticeId, string? Instance = null,
-    ServiceUpdateStatus? Update = null, long Problem = 0);
+    ServiceUpdateStatus? Update = null, long Problem = 0, bool ReadOnly = false);
 
 /// <summary>"problems" yanıtı (1.9.9): otomatik rapor izni yokken oluşmuş, sorulmayı bekleyen sorunlar. Eski hizmet isteği tanımaz: null.</summary>
 public sealed record ProblemsResponse(List<HeldProblem>? Problems);
@@ -153,7 +157,7 @@ public sealed record ReportsResponse(List<QueuedReport>? Reports, bool More = fa
 /// </summary>
 public sealed record Request(string Op, long Since = 0, string? Disk = null, int Volume = 0, string? Password = null, bool Force = false, bool Enable = false,
     int Container = 0, string? Lang = null, long ReportAfter = 0, string? Culture = null, string? ReportLease = null, bool RecycleBin = false,
-    bool UiActive = false, string? Recovery = null);
+    bool UiActive = false, string? Recovery = null, string? Format = null);
 
 /// <summary>
 /// Adlandırılmış kanal: her bağlantıda tek satır JSON istek, tek satır JSON yanıt. Erişim listesi yalnızca SYSTEM, Yöneticiler ve
@@ -419,9 +423,17 @@ public static class PipeProtocol
     /// </summary>
     private static bool IsServiceProcess(SafePipeHandle pipe)
     {
+        uint? servicePid = TestServiceProcessId is { } test ? test() : QueryServiceProcessId(ServiceName);
+        return IsServiceProcess(pipe, servicePid);
+    }
+
+    /// <summary>The same check for the pipe of another service.</summary>
+    internal static bool IsPipeOfService(SafePipeHandle pipe, string serviceName) => IsServiceProcess(pipe, QueryServiceProcessId(serviceName));
+
+    private static bool IsServiceProcess(SafePipeHandle pipe, uint? servicePid)
+    {
         if (!GetNamedPipeServerSessionId(pipe, out uint session) || session != (TestServiceSession ?? 0)) return false;
         if (!GetNamedPipeServerProcessId(pipe, out uint serverPid)) return false;
-        uint? servicePid = TestServiceProcessId is { } test ? test() : QueryServiceProcessId(ServiceName);
         if (servicePid is not uint pid || pid == 0 || pid != serverPid) return false;
         return PipeOwner(pipe) is { } owner && (TestServiceOwner is { } expected ? owner == expected
             : owner.IsWellKnown(WellKnownSidType.LocalSystemSid) || owner.IsWellKnown(WellKnownSidType.BuiltinAdministratorsSid));

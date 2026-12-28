@@ -77,6 +77,7 @@ internal sealed partial class MountManager
 
     private void RescanCore()
     {
+        YieldToBridge();
         foreach (var (key, open) in EnumerateSources())
         {
             lock (_gate)
@@ -84,17 +85,24 @@ internal sealed partial class MountManager
                 if (_disposed) return; // hizmet durduruluyor
                 if (_disks.ContainsKey(key) || _released.Contains(key)) continue;
             }
+            if (SkipForBridge(key)) continue;
             IBlockDevice? device = null;
             bool mac = false; // üstünde Mac bölümü görüldü
             try
             {
                 device = open();
-                if (device is null) { ForgetUnreadable(key); continue; }
+                if (device is null) { ForgetUnreadable(key); ForgetBridgeWait(key); continue; }
                 var survey = PartitionLocator.Survey(device);
                 if (survey.Apfs.Count == 0 && survey.Hfs.Count == 0)
                 {
                     ForgetUnreadable(key);
+                    ForgetBridgeWait(key);
                     device.Dispose();
+                    continue;
+                }
+                if (survey.Apfs.Count == 0 && LeaveToBridge(key, device.Length, ModelOf(device)))
+                {
+                    ForgetUnreadable(key);
                     continue;
                 }
                 mac = true;
@@ -105,6 +113,7 @@ internal sealed partial class MountManager
             {
                 // disk yok veya erişilemiyor: sessizce geç
                 ForgetUnreadable(key);
+                ForgetBridgeWait(key);
             }
             catch (Exception e)
             {

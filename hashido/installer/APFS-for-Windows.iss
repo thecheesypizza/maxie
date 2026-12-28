@@ -7,14 +7,14 @@
   #define AppVersion "1.9.9"
 #endif
 ; Görünen ad: src/Apfs.Windows/Branding.cs ProductName ile aynı olmalı (BrandingTests). Metinler adı {#AppName} ile alır.
-#define AppName "Hashido"
+#define AppName "maxie"
 ; Teknik kimlikler: ad değişse de DEĞİŞMEZ (yükseltmede eski değerler bulunsun).
 #define ServiceName "APFSforWindows"
 #define RunValueName "APFS for Windows"
 ; Veri klasörleri (ProgramData, LOCALAPPDATA) ve HKCU ayar anahtarı 1.9.2'den beri yeni adla; 1.9.1 ve öncesinin adı LegacyName.
 ; Taşımayı programın kendisi yapar (hizmet ProgramData'yı, tepsi kendi LOCALAPPDATA'sını ve HKCU'sunu; Apfs.Windows/DataPaths.cs);
 ; kaldırma İKİ adı da temizler. HKLM'deki tepsi oturumları anahtarı (TrayRestart.cs) eski adla kalır.
-#define DataDirName "Hashido"
+#define DataDirName "maxie"
 #define LegacyName "APFS for Windows"
 #define SrcDir "..\publish\APFS for Windows"
 #define WinFspVersion "2.2.26323"
@@ -22,15 +22,17 @@
 ; Bildirimlerin (toast) gönderen kimliği (AUMID, 1.9.4; WindowsToast.AppId, WindowsToastTests denetler). YALNIZ bildirimlerde: ad ve
 ; simgeyi tepsi kullanıcının HKCU'suna yazar (Classes\AppUserModelId); Başlat kısayolu ve tepsi pencereleri kimlik TAŞIMAZ (taşırsa eski
 ; sürümde görev çubuğuna sabitlenmiş Hashido'nun yanında ikinci düğme açılıyordu). Kaldırma, kaldıranın kaydını siler ([Registry]).
-#define ToastAppId "Hashido.Tray"
+#define ToastAppId "maxie.Tray"
 ; Disk görüntülerinin dosya türü kimliği (1.9.8): .dmg ve .sparseimage "Birlikte aç" listesinde.
-#define DiskImageProgId "Hashido.DiskImage"
+#define DiskImageProgId "maxie.DiskImage"
 ; Bildirime tıklayınca açılan adres (1.9.4; WindowsToast.LaunchScheme): bildirim MERKEZİNDEN tıklama da ana pencereyi açar (paketsiz
 ; uygulamada COM etkinleştiricisi yokken tek yol). Komut adresin içeriğini almaz, yalnız --show.
 #define ToastScheme "hashido-tray"
 
 [Setup]
-AppId={{8C1B6E2F-4A57-4F0E-9D3B-6A2E5C7F1A90}
+; Held by the portable version while it is open: both use the same services
+AppMutex=Global\maxie.portable.serve
+AppId={{5E0D7C34-91B2-4C6A-8F27-3D4B1A9E60C8}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
@@ -46,7 +48,7 @@ DisableProgramGroupPage=yes
 ; GPL kullanım için kabul şartı koymaz (madde 9): "kabul ediyorum" sayfası yerine kısa bilgi sayfası (dile göre, [Languages]).
 ; GPL'in tam metni program klasöründeki LICENSE dosyasıdır (build-release.ps1 kopyalar).
 OutputDir=..\publish
-OutputBaseFilename=Hashido-Setup-{#AppVersion}
+OutputBaseFilename=maxie-Setup-{#AppVersion}
 SetupIconFile=..\src\Apfs.Tray\app.ico
 UninstallDisplayIcon={app}\apfs-tray.exe
 UninstallDisplayName={#AppName}
@@ -71,14 +73,14 @@ UsedUserAreasWarning=no
 ; İlk dil, Windows dili listede yoksa kullanılır: İngilizce. Inno Setup'ın resmî Çince çevirisi yok → Çince Windows'ta İngilizce sihirbaz.
 [Languages]
 Name: "en"; MessagesFile: "compiler:Default.isl"; InfoBeforeFile: "lisans-bilgisi.en.txt"
-Name: "tr"; MessagesFile: "compiler:Languages\Turkish.isl"; InfoBeforeFile: "lisans-bilgisi.tr.txt"
-Name: "de"; MessagesFile: "compiler:Languages\German.isl"; InfoBeforeFile: "lisans-bilgisi.de.txt"
-Name: "fr"; MessagesFile: "compiler:Languages\French.isl"; InfoBeforeFile: "lisans-bilgisi.fr.txt"
-Name: "es"; MessagesFile: "compiler:Languages\Spanish.isl"; InfoBeforeFile: "lisans-bilgisi.es.txt"
-Name: "ptbr"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"; InfoBeforeFile: "lisans-bilgisi.pt-BR.txt"
-Name: "it"; MessagesFile: "compiler:Languages\Italian.isl"; InfoBeforeFile: "lisans-bilgisi.it.txt"
-Name: "ja"; MessagesFile: "compiler:Languages\Japanese.isl"; InfoBeforeFile: "lisans-bilgisi.ja.txt"
-Name: "ko"; MessagesFile: "compiler:Languages\Korean.isl"; InfoBeforeFile: "lisans-bilgisi.ko.txt"
+Name: "tr"; MessagesFile: "compiler:Languages\Turkish.isl"; InfoBeforeFile: "lisans-bilgisi.en.txt"
+Name: "de"; MessagesFile: "compiler:Languages\German.isl"; InfoBeforeFile: "lisans-bilgisi.en.txt"
+Name: "fr"; MessagesFile: "compiler:Languages\French.isl"; InfoBeforeFile: "lisans-bilgisi.en.txt"
+Name: "es"; MessagesFile: "compiler:Languages\Spanish.isl"; InfoBeforeFile: "lisans-bilgisi.en.txt"
+Name: "ptbr"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"; InfoBeforeFile: "lisans-bilgisi.en.txt"
+Name: "it"; MessagesFile: "compiler:Languages\Italian.isl"; InfoBeforeFile: "lisans-bilgisi.en.txt"
+Name: "ja"; MessagesFile: "compiler:Languages\Japanese.isl"; InfoBeforeFile: "lisans-bilgisi.en.txt"
+Name: "ko"; MessagesFile: "compiler:Languages\Korean.isl"; InfoBeforeFile: "lisans-bilgisi.en.txt"
 
 [CustomMessages]
 ; Türkçede ada ek getirilmez ("…'u aç" ad değişince yanlış ek olur): "… uygulamasını aç".
@@ -127,7 +129,7 @@ ptbr.ServiceFailed=Não foi possível iniciar o serviço em segundo plano (códi
 it.ServiceFailed=Impossibile avviare il servizio in background (codice %1). Riavvia il computer ed esegui di nuovo questa installazione. Dettagli: C:\ProgramData\{#DataDirName}\log.txt
 ja.ServiceFailed=バックグラウンド サービスを開始できませんでした (コード %1)。コンピューターを再起動してから、このセットアップをもう一度実行してください。詳細: C:\ProgramData\{#DataDirName}\log.txt
 ko.ServiceFailed=백그라운드 서비스를 시작하지 못했습니다(코드 %1). 컴퓨터를 다시 시작한 후 이 설치 프로그램을 다시 실행하세요. 자세한 내용: C:\ProgramData\{#DataDirName}\log.txt
-en.ServiceDescription=Mounts attached Mac (APFS and HFS+) disks as drives in Windows (read-only by default; optional writing).
+en.ServiceDescription=Shows attached Mac (APFS and HFS+) disks as drives in Windows, for reading and writing.
 tr.ServiceDescription=Takılan Mac (APFS ve HFS+) disklerini Windows'ta sürücü olarak bağlar (önce salt okunur; isteğe bağlı yazma).
 de.ServiceDescription=Bindet angeschlossene Mac-Datenträger (APFS und HFS+) als Laufwerke in Windows ein (standardmäßig schreibgeschützt; Schreiben optional).
 fr.ServiceDescription=Monte les disques Mac (APFS et HFS+) connectés comme lecteurs dans Windows (en lecture seule par défaut ; écriture facultative).
@@ -263,6 +265,8 @@ Filename: "{sys}\taskkill.exe"; Parameters: "/F /IM apfs-tray.exe"; Flags: runhi
 ; "Bu bilgisayarda hatırla" kayıtları (Windows Kimlik Bilgileri Yöneticisi, kaldıran kullanıcınınki; parolaPlan 2.4)
 Filename: "{app}\apfs-tray.exe"; Parameters: "--forget-passwords"; Flags: runhidden; RunOnceId: "ForgetPasswords"
 Filename: "{sys}\net.exe"; Parameters: "stop {#ServiceName}"; Flags: runhidden; RunOnceId: "StopService"
+; Its data folder ({app}\hfsbridge\data) stays: it can hold what is needed to complete an interrupted save.
+Filename: "{app}\hfsbridge\hfsbridge.exe"; Parameters: "unregister"; Flags: runhidden; RunOnceId: "RemoveHfsBridge"
 Filename: "{sys}\sc.exe"; Parameters: "delete {#ServiceName}"; Flags: runhidden; RunOnceId: "DeleteService"
 Filename: "{app}\apfs.exe"; Parameters: "unregister"; Flags: runhidden; RunOnceId: "Unregister"
 Filename: "{sys}\reg.exe"; Parameters: "delete ""HKLM\SOFTWARE\WOW6432Node\WinFsp\Services\apfs"" /f"; Flags: runhidden; RunOnceId: "DeleteLauncher"
@@ -437,6 +441,13 @@ begin
   Run(ExpandConstant('{sys}\net.exe'), 'stop {#ServiceName}');
   Run(ExpandConstant('{sys}\taskkill.exe'), '/F /IM apfs.exe');
   Result := '';
+  { HFSBridge saves and closes its drives before its file is replaced. If it cannot, nothing is replaced. }
+  if FileExists(ExpandConstant('{app}\hfsbridge\hfsbridge.exe')) then
+    if Run(ExpandConstant('{app}\hfsbridge\hfsbridge.exe'), 'unregister') <> 0 then
+    begin
+      Run(ExpandConstant('{sys}\net.exe'), 'start {#ServiceName}');
+      Result := 'The HFS+ service could not be stopped. Eject your Mac drives, then run this setup again.';
+    end;
 end;
 
 { Kip 2'de (1.9.6) setup, eski hizmetin bellekte devrettiği anahtar nesnesinin TEK tutucusudur (Apfs.Windows/KeyHandover.cs):
@@ -494,6 +505,10 @@ begin
   Run(Sc, 'description {#ServiceName} "' + CustomMessage('ServiceDescription') + '"');
   { Beklenmedik çökmede 5 sn sonra yeniden başlat (install.ps1 ile aynı) }
   Run(Sc, 'failure {#ServiceName} reset= 86400 actions= restart/5000/restart/5000/restart/30000');
+  { HFS+ drives have a service of their own. Without it they can still be read, so setup goes on. }
+  Code := Run(ExpandConstant('{app}\hfsbridge\hfsbridge.exe'), 'register');
+  if Code <> 0 then
+    SuppressibleMsgBox(FmtMessage('The service that writes HFS+ drives could not be started (code %1). They will be read-only. Restart the computer and run this setup again.', [IntToStr(Code)]), mbError, MB_OK, IDOK);
   Code := Run(ExpandConstant('{sys}\net.exe'), 'start {#ServiceName}');
   if (Code <> 0) and (Code <> 2) then
     SuppressibleMsgBox(FmtMessage(CustomMessage('ServiceFailed'), [IntToStr(Code)]), mbError, MB_OK, IDOK);
@@ -512,7 +527,7 @@ begin
       Log('WinFsp upgrade skipped: another WinFsp volume is mounted (or fsptool failed); retried at the next update.')
     else
     begin
-      Code := Run(ExpandConstant('{sys}\msiexec.exe'), '/i "' + ExpandConstant('{tmp}\{#WinFspMsi}') + '" /qn /norestart');
+      Code := Run(ExpandConstant('{sys}\msiexec.exe'), '/i "' + ExpandConstant('{tmp}\{#WinFspMsi}') + '" /qn /norestart MSIRESTARTMANAGERCONTROL=Disable');
       Log(Format('WinFsp upgrade to {#WinFspVersion}: msiexec exit code %d.', [Code]));
       if Code = 3010 then RestartNeeded := True;
     end;
@@ -520,7 +535,7 @@ begin
   else if NeedWinFsp then
   begin
     WizardForm.StatusLabel.Caption := CustomMessage('InstallingWinFsp');
-    Code := Run(ExpandConstant('{sys}\msiexec.exe'), '/i "' + ExpandConstant('{tmp}\{#WinFspMsi}') + '" /qn /norestart');
+    Code := Run(ExpandConstant('{sys}\msiexec.exe'), '/i "' + ExpandConstant('{tmp}\{#WinFspMsi}') + '" /qn /norestart MSIRESTARTMANAGERCONTROL=Disable');
     if Code = 3010 then RestartNeeded := True
     else if Code <> 0 then
       SuppressibleMsgBox(FmtMessage(CustomMessage('WinFspFailed'), [IntToStr(Code)]), mbError, MB_OK, IDOK);

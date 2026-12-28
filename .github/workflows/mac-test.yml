@@ -1,0 +1,122 @@
+# Mac-made disks, written to by maxie on Windows, checked on a Mac with Apple's own tools.
+# A Mac costs about six times as much per minute as Windows, so this runs only when asked for:
+# by hand (Actions > Mac test > Run workflow), or on a pull request that gets the label "mac-test".
+# It uses the setup of the newest successful Build of the same branch.
+name: Mac test
+
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  DISK_PASSWORD: only-for-this-test # of a virtual disk that exists for a few minutes
+
+jobs:
+  make:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'mac-test'
+    runs-on: macos-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash tests/mac/make.sh disks
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mac-disks
+          path: disks
+          if-no-files-found: error
+          compression-level: 1
+          retention-days: 2
+
+  write:
+    needs: make
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the setup of the newest successful build
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          $run = gh run list --repo $env:GITHUB_REPOSITORY --workflow build.yml --branch $env:BRANCH --status success --limit 1 --json databaseId,headSha | ConvertFrom-Json
+          if (-not $run) { throw "No successful build of $env:BRANCH" }
+          "Setup of build $($run.databaseId), commit $($run.headSha)"
+          gh run download $run.databaseId --repo $env:GITHUB_REPOSITORY --pattern 'maxie-Setup-*' --dir setup
+          $setup = Get-ChildItem setup -Recurse -Filter 'maxie-Setup-*.exe' | Select-Object -First 1
+          $p = Start-Process $setup.FullName -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Setup exit code $($p.ExitCode)" }
+          Start-Sleep 5
+      - uses: actions/download-artifact@v8
+        with:
+          name: mac-disks
+          path: disks
+      - name: APFS
+        id: apfs
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: tests\mac\write.ps1 -Disk disks\apfs.vhd -Expected disks\apfs
+      - name: Encrypted APFS
+        id: secret
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: tests\mac\write.ps1 -Disk disks\secret.vhd -Expected disks\secret -Password $env:DISK_PASSWORD
+      - name: HFS+
+        id: hfs
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: tests\mac\write.ps1 -Disk disks\hfs.vhd -Expected disks\hfs
+      - name: HFS+ with hard links and compressed files
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: tests\mac\write.ps1 -Disk disks\hfslinks.vhd -Expected disks\hfslinks -ReadOnly
+      - name: Open all Mac drives read-only
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: |
+          Copy-Item disks\apfs.vhd read-only.vhd
+          tests\read-only-setting.ps1 -Disk read-only.vhd
+      - name: Format an APFS disk for Windows
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: |
+          Copy-Item disks\apfs.vhd erase.vhd
+          tests\format-for-windows.ps1 -Disk erase.vhd -Format exFAT
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: written-disks
+          path: disks
+          if-no-files-found: error
+          compression-level: 1
+          retention-days: 2
+    outputs:
+      kinds: ${{ steps.apfs.outcome == 'success' && 'apfs' || '' }} ${{ steps.secret.outcome == 'success' && 'secret' || '' }} ${{ steps.hfs.outcome == 'success' && 'hfs' || '' }}
+
+  # Checks the disks that Windows could finish, also if another one failed
+  check:
+    needs: write
+    if: ${{ !cancelled() && (contains(needs.write.outputs.kinds, 'apfs') || contains(needs.write.outputs.kinds, 'secret') || contains(needs.write.outputs.kinds, 'hfs')) }}
+    runs-on: macos-latest
+    timeout-minutes: 12
+    env:
+      KINDS: ${{ needs.write.outputs.kinds }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: written-disks
+          path: disks
+      - run: |
+          bad=0
+          for kind in $KINDS; do
+            echo "=== $kind"
+            python3 tests/mac/vhd.py remove "disks/$kind.vhd"
+            bash tests/mac/check.sh all "$kind" "disks/$kind.vhd" "disks/$kind" || bad=1
+          done
+          exit $bad

@@ -34,11 +34,11 @@ internal sealed class TrayIcon : IDisposable
         {
             cbSize = Marshal.SizeOf<WNDCLASSEX>(), style = 0x8 /* CS_DBLCLKS: çift tık iletisi gelsin */,
             lpfnWndProc = Marshal.GetFunctionPointerForDelegate(_proc), hInstance = GetModuleHandle(null),
-            lpszClassName = "Hashido.TrayIcon",
+            lpszClassName = "maxie.TrayIcon",
         };
         RegisterClassEx(ref wc); // ikinci kez kayıt hatası önemsiz (aynı sınıf)
         // Üst düzey, hiç gösterilmeyen pencere (ileti penceresi değil: yayınları alsın)
-        _hwnd = CreateWindowEx(0, "Hashido.TrayIcon", "", unchecked((int)0x80000000) /* WS_POPUP */, 0, 0, 0, 0, IntPtr.Zero, IntPtr.Zero, wc.hInstance, IntPtr.Zero);
+        _hwnd = CreateWindowEx(0, "maxie.TrayIcon", "", unchecked((int)0x80000000) /* WS_POPUP */, 0, 0, 0, 0, IntPtr.Zero, IntPtr.Zero, wc.hInstance, IntPtr.Zero);
         LoadIcon();
         Add();
     }

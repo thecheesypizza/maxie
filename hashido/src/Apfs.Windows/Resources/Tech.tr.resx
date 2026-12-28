@@ -395,7 +395,7 @@ HFS+ diskler: info, ls, extract ve mount; check ve dump yalnız APFS'te çalış
     <value>disk sınırı dışında yazma: {0}+{1}</value>
   </data>
   <data name="Reports.ProxyAuth" xml:space="preserve">
-    <value>Raporlar gönderilemedi: vekil sunucu kimlik istiyor (HTTP 407). Hashido vekil sunucuya kimlik bilgisi göndermez.</value>
+    <value>Raporlar gönderilemedi: vekil sunucu kimlik istiyor (HTTP 407). maxie vekil sunucuya kimlik bilgisi göndermez.</value>
   </data>
   <data name="Service.LanguageSet" xml:space="preserve">
     <value>Dil: {0}</value>
@@ -698,7 +698,7 @@ HFS+ diskler: info, ls, extract ve mount; check ve dump yalnız APFS'te çalış
     <value>{0} güncellemesi uygulanmadı (kurulu sürüm {1}); 24 saat kendiliğinden önerilmez.</value>
   </data>
   <data name="Update.ProxyAuth" xml:space="preserve">
-    <value>Güncelleme GitHub'a ulaşamadı: vekil sunucu kimlik istiyor (HTTP 407). Hashido vekil sunucuya kimlik bilgisi göndermez.</value>
+    <value>Güncelleme GitHub'a ulaşamadı: vekil sunucu kimlik istiyor (HTTP 407). maxie vekil sunucuya kimlik bilgisi göndermez.</value>
   </data>
   <data name="Update.ServiceApplied" xml:space="preserve">
     <value>Güncelleme uygulandı: {0} → {1}.</value>

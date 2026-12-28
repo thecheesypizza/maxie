@@ -284,6 +284,7 @@ public sealed partial class TrayFeatures : IDisposable
     private async Task<UpdateCheckResult> CheckAsync(UpdateTrigger trigger)
     {
         var none = new UpdateCheckResult(false, null);
+        if (!Branding.Online) return none;
         var current = _services.CurrentVersion();
         // Bilinen yeni sürüm bekliyorsa açılış her seferinde denetler (kurulum için setup bilgisi gerekir); o sürüm beklemedeyse
         // (reddedildi ya da doğrulanamadı, 24 sa) gerekmez

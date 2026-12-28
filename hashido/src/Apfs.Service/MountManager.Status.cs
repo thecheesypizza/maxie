@@ -167,12 +167,12 @@ internal sealed partial class MountManager
                     .Select(v => new VolumeStatus(v.Index, PipeProtocol.ClampVolumeName(v.Name), v.State, v.Mount?.MountPoint ?? v.WritableMount?.MountPoint,
                         PipeProtocol.ClampHint(v.Hint), PipeProtocol.ClampVolumeMessage(v.Message),
                         Writable: v.WritableMount is not null, Container: v.ContainerIndex,
-                        WriteBlockReason: d.WriteBlockReasons.GetValueOrDefault(v.ContainerIndex),
+                        WriteBlockReason: d.WriteBlockReasons.GetValueOrDefault(v.ContainerIndex) ?? (v.Format is null ? null : BridgeReason(d.Key)),
                         Uuid: v.Uuid?.ToString(), VolumeGuid: v.WritableMount?.VolumeGuid, Format: v.Format,
                         Snapshots: v.Mount?.FileSystem.SnapshotCount ?? 0, SnapshotFolder: v.Mount?.FileSystem.SnapshotFolderName,
                         Damaged: v.State == VolumeStatus.Failed && v.FailureCode != nameof(ApfsErrorCode.Unsupported))).ToList(),
                 Writable: d.Writes.Count > 0,
-                WriteBlockReason: d.WriteBlockReasons.OrderBy(r => r.Key).Select(r => r.Value).FirstOrDefault())).ToList();
+                WriteBlockReason: d.WriteBlockReasons.OrderBy(r => r.Key).Select(r => r.Value).FirstOrDefault())).Concat(BridgeDisks()).ToList();
             notices = _notices.Where(n => n.Id > since).ToList();
             lastId = _noticeId;
         }
@@ -181,7 +181,7 @@ internal sealed partial class MountManager
         var disks = PipeProtocol.DisksWithinBudget(all, out int omitted);
         if (omitted > 0 && Interlocked.Exchange(ref _statusTrimLogged, 1) == 0)
             ServiceLog.Write(WinText.T("Svc.StatusTrimmed", omitted));
-        return new StatusResponse(disks, PipeProtocol.NewestWithinBudget(notices), lastId, _instance);
+        return new StatusResponse(disks, PipeProtocol.NewestWithinBudget(notices), lastId, _instance, ReadOnly: _readOnly);
     }
 
     /// <param name="throttleKey">Aynı ileti (ör. bozuk bir dosyaya tekrar tekrar erişim) bir dakikada bir kez yazılır: hem

@@ -3,6 +3,7 @@
 #include <sddl.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 extern UINT32 resolve(const WCHAR *,size_t);
 extern int describe(UINT32,UINT64 *);
 extern int entries(UINT32,void *,int (*)(void *,UINT32,const char *));
@@ -22,15 +23,35 @@ static int begin_read(void){
     } while(InterlockedCompareExchange(&readers,n+1,n)!=n);
     return 1;
 }
-// x64 opaque context: low 32 bits are the CNID. Keep the reader reference
-// until cleanup even if a replace has already removed the catalog entry.
-#define READER_REF ((UINT_PTR)1 << 32)
-static void release_read(FSP_FILE_SYSTEM *fs,PVOID ctx,PWSTR path,ULONG flags){
-    if((UINT_PTR)ctx & READER_REF)InterlockedDecrement(&readers);
-}
 extern INT32 save_due(UINT64);
 extern UINT32 change(UINT32,UINT32,const WCHAR *,size_t,UINT32,UINT64,const BYTE *,UINT32,UINT32 *);
-#define OBJECT_ID32(ctx) ((UINT32)(UINT_PTR)(ctx))
+// WinFsp keeps two values for each open: UserContext is the CNID and the same for all
+// opens of an object, UserContext2 belongs to one open. For a regular file it is a
+// counter that is 1 while the open counts as a reader.
+typedef FSP_FSCTL_TRANSACT_FULL_CONTEXT OPEN_CONTEXT;
+#define OBJECT_ID32(ctx) ((UINT32)((OPEN_CONTEXT *)(ctx))->UserContext)
+// Ends the reader reference of one open, once. This is due at cleanup, even if a replace
+// has already removed the catalog entry. If Windows refuses an open that succeeded here,
+// for example because another program has the file for itself, only the close follows.
+static void release_read(FSP_FILE_SYSTEM *fs,PVOID ctx,PWSTR path,ULONG flags){
+    volatile LONG *held=(volatile LONG *)(UINT_PTR)((OPEN_CONTEXT *)ctx)->UserContext2;
+    if(!held || !InterlockedExchange(held,0))return;
+    if(writable)change(8,OBJECT_ID32(ctx),NULL,0,0,0,NULL,0,NULL);
+    InterlockedDecrement(&readers);
+}
+static void close_file(FSP_FILE_SYSTEM *fs,PVOID ctx){
+    release_read(fs,ctx,NULL,0);
+    free((void *)(UINT_PTR)((OPEN_CONTEXT *)ctx)->UserContext2);
+}
+// Makes a regular file count as open. The caller has done begin_read.
+static int hold(OPEN_CONTEXT *ctx,UINT32 id){
+    LONG *held=malloc(sizeof *held);
+    if(!held)return 0;
+    *held=1;
+    if(writable)change(9,id,NULL,0,0,0,NULL,0,NULL);
+    ctx->UserContext2=(UINT64)(UINT_PTR)held;
+    return 1;
+}
 
 static NTSTATUS volume(FSP_FILE_SYSTEM *fs,FSP_FSCTL_VOLUME_INFO *out){
     UINT64 v[3];
@@ -44,9 +65,9 @@ static NTSTATUS volume(FSP_FILE_SYSTEM *fs,FSP_FSCTL_VOLUME_INFO *out){
 static UINT64 timestamp(UINT64 seconds){
     return (seconds+11644473600ULL)*10000000ULL;
 }
-static NTSTATUS info(FSP_FILE_SYSTEM *fs,PVOID ctx,FSP_FSCTL_FILE_INFO *out){
+static NTSTATUS info_of(UINT32 id,FSP_FSCTL_FILE_INFO *out){
     UINT64 v[6];
-    if(!describe((UINT32)(UINT_PTR)ctx,v)) return STATUS_OBJECT_NAME_NOT_FOUND;
+    if(!describe(id,v)) return STATUS_OBJECT_NAME_NOT_FOUND;
     memset(out,0,sizeof *out);
     out->FileAttributes=v[0]&1?FILE_ATTRIBUTE_DIRECTORY:(writable&&!(v[0]&2)?FILE_ATTRIBUTE_NORMAL:FILE_ATTRIBUTE_READONLY);
     out->FileSize=v[1];
@@ -55,6 +76,9 @@ static NTSTATUS info(FSP_FILE_SYSTEM *fs,PVOID ctx,FSP_FSCTL_FILE_INFO *out){
     out->LastWriteTime=out->LastAccessTime=out->ChangeTime=timestamp(v[4]);
     out->AllocationSize=v[5]*512;
     return STATUS_SUCCESS;
+}
+static NTSTATUS info(FSP_FILE_SYSTEM *fs,PVOID ctx,FSP_FSCTL_FILE_INFO *out){
+    return info_of(OBJECT_ID32(ctx),out);
 }
 static NTSTATUS security(FSP_FILE_SYSTEM *fs,PVOID ctx,PSECURITY_DESCRIPTOR buf,SIZE_T *len){
     if(len){
@@ -67,28 +91,34 @@ static NTSTATUS security(FSP_FILE_SYSTEM *fs,PVOID ctx,PSECURITY_DESCRIPTOR buf,
 }
 static NTSTATUS byname(FSP_FILE_SYSTEM *fs,PWSTR path,PUINT32 attrs,PSECURITY_DESCRIPTOR buf,SIZE_T *len){
     FSP_FSCTL_FILE_INFO f;
-    PVOID ctx=(PVOID)(UINT_PTR)resolve(path,wcslen(path));
-    NTSTATUS rc=info(fs,ctx,&f);
+    NTSTATUS rc=info_of(resolve(path,wcslen(path)),&f);
     if(!NT_SUCCESS(rc)) return rc;
     if(attrs) *attrs=f.FileAttributes;
-    return security(fs,ctx,buf,len);
+    return security(fs,NULL,buf,len);
 }
-static NTSTATUS open_file(FSP_FILE_SYSTEM *fs,PWSTR path,UINT32 opts,UINT32 access,PVOID *ctx,FSP_FSCTL_FILE_INFO *out){
+static NTSTATUS open_file(FSP_FILE_SYSTEM *fs,PWSTR path,UINT32 opts,UINT32 access,PVOID *opened,FSP_FSCTL_FILE_INFO *out){
     if(!writable && access & (FILE_WRITE_DATA|FILE_APPEND_DATA|FILE_WRITE_EA|FILE_WRITE_ATTRIBUTES|DELETE|FILE_DELETE_CHILD|WRITE_DAC|WRITE_OWNER))
         return STATUS_MEDIA_WRITE_PROTECTED;
-    *ctx=(PVOID)(UINT_PTR)resolve(path,wcslen(path));
-    NTSTATUS rc=info(fs,*ctx,out);
+    OPEN_CONTEXT *ctx=(OPEN_CONTEXT *)opened;
+    UINT32 id=resolve(path,wcslen(path));
+    NTSTATUS rc=info_of(id,out);
+    if(NT_SUCCESS(rc)){
+        ctx->UserContext=id;
+        ctx->UserContext2=0;
+    }
     // Explorer can retain directory watches after closing a window. Only
     // regular files need a data-reader reference during eject.
     if(NT_SUCCESS(rc) && !(out->FileAttributes & FILE_ATTRIBUTE_DIRECTORY)){
         if(!begin_read())return STATUS_DEVICE_NOT_READY;
-        if(writable)change(9,OBJECT_ID32(*ctx),NULL,0,0,0,NULL,0,NULL);
-        *ctx=(PVOID)((UINT_PTR)*ctx | READER_REF);
+        if(!hold(ctx,id)){
+            InterlockedDecrement(&readers);
+            return STATUS_INSUFFICIENT_RESOURCES;
+        }
     }
     return rc;
 }
 static NTSTATUS read_file(FSP_FILE_SYSTEM *fs,PVOID ctx,PVOID buf,UINT64 off,ULONG len,PULONG used){
-    int n=fetch((UINT32)(UINT_PTR)ctx,buf,len,off);
+    int n=fetch(OBJECT_ID32(ctx),buf,len,off);
     if(n<0) return STATUS_IO_DEVICE_ERROR;
     *used=n;
     return n||!len?STATUS_SUCCESS:STATUS_END_OF_FILE;
@@ -105,13 +135,13 @@ static int emit(void *opaque,UINT32 id,const char *name){
         return 0;
     }
     d->Size=(UINT16)(sizeof(*d)+(n-1)*2);
-    if(!NT_SUCCESS(info(NULL,(PVOID)(UINT_PTR)id,&d->FileInfo))) return -1;
+    if(!NT_SUCCESS(info_of(id,&d->FileInfo))) return -1;
     return FspFileSystemAddDirInfo(d,l->buf,l->len,l->used)?0:1;
 }
 static NTSTATUS list_dir(FSP_FILE_SYSTEM *fs,PVOID ctx,PWSTR pattern,PWSTR marker,PVOID buf,ULONG len,PULONG used){
     struct listing l={marker,buf,len,used};
     *used=0;
-    int rc=entries((UINT32)(UINT_PTR)ctx,&l,emit);
+    int rc=entries(OBJECT_ID32(ctx),&l,emit);
     if(rc<0) return STATUS_IO_DEVICE_ERROR;
     if(!rc) FspFileSystemAddDirInfo(NULL,buf,len,used);
     return STATUS_SUCCESS;
@@ -134,19 +164,21 @@ static int make_sd(void){
     LocalFree(sid);
     return ConvertStringSecurityDescriptorToSecurityDescriptorW(sddl,SDDL_REVISION_1,&sd,NULL);
 }
-static NTSTATUS create_file(FSP_FILE_SYSTEM *fs,PWSTR path,UINT32 opts,UINT32 access,UINT32 attrs,PSECURITY_DESCRIPTOR sd0,UINT64 size,PVOID *ctx,FSP_FSCTL_FILE_INFO *out){
+static NTSTATUS create_file(FSP_FILE_SYSTEM *fs,PWSTR path,UINT32 opts,UINT32 access,UINT32 attrs,PSECURITY_DESCRIPTOR sd0,UINT64 size,PVOID *opened,FSP_FSCTL_FILE_INFO *out){
     if(!writable)return STATUS_MEDIA_WRITE_PROTECTED;
     if(!begin_read())return STATUS_DEVICE_NOT_READY;
+    OPEN_CONTEXT *ctx=(OPEN_CONTEXT *)opened;
     UINT32 id;
     NTSTATUS rc=change(1,0,path,wcslen(path),opts&FILE_DIRECTORY_FILE,size,NULL,0,&id);
     if(NT_SUCCESS(rc)){
-        *ctx=(PVOID)(UINT_PTR)id;
-        rc=info(fs,*ctx,out);
+        ctx->UserContext=id;
+        ctx->UserContext2=0;
+        rc=info_of(id,out);
     }
     if((!NT_SUCCESS(rc) || (out->FileAttributes & FILE_ATTRIBUTE_DIRECTORY)))InterlockedDecrement(&readers);
-    else{
-        change(9,id,NULL,0,0,0,NULL,0,NULL);
-        *ctx=(PVOID)((UINT_PTR)*ctx | READER_REF);
+    else if(!hold(ctx,id)){
+        InterlockedDecrement(&readers);
+        rc=STATUS_INSUFFICIENT_RESOURCES;
     }
     return rc;
 }
@@ -170,7 +202,6 @@ static NTSTATUS can_delete(FSP_FILE_SYSTEM *fs,PVOID ctx,PWSTR name){
 }
 static void cleanup_file(FSP_FILE_SYSTEM *fs,PVOID ctx,PWSTR path,ULONG flags){
     if(flags&FspCleanupDelete)change(5,OBJECT_ID32(ctx),NULL,0,0,0,NULL,0,NULL);
-    if((UINT_PTR)ctx & READER_REF)change(8,OBJECT_ID32(ctx),NULL,0,0,0,NULL,0,NULL);
     release_read(fs,ctx,path,flags);
 }
 static NTSTATUS move_file(FSP_FILE_SYSTEM *fs,PVOID ctx,PWSTR path,PWSTR dest,BOOLEAN replace){
@@ -186,7 +217,7 @@ static NTSTATUS basic_file(FSP_FILE_SYSTEM *fs,PVOID ctx,UINT32 attrs,UINT64 cre
 }
 static NTSTATUS flush_file(FSP_FILE_SYSTEM *fs,PVOID ctx,FSP_FSCTL_FILE_INFO *out){
     NTSTATUS rc=change(7,OBJECT_ID32(ctx),NULL,0,0,0,NULL,0,NULL);
-    return NT_SUCCESS(rc)&&ctx&&out?info(fs,ctx,out):rc;
+    return NT_SUCCESS(rc)&&OBJECT_ID32(ctx)&&out?info(fs,ctx,out):rc;
 }
 static NTSTATUS create_fs(FSP_FILE_SYSTEM **fs);
 // Serve one volume for the service. Events in order: stop, parent gone, eject, save.
@@ -256,6 +287,7 @@ static NTSTATUS create_fs(FSP_FILE_SYSTEM **fs){
     p.UnicodeOnDisk=1;
     p.PersistentAcls=1;
     p.ReadOnlyVolume=!writable;
+    p.UmFileContextIsFullContext=1;
     wcscpy_s(p.FileSystemName,16,L"HFSPlus");
     ops.GetVolumeInfo=volume;
     ops.GetSecurityByName=byname;
@@ -264,6 +296,7 @@ static NTSTATUS create_fs(FSP_FILE_SYSTEM **fs){
     ops.GetFileInfo=info;
     ops.Read=read_file;
     ops.ReadDirectory=list_dir;
+    ops.Close=close_file;
     if(!writable)ops.Cleanup=release_read;
     if(writable){
         ops.Write=write_file;

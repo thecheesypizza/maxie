@@ -110,8 +110,15 @@ internal sealed class PipeServer(MountManager manager, ReportRecorder reports, S
                         manager.UnlockAsync(req.Disk, req.Container, req.Volume, req.Password, CallerOf(server))),
                     "rescan" => await RescanAsync(ct),
                     "eject" when req.Disk is not null => await WithOperation(() => Task.Run(() => manager.Eject(req.Disk, req.Force), ct)),
+                    // Erases the whole disk and formats it for Windows: administrators only
+                    "erase" when req.Disk is not null => CallerAdmin(server).Admin
+                        ? await WithOperation(() => Task.Run(() => manager.Erase(req.Disk, req.Format, req.Force), ct))
+                        : new UnlockResponse(false, "Only an administrator of this PC can erase a disk."),
                     "set-writable" when req.Disk is not null => await WithOperation(() =>
                         Task.Run(() => manager.SetWritable(req.Disk, req.Container, req.Enable, req.Force, req.RecycleBin), ct)),
+                    "disk-details" when req.Disk is not null => await Task.Run(() => manager.Details(req.Disk), ct),
+                    "check-disk" when req.Disk is not null => await WithOperation(() => Task.Run(() => manager.Check(req.Disk, ct), ct)),
+                    "set-read-only" => await WithOperation(() => Task.Run(() => manager.SetReadOnly(req.Enable), ct)),
                     // Sessiz güncelleme (1.9.5): istemciden yol/adres/sürüm alınmaz; istek yalnız işaret verir, iş hizmetin kendi döngüsünde
                     "update-nudge" when updater is not null => Nudge(updater),
                     "update-install" when updater is not null => await InstallAsync(updater, server),

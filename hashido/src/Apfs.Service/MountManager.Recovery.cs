@@ -44,7 +44,7 @@ internal sealed partial class MountManager
         }
         foreach (var (key, open) in EnumerateSources())
         {
-            if (known.Contains(key)) continue;
+            if (known.Contains(key) || BridgeOwns(key) == true) continue;
             try
             {
                 using var device = open();
@@ -71,6 +71,8 @@ internal sealed partial class MountManager
             return running.Status();
         }
         if (diskKey is null) return Refused(WinText.U("Disk.Gone"));
+        // Reading for recovery needs a drive that nothing writes to, and HFSBridge keeps its drives open
+        if (BridgeDisk(diskKey) is not null || BridgeOwns(diskKey) == true) return Refused("Files cannot be recovered from this HFS+ drive while it is mounted.");
         bool tracked;
         lock (_gate) tracked = _disks.ContainsKey(diskKey);
         if (!tracked && !IsRemovable(diskKey)) return Refused(WinText.U("Disk.Gone"));

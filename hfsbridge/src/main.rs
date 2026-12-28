@@ -184,6 +184,8 @@ fn main() -> Result<()> {
             return Ok(());
         }
         Some("install") => return setup::install(),
+        Some("register") => return setup::register(),
+        Some("unregister") => return setup::unregister(),
         Some("uninstall") => return setup::uninstall(),
         _ => {}
     }

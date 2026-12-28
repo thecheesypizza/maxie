@@ -463,11 +463,12 @@ impl Session {
     fn place(&mut self, id: u32) -> Result<()> {
         let data = &mut self.objects.get_mut(&id).unwrap().data;
         let map = &self.base.bitmap;
+        let total = n(&self.base.header, 44);
         for (mut at, mut len) in data.stretches(self.step) {
             while len > 0 {
                 let least = len.min(self.step / 4).max(1) as u32;
                 let most = len.min(self.step) as u32;
-                let Some((block, found)) = self.search.take(map, least, most) else {
+                let Some((block, found)) = self.search.take(map, total, least, most) else {
                     return Ok(());
                 };
                 if self.early.is_none() {
@@ -992,13 +993,7 @@ impl Session {
                 }
             }
         }
-        check(
-            bitmap
-                .iter()
-                .map(|b| b.count_zeros() as usize)
-                .sum::<usize>()
-                == self.free,
-        )?;
+        check(crate::nodes::free_blocks(&bitmap, n(&h, 44)) as usize == self.free)?;
         // New blocks are written as a whole, before the commit, like file data.
         let mut fresh = vec![0; self.extension.map_or(0, |e| e.1 as usize * BS)];
         let known = tree.total_nodes() * tree.node_size() - fresh.len();
@@ -1094,7 +1089,7 @@ impl Session {
         }
         let mut journal = vec![0; 512];
         disk.read(layout.journal.0, &mut journal)?;
-        let mut bitmap = vec![0; n(&h, 44) as usize / 8];
+        let mut bitmap = vec![0; n(&h, 44).div_ceil(8) as usize];
         if let Some(known) = known {
             check(known.len() == bitmap.len())?;
             bitmap.copy_from_slice(known);
@@ -1108,7 +1103,7 @@ impl Session {
         } else {
             crate::storage::read_spans(&disk, &layout.metadata[0], 0, &mut bitmap)?;
         }
-        check(bitmap.iter().map(|b| b.count_zeros()).sum::<u32>() == n(&h, 48))?;
+        check(crate::nodes::free_blocks(&bitmap, n(&h, 44)) == n(&h, 48))?;
         let overflow = crate::extents::Extents::load_tree(&quick, &layout.metadata[1])?;
         let attributes = if layout.metadata[3].is_empty() {
             None
@@ -1345,12 +1340,21 @@ pub fn serve(args: &[String]) -> Result<()> {
         }
         Ok(())
     };
+    // The installed service leaves a drive to the APFS service, which can read these files.
+    // Nobody may copy a drive from here and miss some of them.
+    let complete = || {
+        if scope == "global" && crate::hfs::WITHHELD.load(Ordering::SeqCst) > 0 {
+            return Err(Error::other(crate::hfs::PARTIAL));
+        }
+        Ok(())
+    };
     match mode {
         Mode::Read => {
             let mut header = [0; 512];
             disk.read(1024, &mut header)?;
             let _ = SEEN.set((disk.clone(), header));
             let volume = Volume::load(crate::journal::replayed(disk)?)?;
+            complete()?;
             let label = volume.items[&2].name.to_string_lossy().into_owned();
             crate::show(volume);
             mount(&label)
@@ -1358,12 +1362,14 @@ pub fn serve(args: &[String]) -> Result<()> {
         Mode::Enroll => {
             check(!vault.join("pending.bin").exists())?;
             Session::open(disk.clone(), vault)?;
+            complete()?;
             crate::direct::copy_metadata(&disk, vault)
         }
         Mode::Recover => Session::resolve(disk, vault),
         Mode::Write => {
             check(!vault.join("pending.bin").exists())?;
             let session = Session::open(disk, vault)?;
+            complete()?;
             crate::direct::discard_unfinished(vault)?;
             let label = session.label.clone();
             let shared = Shared {

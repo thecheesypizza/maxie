@@ -29,6 +29,9 @@ public sealed class WriteGrant
         Xid = xid;
     }
 
+    /// <summary>For erasing a disk (<see cref="Apfs.Format"/>): nothing on it is kept, so there is no container to check.</summary>
+    public static WriteGrant ForErasing() => new(Guid.Empty, 0);
+
     public Guid ContainerUuid { get; }
     public ulong Xid { get; }
 }

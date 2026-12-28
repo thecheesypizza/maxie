@@ -5,7 +5,8 @@ use crate::direct::Outcome;
 use std::io::Result;
 use std::path::PathBuf;
 
-const BLOCKS: usize = 2048;
+/// Not a multiple of 8, like most partitions that a Mac makes.
+const BLOCKS: usize = 2046;
 const SIZE: usize = BLOCKS * BS;
 const CATALOG: usize = 1400;
 const NODES: usize = 500;

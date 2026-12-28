@@ -1,7 +1,7 @@
 //! The service: finds Mac volumes, runs one child process for each, and answers the
 //! tray program. A child that crashes takes nothing else down.
 use std::{
-    collections::HashSet,
+    collections::{HashMap, HashSet},
     ffi::c_void,
     fs::File,
     io::{BufRead, BufReader, Error, Read, Result, Seek, SeekFrom, Write},
@@ -198,13 +198,17 @@ struct Mount {
     /// The drive is gone after sleep, and its process was asked what it still has.
     asked: bool,
 }
+/// All volumes are kept read-only. Stored as a file beside the vaults, so that it also
+/// holds for drives that are there when the PC starts.
+static PROTECT: AtomicBool = AtomicBool::new(false);
+const PROTECT_MARK: &str = "read.only";
 impl Mount {
     fn has(&self, mark: &str) -> bool {
         self.vault.as_ref().is_some_and(|v| v.join(mark).exists())
     }
     /// Volumes are writable unless someone has made them read-only.
     fn enabled(&self) -> bool {
-        self.vault.is_some() && !self.has("read.only")
+        self.vault.is_some() && !self.has("read.only") && !PROTECT.load(Ordering::SeqCst)
     }
     fn unfinished(&self) -> bool {
         self.has("pending.bin")
@@ -236,6 +240,12 @@ impl Mount {
 struct State {
     mounts: Vec<Mount>,
     seen: HashSet<String>,
+    /// Physical drives that were looked at: their number, and whether they are served
+    /// here. All others belong to the APFS service, which must be able to open a drive
+    /// for writing. One drive is never served by both.
+    owned: HashMap<String, (u32, bool)>,
+    /// Why drives with plain HFS+ were left to the APFS service, which only reads them.
+    left: HashMap<String, String>,
     failed: HashSet<String>,
     /// Letters of drives unplugged while open for writing, with the time in ms.
     lost: Vec<(u8, u128, Instant)>,
@@ -262,6 +272,11 @@ const GONE: &str = "The drive is not connected any more";
 static SERVICE: OnceLock<Service> = OnceLock::new();
 static STOPPING: AtomicBool = AtomicBool::new(false);
 
+/// Whether a drive is served here, from the notes of its Mac partitions: only if there
+/// is at least one and all of them are plain HFS+.
+fn serves<'a>(mut notes: impl Iterator<Item = &'a str>) -> bool {
+    notes.next().is_some_and(str::is_empty) && notes.all(str::is_empty)
+}
 /// The folder for a volume, from its own identifier and size.
 pub fn vault_name(header: &[u8], size: u64) -> Option<String> {
     let id = &header[104..112];
@@ -340,6 +355,8 @@ impl Service {
         let present: HashSet<String> = found.iter().map(Source::key).collect();
         let mut state = self.lock();
         state.seen.retain(|k| present.contains(k));
+        state.owned.retain(|k, _| present.contains(k));
+        state.left.retain(|k, _| present.contains(k));
         state.failed.retain(|k| present.contains(k));
         let waking = state.waking();
         let mut deferred = false;
@@ -393,7 +410,14 @@ impl Service {
                 continue;
             }
             match self.examine(&source) {
-                Ok(parts) => {
+                Ok(mut parts) => {
+                    if let Source::Disk(d) = &source {
+                        let mine = serves(parts.iter().map(|p| p.3.as_str()));
+                        if !mine {
+                            parts.clear();
+                        }
+                        state.owned.insert(key.clone(), (d.number, mine));
+                    }
                     for (start, size, vault, note) in parts {
                         let letter = if note.is_empty() {
                             Self::letter(&state).unwrap_or(0)
@@ -578,6 +602,8 @@ impl Service {
         let waking = state.waking();
         let due = state.mounts.iter().any(|m| m.next.is_some());
         let mut spare = due.then(|| Self::letter(&state)).flatten();
+        let mut leave: Vec<(String, String)> = Vec::new();
+        let leaving: HashSet<String> = state.left.keys().cloned().collect();
         for m in &mut state.mounts {
             let ended = match &mut m.running {
                 Some(r) => match r.child.try_wait() {
@@ -617,6 +643,15 @@ impl Service {
                     m.note = GONE.into();
                 } else if !ok && !again && !report.error.is_empty() {
                     m.note = report.error;
+                    // It cannot be written, or not be shown in full. The other service reads
+                    // more kinds of files. What was begun here must be finished here.
+                    if mode != Mode::Recover
+                        && !report.ready
+                        && !m.unfinished()
+                        && matches!(m.source, Source::Disk(_))
+                    {
+                        leave.push((m.key.clone(), m.note.clone()));
+                    }
                 }
                 if !m.held {
                     m.next = match (mode, ok) {
@@ -659,6 +694,12 @@ impl Service {
                     };
                 }
             }
+            if leaving.contains(&m.key) || leave.iter().any(|l| l.0 == m.key) {
+                if m.running.is_none() && !m.unfinished() {
+                    m.next = None;
+                    continue;
+                }
+            }
             if m.pause.is_some_and(|t| Instant::now() < t) {
                 continue;
             }
@@ -698,6 +739,42 @@ impl Service {
                         }
                     }
                 }
+            }
+        }
+        for (key, why) in leave {
+            state.left.entry(key).or_insert(why);
+        }
+        self.leave(&mut state);
+    }
+    /// Leave a whole drive to the APFS service, as soon as nothing is open or unfinished on
+    /// its other volumes. Until then it stays here.
+    fn leave(&self, state: &mut State) {
+        let keys: Vec<String> = state.left.keys().cloned().collect();
+        for key in keys {
+            if !state.owned.get(&key).is_some_and(|o| o.1) {
+                continue;
+            }
+            let mut busy = false;
+            for m in state.mounts.iter_mut().filter(|m| m.key == key) {
+                busy |= m.held || m.unfinished();
+                if let Some(r) = &m.running {
+                    busy = true;
+                    let ready = r.report.lock().unwrap().ready;
+                    if ready && !m.held {
+                        r.signal(false);
+                    }
+                }
+            }
+            if busy {
+                continue;
+            }
+            state.mounts.retain(|m| m.key != key);
+            if let Some(o) = state.owned.get_mut(&key) {
+                o.1 = false;
+                self.log(&format!(
+                    "Disk {}: left to the APFS service: {}",
+                    o.0, state.left[&key]
+                ));
             }
         }
     }
@@ -771,6 +848,57 @@ impl Service {
             }
         }
     }
+    /// Keep all volumes read-only, or stop doing so. Turning it on succeeds only if no
+    /// volume is open for writing afterwards; otherwise nothing changes. Turning it off
+    /// leaves volumes with open files as they are until they are opened again.
+    fn protect(&self, on: bool) -> Result<()> {
+        let mark = self.data.join(PROTECT_MARK);
+        if on {
+            File::create(&mark).and_then(|f| f.sync_all())?;
+        } else if let Err(e) = std::fs::remove_file(&mark) {
+            if e.kind() != std::io::ErrorKind::NotFound {
+                return Err(e);
+            }
+        }
+        let before = PROTECT.swap(on, Ordering::SeqCst);
+        let undo = |e| {
+            if on && !before {
+                PROTECT.store(false, Ordering::SeqCst);
+                let _ = std::fs::remove_file(&mark);
+            }
+            Err(e)
+        };
+        // Whatever starts from here on follows the new setting.
+        let affected: HashSet<(String, u64)> = self
+            .lock()
+            .mounts
+            .iter()
+            .filter(|m| {
+                let mode = m.running.as_ref().map(|r| r.mode).or(m.next);
+                match mode {
+                    Some(Mode::Read) => !on && m.enabled() && m.running.is_some(),
+                    Some(_) => on,
+                    None => false,
+                }
+            })
+            .map(|m| (m.key.clone(), m.start))
+            .collect();
+        if affected.is_empty() {
+            return Ok(());
+        }
+        let which = |m: &Mount| affected.contains(&(m.key.clone(), m.start));
+        if let Err(e) = self.claim(which) {
+            return if on { undo(e) } else { Ok(()) };
+        }
+        let done = self.release(which);
+        let result = match done {
+            Err(e) if on => undo(e),
+            _ => Ok(()),
+        };
+        self.resume(which, |m| Some(m.wanted()));
+        self.log(&format!("Read-only for all: {on}, ok {}", result.is_ok()));
+        result
+    }
     /// Save everything before the PC goes to sleep, and look at the drives after it.
     fn power(&self, awake: bool) {
         let mut state = self.lock();
@@ -836,6 +964,84 @@ impl Service {
                 );
             }
             return Ok(out);
+        }
+        // For the APFS service, which shows all drives in one window.
+        if verb == "status" {
+            let mut out = String::new();
+            let mut state = self.lock();
+            state
+                .lost
+                .retain(|l| l.2.elapsed() < Duration::from_secs(10));
+            out += &format!("protect\t{}\n", u8::from(PROTECT.load(Ordering::SeqCst)));
+            for (key, (number, mine)) in &state.owned {
+                let why = state.left.get(key).filter(|_| !mine).map_or("", |s| s);
+                let why = why.replace(['\t', '\r', '\n'], " ");
+                out += &format!("disk\t{number}\t{}\t{why}\n", u8::from(*mine));
+            }
+            for (letter, number, _) in &state.lost {
+                out += &format!("lost\t{}\t{number}\n", *letter as char);
+            }
+            for m in &state.mounts {
+                let letter = if m.letter == 0 { '-' } else { m.letter as char };
+                out += &format!(
+                    "volume\t{}\t{letter}\t{}\t{}\t{}\t{}\t{}\n",
+                    m.source.number(),
+                    m.state(),
+                    u8::from(m.enabled()),
+                    m.size,
+                    m.start,
+                    m.note.replace(['\t', '\r', '\n'], " ")
+                );
+            }
+            return Ok(out);
+        }
+        if verb == "protect" {
+            if !admin {
+                return Err(Error::other("Administrator approval is needed"));
+            }
+            return match words.next() {
+                Some("on") => self.protect(true),
+                Some("off") => self.protect(false),
+                _ => Err(Error::other("On or off?")),
+            }
+            .map(|()| String::new());
+        }
+        // For erasing a drive: "close" saves and unmounts all its volumes but leaves the drive
+        // connected, "forget" looks at the drive again as if it had just been plugged in.
+        if matches!(verb, "close" | "forget") {
+            if !admin {
+                return Err(Error::other("Administrator approval is needed"));
+            }
+            let number: u32 = words
+                .next()
+                .and_then(|w| w.parse().ok())
+                .ok_or_else(|| Error::other("Which drive?"))?;
+            let disk = |m: &Mount| m.source.number() == number;
+            if verb == "close" {
+                self.claim(disk)?;
+                let done = self.release(disk);
+                let ok = done.is_ok();
+                self.resume(disk, |m| (!ok).then(|| m.wanted()));
+                return done.map(|()| String::new());
+            }
+            let mut state = self.lock();
+            if state.mounts.iter().any(|m| disk(m) && m.running.is_some()) {
+                return Err(Error::other("The drive is still open"));
+            }
+            state.mounts.retain(|m| !disk(m));
+            let keys: Vec<String> = state
+                .owned
+                .iter()
+                .filter(|(_, (n, _))| *n == number)
+                .map(|(k, _)| k.clone())
+                .collect();
+            for key in keys {
+                state.owned.remove(&key);
+                state.left.remove(&key);
+                state.seen.remove(&key);
+                state.failed.remove(&key);
+            }
+            return Ok(String::new());
         }
         // Lets the tests go through sleep without putting the PC to sleep.
         if !self.global && matches!(verb, "sleep" | "wake") {
@@ -938,6 +1144,7 @@ impl Service {
         self.log("Started");
         let mut next = Instant::now();
         let mut offered = None;
+        let menu = self.global && crate::setup::has_tray();
         while !STOPPING.load(Ordering::SeqCst) {
             if Instant::now() >= next {
                 self.scan();
@@ -950,7 +1157,7 @@ impl Service {
                 .iter()
                 .filter(|m| m.letter != 0 && matches!(m.state(), "read" | "write"))
                 .fold(0, |all, m| all | 1 << (m.letter - b'A'));
-            if self.global && offered != Some(open) {
+            if menu && offered != Some(open) {
                 if let Err(e) = crate::setup::offer_eject(open) {
                     self.log(&format!("Right-click menu: {e}"));
                 }
@@ -977,7 +1184,7 @@ impl Service {
             unsafe { service_waiting() };
             std::thread::sleep(Duration::from_millis(200));
         }
-        if self.global {
+        if menu {
             let _ = crate::setup::offer_eject(0);
         }
         self.log("Stopped");
@@ -999,6 +1206,7 @@ unsafe extern "C" fn answer(line: *const u8, len: i32, admin: i32, out: *mut u8,
 }
 fn begin(data: PathBuf, pipe: &str, global: bool, images: Vec<PathBuf>) -> Result<()> {
     std::fs::create_dir_all(&data)?;
+    PROTECT.store(data.join(PROTECT_MARK).exists(), Ordering::SeqCst);
     SERVICE
         .set(Service {
             state: Default::default(),
@@ -1092,5 +1300,18 @@ pub fn ask(pipe: &str, line: &str) -> Result<String> {
             Err(Error::other(first[6..].to_string()))
         }
         _ => Err(Error::other("The service gave no answer")),
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::serves;
+    #[test]
+    fn serves_only_plain_hfs_drives() {
+        assert!(serves(["", ""].into_iter()));
+        assert!(!serves(std::iter::empty()));
+        assert!(!serves(["", "APFS is not supported"].into_iter()));
+        assert!(!serves(
+            ["Case-sensitive HFS+ is not supported", ""].into_iter()
+        ));
     }
 }

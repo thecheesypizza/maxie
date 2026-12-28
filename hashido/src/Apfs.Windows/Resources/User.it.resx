@@ -222,7 +222,7 @@
     <value>Sì, invia</value>
   </data>
   <data name="Design.Brand" xml:space="preserve">
-    <value>Hashido</value>
+    <value>maxie</value>
   </data>
   <data name="Design.Windows" xml:space="preserve">
     <value>Windows 11</value>
@@ -357,7 +357,7 @@
     <value>Impossibile aprire {0}. {1}</value>
   </data>
   <data name="Notice.Detached" xml:space="preserve">
-    <value>{0} è stato rilasciato; Hashido non usa più questo disco. Per montarlo di nuovo, usa "Cerca di nuovo".</value>
+    <value>{0} è stato rilasciato; maxie non usa più questo disco. Per montarlo di nuovo, usa "Cerca di nuovo".</value>
   </data>
   <data name="Notice.DiskMounted" xml:space="preserve">
     <value>{0}: le unità {1} sono state montate (sola lettura).</value>
@@ -504,16 +504,16 @@
     <value>Il disco è stato rimosso o la connessione è stata persa.</value>
   </data>
   <data name="Recovery.EndedService" xml:space="preserve">
-    <value>Il servizio Hashido ha terminato il recupero. Puoi avviarlo di nuovo.</value>
+    <value>Il servizio maxie ha terminato il recupero. Puoi avviarlo di nuovo.</value>
   </data>
   <data name="Recovery.EndedSleep" xml:space="preserve">
     <value>Il computer è entrato in sospensione.</value>
   </data>
   <data name="Recovery.ExitText" xml:space="preserve">
-    <value>Se Hashido si chiude ora, il recupero si interrompe a metà. I file già copiati restano al loro posto.</value>
+    <value>Se maxie si chiude ora, il recupero si interrompe a metà. I file già copiati restano al loro posto.</value>
   </data>
   <data name="Recovery.Intro" xml:space="preserve">
-    <value>Hashido copia i file che riesce a leggere su un altro disco e non scrive mai su quello danneggiato. Non recupera i file eliminati. Se il disco fa rumori secchi o si scollega di continuo, fermati e portalo da uno specialista.</value>
+    <value>maxie copia i file che riesce a leggere su un altro disco e non scrive mai su quello danneggiato. Non recupera i file eliminati. Se il disco fa rumori secchi o si scollega di continuo, fermati e portalo da uno specialista.</value>
   </data>
   <data name="Recovery.NoDisks" xml:space="preserve">
     <value>Nessun disco Mac o disco rimovibile è collegato. Collega il disco: comparirà qui entro pochi secondi.</value>
@@ -630,7 +630,7 @@
     <value>Disco danneggiato</value>
   </data>
   <data name="Settings.DamagedText" xml:space="preserve">
-    <value>Se un disco Mac non si apre o alcuni file non sono leggibili, Hashido può copiare i file leggibili su un altro disco.</value>
+    <value>Se un disco Mac non si apre o alcuni file non sono leggibili, maxie può copiare i file leggibili su un altro disco.</value>
   </data>
   <data name="Settings.Design" xml:space="preserve">
     <value>Stile</value>
@@ -877,10 +877,10 @@ La scrittura è SPERIMENTALE. Assicurati di avere un backup dei tuoi file import
     <value>Il disco è stato montato di nuovo in sola lettura.</value>
   </data>
   <data name="Recovery.Folder" xml:space="preserve">
-    <value>Recupero Hashido {0}</value>
+    <value>Recupero maxie {0}</value>
   </data>
   <data name="Recovery.ReportFile" xml:space="preserve">
-    <value>Rapporto di recupero Hashido.txt</value>
+    <value>Rapporto di recupero maxie.txt</value>
   </data>
   <data name="Recovery.IncompleteMark" xml:space="preserve">
     <value> (incompleto)</value>
@@ -895,7 +895,7 @@ La scrittura è SPERIMENTALE. Assicurati di avere un backup dei tuoi file import
     <value>{0}: mancano {1} su {2}</value>
   </data>
   <data name="Recovery.ReportTitle" xml:space="preserve">
-    <value>Rapporto di recupero Hashido, {0}</value>
+    <value>Rapporto di recupero maxie, {0}</value>
   </data>
   <data name="Recovery.ReportStopped" xml:space="preserve">
     <value>Il recupero è stato interrotto prima della fine; i file seguenti sono stati copiati fino a quel momento.</value>

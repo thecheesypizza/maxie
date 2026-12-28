@@ -222,7 +222,7 @@
     <value>是，发送</value>
   </data>
   <data name="Design.Brand" xml:space="preserve">
-    <value>Hashido</value>
+    <value>maxie</value>
   </data>
   <data name="Design.Windows" xml:space="preserve">
     <value>Windows 11</value>
@@ -357,7 +357,7 @@
     <value>无法打开 {0}。{1}</value>
   </data>
   <data name="Notice.Detached" xml:space="preserve">
-    <value>已释放 {0}；Hashido 不再使用此磁盘。要重新装载，请使用 "重新扫描"。</value>
+    <value>已释放 {0}；maxie 不再使用此磁盘。要重新装载，请使用 "重新扫描"。</value>
   </data>
   <data name="Notice.DiskMounted" xml:space="preserve">
     <value>{0}：已装载驱动器 {1}（只读）。</value>
@@ -504,16 +504,16 @@
     <value>磁盘已被移除或连接已断开。</value>
   </data>
   <data name="Recovery.EndedService" xml:space="preserve">
-    <value>Hashido 服务结束了恢复。你可以重新开始。</value>
+    <value>maxie 服务结束了恢复。你可以重新开始。</value>
   </data>
   <data name="Recovery.EndedSleep" xml:space="preserve">
     <value>计算机进入了睡眠状态。</value>
   </data>
   <data name="Recovery.ExitText" xml:space="preserve">
-    <value>如果现在关闭 Hashido，恢复会中途停止。已复制的文件会保留。</value>
+    <value>如果现在关闭 maxie，恢复会中途停止。已复制的文件会保留。</value>
   </data>
   <data name="Recovery.Intro" xml:space="preserve">
-    <value>Hashido 会把能读取的文件复制到另一个磁盘，绝不向损坏的磁盘写入任何内容。它无法找回已删除的文件。如果磁盘发出咔嗒声或频繁断开，请停止操作并交给专业人员。</value>
+    <value>maxie 会把能读取的文件复制到另一个磁盘，绝不向损坏的磁盘写入任何内容。它无法找回已删除的文件。如果磁盘发出咔嗒声或频繁断开，请停止操作并交给专业人员。</value>
   </data>
   <data name="Recovery.NoDisks" xml:space="preserve">
     <value>未连接 Mac 磁盘或可移动磁盘。请连接磁盘；几秒钟内它就会显示在这里。</value>
@@ -630,7 +630,7 @@
     <value>损坏的磁盘</value>
   </data>
   <data name="Settings.DamagedText" xml:space="preserve">
-    <value>如果 Mac 磁盘无法打开或部分文件无法读取，Hashido 可以将可读文件复制到其他磁盘。</value>
+    <value>如果 Mac 磁盘无法打开或部分文件无法读取，maxie 可以将可读文件复制到其他磁盘。</value>
   </data>
   <data name="Settings.Design" xml:space="preserve">
     <value>设计</value>
@@ -877,10 +877,10 @@
     <value>已将磁盘重新以只读方式装载。</value>
   </data>
   <data name="Recovery.Folder" xml:space="preserve">
-    <value>Hashido 恢复 {0}</value>
+    <value>maxie 恢复 {0}</value>
   </data>
   <data name="Recovery.ReportFile" xml:space="preserve">
-    <value>Hashido 恢复报告.txt</value>
+    <value>maxie 恢复报告.txt</value>
   </data>
   <data name="Recovery.IncompleteMark" xml:space="preserve">
     <value> (不完整)</value>
@@ -895,7 +895,7 @@
     <value>{0}：共 {2}，缺少 {1}</value>
   </data>
   <data name="Recovery.ReportTitle" xml:space="preserve">
-    <value>Hashido 恢复报告，{0}</value>
+    <value>maxie 恢复报告，{0}</value>
   </data>
   <data name="Recovery.ReportStopped" xml:space="preserve">
     <value>恢复在完成前被停止；以下文件是到那时为止已复制的。</value>

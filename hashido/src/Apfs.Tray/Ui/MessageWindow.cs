@@ -106,7 +106,7 @@ internal sealed class MessageWindow : DialogWindow
     public static Task AboutAsync(Window? owner, string version)
     {
         var d = new MessageWindow(owner, $"{Branding.ProductName} {version}", WinText.U("About.Text"), Look.Seal(32));
-        d._texts.Children.Add(UiKit.Margin(UiKit.Link("github.com/ErsinZorba/Hashido", RepoUrl), 0, 8, 0, 0));
+        d._texts.Children.Add(UiKit.Margin(UiKit.Link("Based on Hashido: github.com/ErsinZorba/Hashido", RepoUrl), 0, 8, 0, 0));
         var rule = new Border { Height = 1, Margin = new Thickness(0, 16, 0, 16) };
         rule.SetResourceReference(Border.BackgroundProperty, "CardStrokeColorDefaultBrush");
         d._body.Children.Add(rule);

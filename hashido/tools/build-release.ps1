@@ -25,6 +25,12 @@ foreach ($p in 'src\Apfs.Cli', 'src\Apfs.Service', 'src\Apfs.Tray') {
     $changed | Sort-Object | ForEach-Object { "    değişti: $_" }
 }
 Copy-Item (Join-Path $root 'README.md'), (Join-Path $root 'README.tr.md'), (Join-Path $root 'LICENSE'), (Join-Path $root 'THIRD_PARTY_NOTICES.md') $out
+# HFSBridge: the service that reads and writes HFS+ drives. Built before with: cargo build --release --bin hfsbridge
+$bridge = Join-Path (Split-Path -Parent $root) 'hfsbridge'
+$bridgeExe = Join-Path $bridge 'target\release\hfsbridge.exe'
+if (-not (Test-Path $bridgeExe)) { throw "HFSBridge is not built: $bridgeExe" }
+New-Item -ItemType Directory -Force (Join-Path $out 'hfsbridge') | Out-Null
+Copy-Item $bridgeExe, (Join-Path $bridge 'LICENSE'), (Join-Path $bridge 'NOTICES.txt') (Join-Path $out 'hfsbridge')
 # Sihirbazsız kurulum betikleri yalnız gizli depoda (geliştirme); açık depoda yoklar, setup'a da girmezler
 if ($Runtime -eq 'win-x64') {
     foreach ($s in 'install.ps1', 'uninstall.ps1') {

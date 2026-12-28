@@ -28,9 +28,9 @@ internal sealed class SettingsView
     private readonly TaskCompletionSource _open = new();
     private readonly List<CultureInfo?> _cultures = [];
     private readonly ComboBox _language, _design, _theme;
-    private readonly CheckBox _reports, _updates, _autoInstall, _recycleBin;
+    private readonly CheckBox _reports, _updates, _autoInstall, _recycleBin, _readOnly;
     private readonly RadioButton[] _notify;
-    private readonly bool _reportsAtOpen;
+    private readonly bool _reportsAtOpen, _readOnlyAtOpen;
     private readonly ActionButton _back;
     private readonly ScrollViewer _scroll;
     private UpdateInfo? _found;       // Güncellemeler kartında "Kur"un kuracağı sürüm (bilinen ya da son denetimin bulduğu)
@@ -124,7 +124,11 @@ internal sealed class SettingsView
         // Yazılabilir diskler (1.9.4): silinenler Windows'un Geri Dönüşüm Kutusu'na; sonraki "Yazmaya izin ver"de geçerli
         body.Children.Add(Section(WinText.U("Settings.WritingHeading")));
         _recycleBin = Check(WinText.U("Settings.RecycleBin"), UserSettings.RecycleBin);
-        body.Children.Add(Card(_recycleBin));
+        _readOnlyAtOpen = main.Controller.Status?.ReadOnly == true;
+        _readOnly = Check("Open all Mac drives read-only", _readOnlyAtOpen);
+        body.Children.Add(Card(_readOnly));
+        body.Children.Add(Note($"{Branding.ProductName} then changes nothing on Mac drives. The only exceptions are finishing a save that was cut short, and \"Format for Windows\"."));
+        body.Children.Add(UiKit.Margin(Card(_recycleBin), 0, 10, 0, 0));
         body.Children.Add(Note(WinText.U("Settings.RecycleBinNote")));
 
         // Bozuk disk (1.9.8): kurtarma penceresinin her zaman bulunan girişi (disk listede hiç görünmüyor olabilir)
@@ -134,14 +138,14 @@ internal sealed class SettingsView
         body.Children.Add(Card(UiKit.Text(WinText.U("Settings.DamagedText"), 14), recover));
 
         // Raporlar (onay "evet" ise işaretli; Tamam yalnız açılıştaki hâlinden farklıysa yazar: N11)
-        body.Children.Add(Section(WinText.U("Settings.ReportsHeading")));
+        if (Branding.Online) body.Children.Add(Section(WinText.U("Settings.ReportsHeading")));
         _reports = Check(WinText.U("Settings.Reports"), UserSettings.ReportsConsent == true);
         _reportsAtOpen = _reports.IsChecked == true;
         var links = new WrapPanel();
         links.Children.Add(UiKit.Margin(ConsentWindow.PrivacyLink(WinText.U("Settings.WhatIsSent")), 0, 0, 16, 0));
         var sent = features?.Sent ?? new SentLog(System.IO.Path.Combine(ReportRecorder.DefaultUserDirectory, "sent.jsonl"));
         links.Children.Add(UiKit.Link(WinText.U("Settings.ShowSent"), () => UiKit.Later(async () => await SentWindow.ShowAsync(_main, sent))));
-        body.Children.Add(Card(_reports, links));
+        if (Branding.Online) body.Children.Add(Card(_reports, links));
 
         // Hatırlanan parolalar (yalnız kayıt varsa; parola gösterilmez): "Unut" kaydı HEMEN siler (Vazgeç geri almaz), satır
         // kalkar; son satırla bölüm de kalkar. Kayıt bu arada Windows'tan silinmişse de satır kalkar (N6).
@@ -174,7 +178,7 @@ internal sealed class SettingsView
         // Güncellemeler: bildirim; kendiliğinden indir ve kur (yalnız bildirim işaretliyken etkin; kayıtlı seçim korunur);
         // "Şimdi denetle" (meşgul "Denetleniyor…") → sonuç düz metin (N7). Yeni sürüm biliniyorsa ya da denetim bulursa "X sürümü çıktı"
         // + "Kur" (1.9.0): ana penceredeki bağlantıyla AYNI akış (UpdateNowAsync); indirme yüzdesi ve meşgulluk UpdateChanged'den
-        body.Children.Add(Section(WinText.U("Settings.UpdatesHeading")));
+        if (Branding.Online) body.Children.Add(Section(WinText.U("Settings.UpdatesHeading")));
         _updates = Check(WinText.U("Settings.UpdateNotify"), UserSettings.UpdateNotify);
         _autoInstall = Check(WinText.U("Settings.UpdateAutoInstall"), UserSettings.UpdateAutoInstall);
         // 1.9.5 (P3.6): kendiliğinden kurulumu hizmet makine düzeyinde yapar (sormadan); seçimi yalnız yönetici değiştirir
@@ -242,9 +246,9 @@ internal sealed class SettingsView
         Grid.SetColumn(install, 2);
         checkRow.Children.Add(install);
         ShowFound();
-        body.Children.Add(Card(_updates, _autoInstall, checkRow));
-        body.Children.Add(Note(WinText.U("Settings.UpdateAutoNote")));
-        if (!admin) body.Children.Add(Note(WinText.U("Settings.AdminOnly")));
+        if (Branding.Online) body.Children.Add(Card(_updates, _autoInstall, checkRow));
+        if (Branding.Online) body.Children.Add(Note(WinText.U("Settings.UpdateAutoNote")));
+        if (Branding.Online && !admin) body.Children.Add(Note(WinText.U("Settings.AdminOnly")));
 
         // Geliştiriciyi destekle (1.9.5, P2.3): tek cümle + "Sponsor ol" (tarayıcıda GitHub Sponsors; uygulama istek yapmaz). Buradan
         // destek olan kişiye ana penceredeki destek satırı bir daha gösterilmez
@@ -404,6 +408,10 @@ internal sealed class SettingsView
         // Kayıt defteri yazılamadı (1.9.1): seçim uygulanmış gibi görünmesin, bir kez söylenir
         if (result.SaveFailed)
             await AppController.ModalAsync(() => MessageWindow.InformAsync(_main, null, WinText.U("Settings.SaveFailed"), InformIcon.Warning));
+        bool readOnly = _readOnly.IsChecked == true;
+        if (readOnly != _readOnlyAtOpen && await _main.Controller.SetReadOnlyAsync(readOnly) is { } why)
+            await AppController.ModalAsync(() => MessageWindow.InformAsync(_main, null,
+                (readOnly ? "Your drives could not all be made read-only, so the setting is still off. " : "The read-only setting could not be turned off completely. ") + why, InformIcon.Warning));
         if (result.Restart) _main.RequestRestart();
     }
 

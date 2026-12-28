@@ -19,7 +19,7 @@ namespace Apfs.Windows;
 public static class WindowsToast
 {
     /// <summary>Bildirimlerin gönderen kimliği (AUMID; <c>installer/APFS-for-Windows.iss</c> <c>ToastAppId</c> aynı değer).</summary>
-    public const string AppId = "Hashido.Tray";
+    public const string AppId = "maxie.Tray";
 
     /// <summary>Bildirimdeki simge: tepsinin yanındaki PNG (.ico'yu Windows kendi zeminine oturtup maviye çeviriyordu; ölçüm 2026-12-08).</summary>
     public const string IconFileName = "toast-icon.png";

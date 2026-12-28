@@ -222,7 +222,7 @@
     <value>Ja, senden</value>
   </data>
   <data name="Design.Brand" xml:space="preserve">
-    <value>Hashido</value>
+    <value>maxie</value>
   </data>
   <data name="Design.Windows" xml:space="preserve">
     <value>Windows 11</value>
@@ -357,7 +357,7 @@
     <value>{0} konnte nicht geöffnet werden. {1}</value>
   </data>
   <data name="Notice.Detached" xml:space="preserve">
-    <value>{0} wurde freigegeben; Hashido verwendet diesen Datenträger nicht mehr. Um ihn erneut einzubinden, verwenden Sie "Erneut scannen".</value>
+    <value>{0} wurde freigegeben; maxie verwendet diesen Datenträger nicht mehr. Um ihn erneut einzubinden, verwenden Sie "Erneut scannen".</value>
   </data>
   <data name="Notice.DiskMounted" xml:space="preserve">
     <value>{0}: Die Laufwerke {1} wurden eingebunden (schreibgeschützt).</value>
@@ -504,16 +504,16 @@
     <value>Der Datenträger wurde entfernt oder die Verbindung ist abgebrochen.</value>
   </data>
   <data name="Recovery.EndedService" xml:space="preserve">
-    <value>Der Hashido-Dienst hat die Rettung beendet. Sie können sie erneut starten.</value>
+    <value>Der maxie-Dienst hat die Rettung beendet. Sie können sie erneut starten.</value>
   </data>
   <data name="Recovery.EndedSleep" xml:space="preserve">
     <value>Der Computer wurde in den Energiesparmodus versetzt.</value>
   </data>
   <data name="Recovery.ExitText" xml:space="preserve">
-    <value>Wenn Hashido jetzt beendet wird, bricht die Rettung ab. Die bis dahin kopierten Dateien bleiben erhalten.</value>
+    <value>Wenn maxie jetzt beendet wird, bricht die Rettung ab. Die bis dahin kopierten Dateien bleiben erhalten.</value>
   </data>
   <data name="Recovery.Intro" xml:space="preserve">
-    <value>Hashido kopiert die lesbaren Dateien auf einen anderen Datenträger und schreibt nie auf den beschädigten. Gelöschte Dateien werden nicht wiederhergestellt. Wenn der Datenträger klickt oder ständig die Verbindung verliert, hören Sie auf und bringen Sie ihn zu einem Spezialisten.</value>
+    <value>maxie kopiert die lesbaren Dateien auf einen anderen Datenträger und schreibt nie auf den beschädigten. Gelöschte Dateien werden nicht wiederhergestellt. Wenn der Datenträger klickt oder ständig die Verbindung verliert, hören Sie auf und bringen Sie ihn zu einem Spezialisten.</value>
   </data>
   <data name="Recovery.NoDisks" xml:space="preserve">
     <value>Es ist kein Mac-Datenträger und kein Wechseldatenträger angeschlossen. Schließen Sie den Datenträger an; er erscheint innerhalb weniger Sekunden hier.</value>
@@ -630,7 +630,7 @@
     <value>Beschädigter Datenträger</value>
   </data>
   <data name="Settings.DamagedText" xml:space="preserve">
-    <value>Wenn sich ein Mac-Datenträger nicht öffnet oder einige Dateien nicht lesbar sind, kann Hashido die lesbaren Dateien auf einen anderen Datenträger kopieren.</value>
+    <value>Wenn sich ein Mac-Datenträger nicht öffnet oder einige Dateien nicht lesbar sind, kann maxie die lesbaren Dateien auf einen anderen Datenträger kopieren.</value>
   </data>
   <data name="Settings.Design" xml:space="preserve">
     <value>Design</value>
@@ -877,10 +877,10 @@ Das Schreiben ist EXPERIMENTELL. Stellen Sie sicher, dass Sie eine Sicherung Ihr
     <value>Der Datenträger wurde wieder schreibgeschützt eingebunden.</value>
   </data>
   <data name="Recovery.Folder" xml:space="preserve">
-    <value>Hashido-Rettung {0}</value>
+    <value>maxie-Rettung {0}</value>
   </data>
   <data name="Recovery.ReportFile" xml:space="preserve">
-    <value>Hashido-Rettungsbericht.txt</value>
+    <value>maxie-Rettungsbericht.txt</value>
   </data>
   <data name="Recovery.IncompleteMark" xml:space="preserve">
     <value> (unvollständig)</value>
@@ -895,7 +895,7 @@ Das Schreiben ist EXPERIMENTELL. Stellen Sie sicher, dass Sie eine Sicherung Ihr
     <value>{0}: {1} von {2} fehlen</value>
   </data>
   <data name="Recovery.ReportTitle" xml:space="preserve">
-    <value>Hashido-Rettungsbericht, {0}</value>
+    <value>maxie-Rettungsbericht, {0}</value>
   </data>
   <data name="Recovery.ReportStopped" xml:space="preserve">
     <value>Die Rettung wurde vorzeitig beendet; die folgenden Dateien wurden bis dahin kopiert.</value>

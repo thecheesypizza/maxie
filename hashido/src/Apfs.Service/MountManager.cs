@@ -126,6 +126,7 @@ internal sealed partial class MountManager : IDisposable
         // Önce bayrak (1.9.1): süren tarama bundan sonra diski yayımlamaz (bağladıklarını kendisi ayırır), yenisi başlamaz. Süren
         // tarama en çok StopScanWait beklenir; önceden beklenmiyordu, bu arada bağlanan disk hiç bırakılmadan kalıyordu.
         lock (_gate) _disposed = true;
+        _bridgeStop.Cancel();
         _devStopSignal.Set();
         EndRecoveryOf(null, RecoveryJob.EndReason.ServiceStopped, wait: true);
         bool scanHeld = _scanLock.TryEnter(StopScanWait);

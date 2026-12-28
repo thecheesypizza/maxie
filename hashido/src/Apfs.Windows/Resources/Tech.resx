@@ -395,7 +395,7 @@ Encrypted volumes: --password-prompt (asks for the password) or --password-stdin
     <value>write outside the disk bounds: {0}+{1}</value>
   </data>
   <data name="Reports.ProxyAuth" xml:space="preserve">
-    <value>Reports could not be sent: the proxy server requires sign-in (HTTP 407). Hashido does not send credentials to a proxy.</value>
+    <value>Reports could not be sent: the proxy server requires sign-in (HTTP 407). maxie does not send credentials to a proxy.</value>
   </data>
   <data name="Service.LanguageSet" xml:space="preserve">
     <value>Language: {0}</value>
@@ -698,7 +698,7 @@ Encrypted volumes: --password-prompt (asks for the password) or --password-stdin
     <value>Update {0} was not applied (installed version {1}); it is not offered automatically for 24 hours.</value>
   </data>
   <data name="Update.ProxyAuth" xml:space="preserve">
-    <value>Update could not reach GitHub: the proxy server requires sign-in (HTTP 407). Hashido does not send credentials to a proxy.</value>
+    <value>Update could not reach GitHub: the proxy server requires sign-in (HTTP 407). maxie does not send credentials to a proxy.</value>
   </data>
   <data name="Update.ServiceApplied" xml:space="preserve">
     <value>Update applied: {0} → {1}.</value>

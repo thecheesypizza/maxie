@@ -6,6 +6,7 @@ use std::{
     collections::{HashMap, HashSet},
     ffi::CString,
     io::{Error, Result},
+    sync::atomic::{AtomicU32, Ordering},
 };
 fn word(b: &[u8], i: usize) -> u16 {
     u16::from_be_bytes(b[i..i + 2].try_into().unwrap())
@@ -128,6 +129,11 @@ pub struct Volume {
     pub hidden: HashMap<u32, u32>,
     index: HashMap<(u32, Vec<u16>), Option<u32>>,
 }
+/// Files with content that the last volume loaded here has, but that are not shown: hard
+/// links, files compressed by macOS, and names that Windows does not allow. Symbolic links
+/// have no content of their own and do not count.
+pub static WITHHELD: AtomicU32 = AtomicU32::new(0);
+pub const PARTIAL: &str = "This drive has files that can only be read, such as hard links or files compressed by macOS. So that none is left out, the drive is read-only";
 fn date(v: u32) -> i64 {
     if v == 0 {
         0
@@ -170,6 +176,9 @@ impl Volume {
         let mut children: HashMap<u32, Vec<u32>> = HashMap::new();
         let mut index = HashMap::new();
         let mut skipped = 0;
+        let mut withheld = 0;
+        // The folders where macOS keeps the content of hard links. Everybody sees it through the links.
+        let mut private = Vec::new();
         let mut hidden: HashMap<u32, u32> = HashMap::new();
         Fork::parse(&h[272..], 4, &overflow, bs, d.size)?.leaves(&d, bs, |r| {
             let k = word(r, 0) as usize + 2;
@@ -186,6 +195,7 @@ impl Volume {
             let Ok(s) = String::from_utf16(&raw) else {
                 *hidden.entry(parent).or_default() += 1;
                 skipped += 1;
+                withheld += 1;
                 return Ok(());
             };
             if parent == 2 && s.eq_ignore_ascii_case("Backups.backupdb") {
@@ -193,6 +203,13 @@ impl Volume {
             }
             let dir = kind == 1;
             let mode = word(v, 42) & 0xf000;
+            if dir && parent == 2 && (s.starts_with('\0') || s == ".HFS+ Private Directory Data\r")
+            {
+                private.push(id);
+            } else if !private.contains(&parent) && (dir || mode != 0xa000) {
+                // Counted here, taken back below if the entry is shown after all.
+                withheld += 1;
+            }
             if s.contains('\0')
                 || s == "."
                 || s == ".."
@@ -206,6 +223,9 @@ impl Volume {
                 *hidden.entry(parent).or_default() += 1;
                 skipped += 1;
                 return Ok(());
+            }
+            if !private.contains(&parent) {
+                withheld -= 1;
             }
             let name = crate::names::to_windows(&s);
             let raw = (crate::names::from_windows(&name) != s).then_some(s);
@@ -233,8 +253,11 @@ impl Volume {
             Ok(())
         })?;
         check(items.get(&2).is_some_and(|e| e.dir && e.parent == 1))?;
+        // Of names that Windows cannot tell apart none can be opened.
+        withheld += index.values().filter(|x| x.is_none()).count() as u32;
+        WITHHELD.store(withheld, Ordering::SeqCst);
         eprintln!(
-            "Indexed {} records, skipped {skipped} private or unsupported entries",
+            "Indexed {} records, skipped {skipped} private or unsupported entries, {withheld} of them files",
             items.len()
         );
         Ok(Self {

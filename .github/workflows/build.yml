@@ -1,0 +1,249 @@
+# Builds the maxie setup on Windows, installs it on the runner and checks that both services run and talk to each other.
+# The setup is not signed. Based on the build of Hashido.
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # An empty HFS+ disk, made without Windows and without this app.
+  make-disk:
+    runs-on: ubuntu-24.04 # hfsprogs of 26.04 reports errors on a volume it has just made itself
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update -q && sudo apt-get install -y -q hfsprogs gdisk qemu-utils
+      - run: tests/make-hfs-disk.sh empty.vhd
+      - uses: actions/upload-artifact@v7
+        with:
+          name: empty-hfs-disk
+          path: empty.vhd
+          if-no-files-found: error
+          retention-days: 1
+
+  build:
+    needs: make-disk
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      DOTNET_NOLOGO: "1"
+      WINFSP_MSI: hashido\installer\redist\winfsp-2.2.26323.msi
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      INNO_VERSION: "6.7.3"
+      INNO_URL: https://github.com/jrsoftware/issrc/releases/download/is-6_7_3/innosetup-6.7.3.exe
+      # From the winget manifest JRSoftware.InnoSetup 6.7.3 (microsoft/winget-pkgs), InstallerSha256.
+      INNO_SHA256: 9C73C3BAE7ED48D44112A0F48E66742C00090BDB5BEF71D9D3C056C66E97B732
+      WINFSP_URL: https://github.com/winfsp/winfsp/releases/download/v2.2/winfsp-2.2.26323.msi
+      WINFSP_SHA256: 36CE01F9EEDBBE6842B7FB4BEDC79D7D4F71983E8ACEB6877B46A07B331C7E19
+    steps:
+      # The runner has core.autocrlf=true; build from the files exactly as committed.
+      - name: Keep line endings as committed
+        run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.404"
+
+      - name: Inno Setup ${{ env.INNO_VERSION }}
+        shell: pwsh
+        run: |
+          $key = 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Inno Setup 6_is1'
+          $have = (Get-ItemProperty $key -ErrorAction SilentlyContinue).DisplayVersion
+          Write-Host "Inno Setup on the runner: $have"
+          if ($have -ne $env:INNO_VERSION) {
+            $exe = Join-Path $env:RUNNER_TEMP 'innosetup.exe'
+            Invoke-WebRequest -Uri $env:INNO_URL -OutFile $exe
+            $hash = (Get-FileHash $exe -Algorithm SHA256).Hash
+            if ($hash -ne $env:INNO_SHA256) { throw "Inno Setup SHA-256 does not match: $hash" }
+            $p = Start-Process $exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', '/ALLUSERS' -Wait -PassThru
+            if ($p.ExitCode -ne 0) { throw "Inno Setup installer exit code $($p.ExitCode)" }
+            $have = (Get-ItemProperty $key).DisplayVersion
+          }
+          if ($have -ne $env:INNO_VERSION) { throw "Inno Setup $have, expected $env:INNO_VERSION" }
+          # build-installer.ps1 looks in LOCALAPPDATA first: make sure it uses the checked machine-wide copy.
+          if (Test-Path "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe") { throw 'A per-user Inno Setup would be used instead' }
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { throw 'ISCC.exe not found' }
+
+      # The official, unmodified WinFsp package embedded in the setup (build-installer.ps1 also checks its signature).
+      - name: WinFsp 2.2 package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force (Split-Path $env:WINFSP_MSI) | Out-Null
+          $msi = $env:WINFSP_MSI
+          Invoke-WebRequest -Uri $env:WINFSP_URL -OutFile $msi
+          $hash = (Get-FileHash $msi -Algorithm SHA256).Hash
+          if ($hash -ne $env:WINFSP_SHA256) { throw "WinFsp MSI SHA-256 does not match: $hash" }
+
+      # With the developer files, which HFSBridge is linked against.
+      - name: Install WinFsp
+        shell: pwsh
+        run: |
+          $msi = Resolve-Path $env:WINFSP_MSI
+          $p = Start-Process msiexec -ArgumentList '/i', "`"$msi`"", '/qn', '/norestart', 'INSTALLLEVEL=1000' -Wait -PassThru
+          if ($p.ExitCode -notin 0, 3010) { throw "WinFsp setup exit code $($p.ExitCode)" }
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\WinFsp\lib\winfsp-x64.lib")) { throw 'WinFsp developer files are missing' }
+
+      - name: Build HFSBridge
+        shell: pwsh
+        working-directory: hfsbridge
+        run: |
+          cargo build --release --locked --bin hfsbridge
+          if ($LASTEXITCODE -ne 0) { throw "cargo build exit code $LASTEXITCODE" }
+
+      - name: Test HFSBridge on volumes in memory, with power losses
+        shell: pwsh
+        working-directory: hfsbridge
+        run: |
+          $env:PATH = "${env:ProgramFiles(x86)}\WinFsp\bin;$env:PATH"
+          cargo test --release --locked --bin hfsbridge -- serves_only_plain_hfs_drives session:: nodes:: early:: direct::
+          if ($LASTEXITCODE -ne 0) { throw "cargo test exit code $LASTEXITCODE" }
+
+      - name: Build the setup
+        id: setup
+        shell: pwsh
+        working-directory: hashido
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File tools\build-installer.ps1
+          if ($LASTEXITCODE -ne 0) { throw "build-installer.ps1 exit code $LASTEXITCODE" }
+          $version = ([xml](Get-Content Directory.Build.props -Raw)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+          $setup = "publish\maxie-Setup-$version.exe"
+          if (-not (Test-Path $setup)) { throw "$setup missing" }
+          Get-FileHash $setup -Algorithm SHA256 | Format-List Algorithm, Hash, Path
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Put the portable version together
+        shell: pwsh
+        working-directory: hashido
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File tools\build-portable.ps1
+          if ($LASTEXITCODE -ne 0) { throw "build-portable.ps1 exit code $LASTEXITCODE" }
+
+      - name: Upload the portable version
+        uses: actions/upload-artifact@v7
+        with:
+          name: maxie-portable-${{ steps.setup.outputs.version }}
+          path: hashido/publish/maxie-portable/
+          if-no-files-found: error
+
+      - name: Install it and check both services
+        shell: pwsh
+        run: |
+          $setup = Resolve-Path "hashido\publish\maxie-Setup-${{ steps.setup.outputs.version }}.exe"
+          $log = Join-Path $env:RUNNER_TEMP 'setup.log'
+          $p = Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=$log" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { Get-Content $log -Tail 60; throw "Setup exit code $($p.ExitCode)" }
+          Start-Sleep 8
+          Get-Service APFSforWindows, HFSBridge | Format-Table Name, Status, StartType
+          foreach ($s in 'APFSforWindows', 'HFSBridge') { if ((Get-Service $s).Status -ne 'Running') { throw "$s is not running" } }
+          & "$env:ProgramFiles\maxie\hfsbridge\hfsbridge.exe" ask HFSBridge status
+          if ($LASTEXITCODE -ne 0) { throw 'HFSBridge gives no answer' }
+          $service = Get-Content "$env:ProgramData\maxie\log.txt" -Raw
+          $service
+          # The APFS service writes this line if it cannot talk to HFSBridge; a later line says that it answers again.
+          if ($service.LastIndexOf('HFSBridge does not answer') -gt $service.LastIndexOf('HFSBridge answers')) { throw 'The two services do not talk to each other' }
+
+      - name: Get the empty HFS+ disk
+        uses: actions/download-artifact@v8
+        with:
+          name: empty-hfs-disk
+          path: disk
+
+      - name: Write to the HFS+ disk through its drive letter
+        shell: pwsh
+        run: tests\write-hfs-disk.ps1 -Disk disk\empty.vhd -Expected expected
+
+      - name: Keep the written disk for the check
+        uses: actions/upload-artifact@v7
+        with:
+          name: written-hfs-disk
+          path: |
+            disk/empty.vhd
+            expected/
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Open all Mac drives read-only
+        shell: pwsh
+        run: |
+          Copy-Item disk\empty.vhd read-only.vhd
+          tests\read-only-setting.ps1 -Disk read-only.vhd
+
+      - name: Format a Mac disk for Windows
+        shell: pwsh
+        run: |
+          foreach ($format in 'exFAT', 'NTFS') {
+            Copy-Item disk\empty.vhd "erase-$format.vhd"
+            tests\format-for-windows.ps1 -Disk "erase-$format.vhd" -Format $format
+          }
+
+      - name: Upload the unsigned setup
+        id: upload-unsigned
+        uses: actions/upload-artifact@v7
+        with:
+          name: maxie-Setup-${{ steps.setup.outputs.version }}-unsigned
+          path: |
+            hashido/publish/maxie-Setup-${{ steps.setup.outputs.version }}.exe
+            hashido/publish/APFS for Windows/
+          if-no-files-found: error
+
+  # On a machine that has neither maxie nor WinFsp.
+  portable:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: maxie-portable-*
+          path: portable-version
+          merge-multiple: true
+      - uses: actions/download-artifact@v8
+        with:
+          name: empty-hfs-disk
+          path: disk
+      - name: Run it, quit it and look for anything left behind
+        shell: pwsh
+        run: tests\portable.ps1 -Folder portable-version -Disk disk\empty.vhd -Expected expected
+      # In a step of its own, because Windows Installer has closed the test itself before
+      - name: Logs
+        if: always()
+        shell: pwsh
+        run: |
+          Get-Content "$env:TEMP\maxie-portable.log" -ErrorAction SilentlyContinue
+          Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'Microsoft-Windows-RestartManager', 'MsiInstaller' } -MaxEvents 40 -ErrorAction SilentlyContinue |
+            Sort-Object TimeCreated | ForEach-Object { "$($_.TimeCreated.ToString('HH:mm:ss')) $($_.ProviderName) $($_.Id) $(($_.Message -split "`n")[0])" }
+
+  # Another file system checker and another reader look at what Windows wrote.
+  check-disk:
+    needs: build
+    runs-on: ubuntu-24.04 # hfsprogs of 26.04 reports errors on a volume it has just made itself
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update -q && sudo apt-get install -y -q hfsprogs gdisk qemu-utils p7zip-full
+      - uses: actions/download-artifact@v8
+        with:
+          name: written-hfs-disk
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.404"
+      - run: dotnet build tests/check -c Release --artifacts-path checker
+      - run: tests/check-hfs-disk.sh disk/empty.vhd expected "$PWD/checker/bin/CheckHfs/release/CheckHfs"
+      - name: Find damage on HFS+ volumes
+        run: |
+          truncate -s 536829952 sound
+          mkfs.hfsplus -J -v Sound sound
+          python3 -I tests/check/damage.py sound checker/bin/CheckHfs/release/CheckHfs

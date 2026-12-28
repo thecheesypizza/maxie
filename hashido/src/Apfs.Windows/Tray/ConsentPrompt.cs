@@ -35,7 +35,7 @@ public sealed class ConsentPrompt(bool afterUpdate, DateTime? firstRunUtc, DateT
     };
 
     /// <summary>Kayıttaki cevaba göre.</summary>
-    public static ConsentAsk Pending() => Pending(UserSettings.ReportsConsent, UserSettings.ReportsAskedRound);
+    public static ConsentAsk Pending() => !Branding.Online ? ConsentAsk.None : Pending(UserSettings.ReportsConsent, UserSettings.ReportsAskedRound);
 
     /// <summary>Soru şimdi açılmalı mı; tepsi birkaç saniyede bir sorar.</summary>
     /// <param name="status">Hizmetin son durumu (yoksa null).</param>
