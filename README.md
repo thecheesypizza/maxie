@@ -82,11 +82,12 @@ These tests run on GitHub's machines with virtual disks:
 - **Disks made on a real Mac:** maxie wrote to an APFS, an encrypted APFS and an HFS+ disk. Every file matched afterwards, and Apple's own repair tool found no errors.
 - **HFS+ with hard links and compressed files:** all 530 files were there and correct, read-only.
 - **Format for Windows:** exFAT and NTFS. Windows found no errors, and no other disk changed.
+- **Format for Mac:** HFS+ and APFS. Windows could write to the new disks, and Apple's repair tool found no errors before or after a Mac used them. For APFS, this was also done with eight empty disk images from 202 MB to 12 TB, formatted on the Mac.
 - **HFS+ check:** found all 15 kinds of damage made on purpose, and reported none on sound volumes.
 - **HFS+ repair:** brought back the original bytes for the 10 repairable kinds of these, also after being cut off between any two writes, and changed nothing for the other 5.
 - **Portable version:** started, wrote to a Mac disk and quit on a PC without maxie. Nothing was left running or installed, even after it was cut off in the middle.
 
-**Not tested:** real drives, USB connections, unplugging during a save, sleep, and very large drives.
+**Not tested:** real drives, USB connections, unplugging during a save, sleep, and very large drives on Windows.
 
 ## What is missing
 
