@@ -158,6 +158,7 @@ internal sealed partial class MountManager : IDisposable
         {
             if (scanHeld) _scanLock.Exit();
             DropHandover(logUnused: false);
+            DropDriveIcons();
         }
     }
 }

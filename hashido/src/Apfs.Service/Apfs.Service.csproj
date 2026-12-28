@@ -10,4 +10,7 @@
     <ProjectReference Include="..\Apfs.Windows\Apfs.Windows.csproj" />
     <ProjectReference Include="..\Apfs.Mount\Apfs.Mount.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <Content Include="drive.ico" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

@@ -10,6 +10,8 @@ function Get-Left {
     if (Test-Path $target) { "folder: $((Get-ChildItem $target -Recurse -File | Select-Object -First 10).FullName -join ', ')" }
     if (Test-Path "${env:ProgramFiles(x86)}\WinFsp\bin\winfsp-x64.dll") { 'WinFsp' }
     Get-Process maxie, apfs-tray, apfs-service, hfsbridge -ErrorAction SilentlyContinue | ForEach-Object { "process $($_.Name)" }
+    Get-ChildItem 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\DriveIcons' -ErrorAction SilentlyContinue |
+        Where-Object { $null -ne $_.GetValue('maxie') } | ForEach-Object { "icon of $($_.PSChildName)" }
 }
 function Wait-Until([string]$What, [int]$Seconds, [scriptblock]$Test) {
     $until = (Get-Date).AddSeconds($Seconds)

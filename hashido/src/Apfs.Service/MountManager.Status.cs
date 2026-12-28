@@ -181,7 +181,7 @@ internal sealed partial class MountManager
         var disks = PipeProtocol.DisksWithinBudget(all, out int omitted);
         if (omitted > 0 && Interlocked.Exchange(ref _statusTrimLogged, 1) == 0)
             ServiceLog.Write(WinText.T("Svc.StatusTrimmed", omitted));
-        return new StatusResponse(disks, PipeProtocol.NewestWithinBudget(notices), lastId, _instance, ReadOnly: _readOnly);
+        return new StatusResponse(disks, PipeProtocol.NewestWithinBudget(notices), lastId, _instance, ReadOnly: _readOnly, IconLetters: DriveIcons.Letters);
     }
 
     /// <param name="throttleKey">Aynı ileti (ör. bozuk bir dosyaya tekrar tekrar erişim) bir dakikada bir kez yazılır: hem

@@ -16,6 +16,7 @@ Plug in a drive that was formatted on a Mac, and maxie gives it a drive letter l
 - **Encrypted APFS.** Enter the password you set on the Mac. It is remembered only if you ask for that.
 - **Format for Windows.** Erases a Mac drive you no longer need and formats it as exFAT or NTFS.
 - **Read-only setting.** One switch that stops maxie from changing any Mac drive.
+- **Easy to spot.** Mac drives have their own icon in File Explorer.
 - **Check for problems, and repair.** Looks for damage on an HFS+ drive without changing it, and offers a repair if the right values follow from the rest of the drive.
 - **Details.** Free space, model, connection and health of a drive.
 - **Time Machine.** Backups on APFS drives appear as folders named by date.
@@ -95,9 +96,8 @@ The goal is to do everything the commercial MacDrive does, except SoftRAID. Stil
 3. Apple RAID
 4. Writing to APFS drives with snapshots
 5. Writing to case-sensitive HFS+ drives and to those with 4096-byte sectors
-6. A Mac icon on drives in File Explorer
-7. Telling Time Machine about files changed in Windows
-8. HFS+ defragmentation, and Mac CDs and DVDs
+6. Telling Time Machine about files changed in Windows
+7. HFS+ defragmentation, and Mac CDs and DVDs
 
 ## Privacy
 

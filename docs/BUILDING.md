@@ -84,6 +84,7 @@ dotnet build portable -p:EnableWindowsTargeting=true
 | `tests/read-only-setting.ps1` | Makes sure that a disk doesn't change by a single byte with the read-only setting |
 | `tests/format-for-windows.ps1` | Formats a Mac disk as exFAT and NTFS, and makes sure that no other disk changes |
 | `tests/check/damage.py` | Damages HFS+ volumes in 15 ways, and expects the check to find each one and the repair to restore it exactly or to change nothing |
+| `tests/drive-icon.ps1` | Compares the icon that Windows shows for a Mac drive with maxie's, and checks that its entry goes away |
 | `tests/repair-hfs-disk.ps1` | Damages the disk with files on it, and repairs it through the installed app on Windows |
 | `tests/portable.ps1` | Runs the portable version, cuts it off, and looks for leftovers. Needs a PC without maxie and WinFsp |
 | `tests/mac/` | Disks made on a Mac, written to on Windows, checked with Apple's tools |

@@ -39,10 +39,21 @@ internal sealed partial class MountManager
         lock (_gate) return _bridge?.Disks.TryGetValue(n, out bool mine) == true ? mine : null;
     }
 
+    private Task _bridgeLoop = Task.CompletedTask;
+
     public void StartBridge()
     {
         if (_imageSources is not null) return;
-        using (ExecutionContext.SuppressFlow()) _ = Task.Run(BridgeLoop);
+        using (ExecutionContext.SuppressFlow()) _bridgeLoop = Task.Run(BridgeLoop);
+    }
+
+    /// <summary>After the loop has ended, so that it can't set the icons again.</summary>
+    private void DropDriveIcons()
+    {
+        if (_imageSources is not null) return;
+        try { _bridgeLoop.Wait(TimeSpan.FromSeconds(2)); }
+        catch (AggregateException) { }
+        DriveIcons.Set(new HashSet<char>());
     }
 
     private async Task BridgeLoop()
@@ -56,6 +67,7 @@ internal sealed partial class MountManager
                 HfsBridgeState? now;
                 lock (_gate) now = _bridge;
                 KeepBridgeReadOnly(now);
+                DriveIcons.Set(MountedLetters());
                 await Task.Delay(BridgeInterval, ct);
             }
             catch (OperationCanceledException) { return; }
@@ -66,6 +78,15 @@ internal sealed partial class MountManager
                 catch (OperationCanceledException) { return; }
             }
         }
+    }
+
+    /// <summary>The drive letters of all Mac volumes, from both services.</summary>
+    private HashSet<char> MountedLetters()
+    {
+        lock (_gate)
+            return _disks.Values.SelectMany(d => d.Volumes).Select(v => v.Mount?.MountPoint ?? v.WritableMount?.MountPoint)
+                .Where(m => m is [_, ':', ..]).Select(m => char.ToUpperInvariant(m![0]))
+                .Concat((_bridge?.Volumes ?? []).Where(v => v.IsMounted).Select(v => char.ToUpperInvariant(v.Letter!.Value))).ToHashSet();
     }
 
     private async Task PollBridge(CancellationToken ct)
