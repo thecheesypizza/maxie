@@ -16,8 +16,10 @@ public sealed record HfsBridgeVolume(int Disk, char? Letter, string State, bool 
 
 /// <summary>What the HFSBridge service knows at one moment.</summary>
 /// <param name="Disks">Drive number → served by HFSBridge. Drives it has not looked at yet are missing.</param>
+/// <param name="Left">Plain HFS+ drives that HFSBridge leaves to this program, with the reason: they can only be read.</param>
 /// <param name="Lost">Drives that were unplugged while open for writing: letter and the time in ms, which identifies the event.</param>
-public sealed record HfsBridgeState(IReadOnlyDictionary<int, bool> Disks, IReadOnlyList<HfsBridgeVolume> Volumes, IReadOnlyList<(char Letter, string Id)> Lost)
+public sealed record HfsBridgeState(IReadOnlyDictionary<int, bool> Disks, IReadOnlyList<HfsBridgeVolume> Volumes, IReadOnlyList<(char Letter, string Id)> Lost,
+    IReadOnlyDictionary<int, string> Left)
 {
     /// <summary>Reads the answer to "status". Unknown lines are skipped; a malformed known line is an error, never a guess.</summary>
     public static HfsBridgeState Parse(string text)
@@ -25,13 +27,15 @@ public sealed record HfsBridgeState(IReadOnlyDictionary<int, bool> Disks, IReadO
         var disks = new Dictionary<int, bool>();
         var volumes = new List<HfsBridgeVolume>();
         var lost = new List<(char, string)>();
+        var left = new Dictionary<int, string>();
         foreach (var line in text.Split('\n', StringSplitOptions.RemoveEmptyEntries))
         {
             var f = line.Split('\t');
             switch (f[0])
             {
-                case "disk" when f.Length == 3:
+                case "disk" when f.Length == 4:
                     disks[Number(f[1])] = f[2] == "1";
+                    if (f[3].Length > 0) left[Number(f[1])] = f[3];
                     break;
                 case "lost" when f.Length == 3 && f[1].Length == 1:
                     lost.Add((f[1][0], f[2]));
@@ -44,7 +48,7 @@ public sealed record HfsBridgeState(IReadOnlyDictionary<int, bool> Disks, IReadO
                     throw new InvalidDataException($"HFSBridge: {line}");
             }
         }
-        return new HfsBridgeState(disks, volumes, lost);
+        return new HfsBridgeState(disks, volumes, lost, left);
 
         static int Number(string s) => int.TryParse(s, NumberStyles.None, CultureInfo.InvariantCulture, out int n) ? n : throw new InvalidDataException($"HFSBridge: {s}");
         static long Long(string s) => long.TryParse(s, NumberStyles.None, CultureInfo.InvariantCulture, out long n) ? n : throw new InvalidDataException($"HFSBridge: {s}");

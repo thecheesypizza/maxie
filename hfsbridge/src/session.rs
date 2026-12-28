@@ -1345,12 +1345,21 @@ pub fn serve(args: &[String]) -> Result<()> {
         }
         Ok(())
     };
+    // The installed service leaves a drive to the APFS service, which can read these files.
+    // Nobody may copy a drive from here and miss some of them.
+    let complete = || {
+        if scope == "global" && crate::hfs::WITHHELD.load(Ordering::SeqCst) > 0 {
+            return Err(Error::other(crate::hfs::PARTIAL));
+        }
+        Ok(())
+    };
     match mode {
         Mode::Read => {
             let mut header = [0; 512];
             disk.read(1024, &mut header)?;
             let _ = SEEN.set((disk.clone(), header));
             let volume = Volume::load(crate::journal::replayed(disk)?)?;
+            complete()?;
             let label = volume.items[&2].name.to_string_lossy().into_owned();
             crate::show(volume);
             mount(&label)
@@ -1358,12 +1367,14 @@ pub fn serve(args: &[String]) -> Result<()> {
         Mode::Enroll => {
             check(!vault.join("pending.bin").exists())?;
             Session::open(disk.clone(), vault)?;
+            complete()?;
             crate::direct::copy_metadata(&disk, vault)
         }
         Mode::Recover => Session::resolve(disk, vault),
         Mode::Write => {
             check(!vault.join("pending.bin").exists())?;
             let session = Session::open(disk, vault)?;
+            complete()?;
             crate::direct::discard_unfinished(vault)?;
             let label = session.label.clone();
             let shared = Shared {

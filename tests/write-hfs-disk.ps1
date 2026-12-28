@@ -57,6 +57,16 @@ try {
         $s = [IO.File]::Open($file, 'Open', 'ReadWrite'); $s.Position = 5000000; $s.Write([byte[]](1..200), 0, 200); $s.Close()
     }
 
+    # A second program is turned away while the first has the file for itself. That attempt must not count as an open
+    # file afterwards, or the drive could never be ejected.
+    $s = [IO.File]::Open("$($root)hello.txt", 'Open', 'ReadWrite', 'None')
+    $refused = $false
+    try { [IO.File]::Open("$($root)hello.txt", 'Open', 'Read', 'ReadWrite').Close() } catch { $refused = $true }
+    if (-not $refused) { throw 'A file was opened twice although the first program wanted it alone' }
+    $answer = & $bridge ask HFSBridge eject $volume[2] 2>&1 | Out-String
+    if ($LASTEXITCODE -eq 0 -or $answer -notmatch 'still open') { throw "Ejected while a file was open: $answer" }
+    $s.Close()
+
     Invoke-Eject $volume[2]
     Dismount-DiskImage -ImagePath $Disk -ErrorAction SilentlyContinue | Out-Null
 

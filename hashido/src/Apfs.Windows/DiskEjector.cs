@@ -154,6 +154,14 @@ public static class DiskEjector
         return null;
     }
 
+    /// <summary>The number of the disk with this device path; null if it is gone or not a disk.</summary>
+    public static int? DiskNumberOf(string path)
+    {
+        using var h = CreateFileW(path, 0, FileShareRead | FileShareWrite, IntPtr.Zero, OpenExisting, 0, IntPtr.Zero);
+        return !h.IsInvalid && DeviceIoControl(h, IoctlStorageGetDeviceNumber, IntPtr.Zero, 0, out StorageDeviceNumber sdn, 12, out _, IntPtr.Zero)
+            && sdn.DeviceType == FileDeviceDisk ? (int)sdn.DeviceNumber : null;
+    }
+
     [StructLayout(LayoutKind.Sequential)]
     private readonly record struct DevPropKey(Guid FmtId, uint Pid);
 

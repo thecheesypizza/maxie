@@ -120,8 +120,11 @@ internal sealed class ApfsService(IReadOnlyList<string>? images, ReportRecorder 
         var manager = _manager;
         _power = new PowerEvents(() => manager.PrepareForSleep(MountManager.SleepBudget), manager.ResumeFromSleep);
         // Disk takıldığında/çıkarıldığında hemen; ayrıca bildirim kaçarsa diye 15 saniyede bir tara.
-        _diskWatch = DeviceNotifications.WatchDiskInterfaces(_ =>
+        _diskWatch = DeviceNotifications.WatchDiskInterfaces((action, path) =>
         {
+            // The number of an ejected disk may be in use again before the next scan: whatever arrives has just been connected
+            if (action == DeviceNotifications.NotifyAction.InterfaceArrival && path is not null)
+                Task.Run(() => { if (DiskEjector.DiskNumberOf(path) is { } n) manager.DiskArrived($"PhysicalDrive{n}"); });
             RawDiskDevice.ForgetStalled(); // takılan/çıkarılan aygıt: okuması bırakılmış diskler yeniden denensin
             ScheduleScan(TimeSpan.FromSeconds(1));
         });

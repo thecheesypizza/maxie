@@ -71,6 +71,10 @@ jobs:
         if: ${{ !cancelled() }}
         shell: pwsh
         run: tests\mac\write.ps1 -Disk disks\hfs.vhd -Expected disks\hfs
+      - name: HFS+ with hard links and compressed files
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: tests\mac\write.ps1 -Disk disks\hfslinks.vhd -Expected disks\hfslinks -ReadOnly
       - name: Format an APFS disk for Windows
         if: ${{ !cancelled() }}
         shell: pwsh

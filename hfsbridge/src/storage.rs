@@ -25,10 +25,13 @@ pub struct Disk {
     base: u64,
     sector: usize,
 }
+/// The log names the check that failed, since all of them give the same message.
+#[track_caller]
 pub fn check(ok: bool) -> Result<()> {
     if ok {
         Ok(())
     } else {
+        eprintln!("Check failed at {}", std::panic::Location::caller());
         Err(Error::other(
             "This drive has a structure that is not supported yet, or it is damaged",
         ))

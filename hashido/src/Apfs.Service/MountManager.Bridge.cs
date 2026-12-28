@@ -205,6 +205,9 @@ internal sealed partial class MountManager
         }
     }
 
+    /// <summary>Why HFSBridge left this HFS+ drive to this service, where it is read-only; null if it did not (under <see cref="_gate"/>).</summary>
+    private string? BridgeReason(string key) => SourceOpener.ParsePhysicalDrive(key) is { } n && _bridge?.Left.TryGetValue(n, out var why) == true ? Sentence(why) : null;
+
     /// <summary>Under <see cref="_gate"/>.</summary>
     private string BridgeTitle(int number)
     {

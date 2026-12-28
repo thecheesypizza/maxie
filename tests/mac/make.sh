@@ -1,17 +1,18 @@
 #!/bin/bash
 # Makes virtual disks as Disk Utility does and puts files on them, for write.ps1. Runs on a Mac.
-# make.sh <empty folder>: <kind>.vhd and <kind>/ (the files that must be readable) for apfs, secret (encrypted APFS) and hfs
+# make.sh <empty folder>: <kind>.vhd and <kind>/ (the files that must be readable) for apfs, secret (encrypted APFS),
+# hfs, and hfslinks (HFS+ with hard links and a compressed file, which maxie only reads)
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd); mkdir -p "$1"; cd "$1"
 sw_vers
 
-for kind in apfs secret hfs; do
+for kind in apfs secret hfs hfslinks; do
     echo "=== $kind"
     mkfile -n 512m "$kind.vhd"
     disk=$(hdiutil attach -nomount -imagekey diskimage-class=CRawDiskImage "$kind.vhd" | awk 'NR==1{print $1}')
     name="Mac $kind"
     case $kind in
-    hfs) diskutil partitionDisk "$disk" GPT JHFS+ "$name" 100% ;;
+    hfs*) diskutil partitionDisk "$disk" GPT JHFS+ "$name" 100% ;;
     apfs) diskutil partitionDisk "$disk" GPT APFS "$name" 100% ;;
     secret)
         # Encrypted from its first byte, as when Disk Utility erases a disk as "APFS (Encrypted)"
@@ -34,8 +35,10 @@ for kind in apfs secret hfs; do
     echo umlauts > "$f/Größe & Maße/ä ö ü ß é.txt"; echo tokyo > "$f/Größe & Maße/東京.txt"
     for i in $(seq 1 500); do echo "note $i" > "$f/Many/note $i.txt"; done
     for i in $(seq 1 20); do echo "old $i" > "$f/Old folder/Inner/old $i.txt"; done
-    seq 1 200000 > /tmp/plain.txt; ditto --hfsCompression /tmp/plain.txt "$f/compressed.txt"
-    echo hard > "$f/one.txt"; ln "$f/one.txt" "$f/two.txt"
+    if [ "$kind" != hfs ]; then
+        seq 1 200000 > /tmp/plain.txt; ditto --hfsCompression /tmp/plain.txt "$f/compressed.txt"
+        echo hard > "$f/one.txt"; ln "$f/one.txt" "$f/two.txt"
+    fi
     ln -s report.txt "$f/link"
 
     mkdir "$kind"

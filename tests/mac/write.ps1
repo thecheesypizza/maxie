@@ -1,7 +1,8 @@
 # Uses a Mac-made virtual disk through maxie as a person would: unlock, allow writing, work on files, eject, attach again, compare.
 # Talks to maxie's service in the same way as its window does. maxie must be installed. Needs administrator rights.
+# With -ReadOnly the disk has files that maxie can read but not keep up when writing: all must be there, and writing must be off.
 # The same changes are made to the folder -Expected, which check.sh compares on the Mac.
-param([Parameter(Mandatory)][string]$Disk, [Parameter(Mandatory)][string]$Expected, [string]$Password)
+param([Parameter(Mandatory)][string]$Disk, [Parameter(Mandatory)][string]$Expected, [string]$Password, [switch]$ReadOnly)
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
 $Disk = (Resolve-Path $Disk).Path
@@ -104,6 +105,12 @@ try {
     "$($x.Disk) '$($x.V.name)' as $($x.V.mountPoint), format $($x.V.format ?? 'apfs')" | Out-Host
     $root = $x.V.mountPoint.TrimEnd('\') + '\'
     Compare-Files $root
+    if ($ReadOnly) {
+        if ($x.V.writable -or -not $x.V.writeBlockReason) { throw 'The disk must be read-only, with a reason' }
+        "Read-only: $($x.V.writeBlockReason)" | Out-Host
+        Close-Disk $x
+        return
+    }
 
     $x = Enable-Writing $x
     $root = $x.V.mountPoint.TrimEnd('\') + '\'

@@ -80,10 +80,12 @@ internal static class DeviceNotifications
         }
     }
 
-    public static Registration? WatchDiskInterfaces(Action<NotifyAction> onEvent)
+    /// <param name="onEvent">The event, and the device path of the disk it is about.</param>
+    public static Registration? WatchDiskInterfaces(Action<NotifyAction, string?> onEvent)
     {
         var filter = new Filter { CbSize = 416, FilterType = FilterTypeDeviceInterface, ClassGuid = DiskInterface };
-        Callback cb = (_, _, action, _, _) => { onEvent(action); return 0; };
+        // CM_NOTIFY_EVENT_DATA: FilterType, Reserved, ClassGuid, then the path with its final zero
+        Callback cb = (_, _, action, data, size) => { onEvent(action, data != 0 && size > 26 ? Marshal.PtrToStringUni(data + 24) : null); return 0; };
         return CM_Register_Notification(ref filter, IntPtr.Zero, cb, out var h) == 0 ? new Registration(cb, h) : null;
     }
 

@@ -305,6 +305,13 @@ internal sealed partial class MountManager
         return ++failures < 2 ? 0 : now + 60_000L * (1 << Math.Min(failures - 2, 4));
     }
 
+    /// <summary>Windows reports a disk as newly connected: an earlier "Safely eject" under this number was about the one before it.</summary>
+    public void DiskArrived(string key)
+    {
+        lock (_gate) if (!_released.Remove(key)) return;
+        ScanRequested?.Invoke();
+    }
+
     /// <param name="abandonWrites">Yazma oturumları varsa kaydetmeden bırak (bkz. <see cref="CloseWrite"/>).</param>
     /// <param name="expected">Verilirse yalnız anahtardaki disk hâlâ BU nesneyse bırakılır: tarama eski bir anlık görüntüyle
     /// çalışırken aynı anahtara yeni bağlanmış diski düşürmesin.</param>

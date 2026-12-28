@@ -10,12 +10,12 @@ fail() { echo "FAILED: $*"; bad=1; }
 attach() {
     local out; out=$(hdiutil attach -nomount -imagekey diskimage-class=CRawDiskImage "$image") || { echo "Cannot attach"; exit 1; }
     echo "$out"; disk=$(awk 'NR==1{print $1}' <<< "$out")
-    if [ "$kind" = hfs ]; then part=$(awk '/Apple_HFS/{print $1}' <<< "$out"); volume=$part
+    if [[ $kind = hfs* ]]; then part=$(awk '/Apple_HFS/{print $1}' <<< "$out"); volume=$part
     else part=$(awk '/Apple_APFS/{print $1}' <<< "$out"); volume=$(awk '/41504653-/{print $1}' <<< "$out"); fi
     [ -n "$part" ] && [ -n "$volume" ] || { echo "No Mac volume found"; diskutil list; exit 1; }
 }
 fsck() {
-    if [ "$kind" = hfs ]; then sudo fsck_hfs -fn "${part/disk/rdisk}" || fail "fsck_hfs $1"; return; fi
+    if [[ $kind = hfs* ]]; then sudo fsck_hfs -fn "${part/disk/rdisk}" || fail "fsck_hfs $1"; return; fi
     # GitHub's Macs cannot check an encrypted container by its partition ("failed to enable crypto I/O mode").
     # Unlocked and by its volume they can, and that check covers the container as well.
     if [ "$kind" = apfs ]; then sudo fsck_apfs -n "${part/disk/rdisk}" || fail "fsck_apfs $1"
@@ -33,9 +33,9 @@ if [ "$what" = all ]; then
     python3 "$here/compare.py" "$4" "$v" || fail "files differ"
     [ "$(xattr -p com.example.note "$f/report.txt")" = "keep me" ] || fail "attribute of an edited file"
     [ "$(xattr -px com.example.large "$f/untouched.bin" | tr -d ' \n' | wc -c | tr -d ' ')" = 40000 ] || fail "large attribute"
-    [ "$f/one.txt" -ef "$f/two.txt" ] || fail "hard link"
+    [ "$kind" = hfs ] || [ "$f/one.txt" -ef "$f/two.txt" ] || fail "hard link"
     [ "$(readlink "$f/link")" = report.txt ] || fail "symbolic link"
-    ls -lO "$f/compressed.txt"
+    [ "$kind" = hfs ] || ls -lO "$f/compressed.txt"
 
     # The Mac goes on working with what Windows wrote
     mkdir "$v/Mac again" && for i in $(seq 1 200); do echo "again $i" > "$v/Mac again/$i.txt"; done

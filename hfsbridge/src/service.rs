@@ -240,6 +240,8 @@ struct State {
     /// here. All others belong to the APFS service, which must be able to open a drive
     /// for writing. One drive is never served by both.
     owned: HashMap<String, (u32, bool)>,
+    /// Why drives with plain HFS+ were left to the APFS service, which only reads them.
+    left: HashMap<String, String>,
     failed: HashSet<String>,
     /// Letters of drives unplugged while open for writing, with the time in ms.
     lost: Vec<(u8, u128, Instant)>,
@@ -350,6 +352,7 @@ impl Service {
         let mut state = self.lock();
         state.seen.retain(|k| present.contains(k));
         state.owned.retain(|k, _| present.contains(k));
+        state.left.retain(|k, _| present.contains(k));
         state.failed.retain(|k| present.contains(k));
         let waking = state.waking();
         let mut deferred = false;
@@ -595,6 +598,8 @@ impl Service {
         let waking = state.waking();
         let due = state.mounts.iter().any(|m| m.next.is_some());
         let mut spare = due.then(|| Self::letter(&state)).flatten();
+        let mut leave: Vec<(String, String)> = Vec::new();
+        let leaving: HashSet<String> = state.left.keys().cloned().collect();
         for m in &mut state.mounts {
             let ended = match &mut m.running {
                 Some(r) => match r.child.try_wait() {
@@ -634,6 +639,15 @@ impl Service {
                     m.note = GONE.into();
                 } else if !ok && !again && !report.error.is_empty() {
                     m.note = report.error;
+                    // It cannot be written, or not be shown in full. The other service reads
+                    // more kinds of files. What was begun here must be finished here.
+                    if mode != Mode::Recover
+                        && !report.ready
+                        && !m.unfinished()
+                        && matches!(m.source, Source::Disk(_))
+                    {
+                        leave.push((m.key.clone(), m.note.clone()));
+                    }
                 }
                 if !m.held {
                     m.next = match (mode, ok) {
@@ -676,6 +690,12 @@ impl Service {
                     };
                 }
             }
+            if leaving.contains(&m.key) || leave.iter().any(|l| l.0 == m.key) {
+                if m.running.is_none() && !m.unfinished() {
+                    m.next = None;
+                    continue;
+                }
+            }
             if m.pause.is_some_and(|t| Instant::now() < t) {
                 continue;
             }
@@ -715,6 +735,42 @@ impl Service {
                         }
                     }
                 }
+            }
+        }
+        for (key, why) in leave {
+            state.left.entry(key).or_insert(why);
+        }
+        self.leave(&mut state);
+    }
+    /// Leave a whole drive to the APFS service, as soon as nothing is open or unfinished on
+    /// its other volumes. Until then it stays here.
+    fn leave(&self, state: &mut State) {
+        let keys: Vec<String> = state.left.keys().cloned().collect();
+        for key in keys {
+            if !state.owned.get(&key).is_some_and(|o| o.1) {
+                continue;
+            }
+            let mut busy = false;
+            for m in state.mounts.iter_mut().filter(|m| m.key == key) {
+                busy |= m.held || m.unfinished();
+                if let Some(r) = &m.running {
+                    busy = true;
+                    let ready = r.report.lock().unwrap().ready;
+                    if ready && !m.held {
+                        r.signal(false);
+                    }
+                }
+            }
+            if busy {
+                continue;
+            }
+            state.mounts.retain(|m| m.key != key);
+            if let Some(o) = state.owned.get_mut(&key) {
+                o.1 = false;
+                self.log(&format!(
+                    "Disk {}: left to the APFS service: {}",
+                    o.0, state.left[&key]
+                ));
             }
         }
     }
@@ -861,8 +917,10 @@ impl Service {
             state
                 .lost
                 .retain(|l| l.2.elapsed() < Duration::from_secs(10));
-            for (number, mine) in state.owned.values() {
-                out += &format!("disk\t{number}\t{}\n", u8::from(*mine));
+            for (key, (number, mine)) in &state.owned {
+                let why = state.left.get(key).filter(|_| !mine).map_or("", |s| s);
+                let why = why.replace(['\t', '\r', '\n'], " ");
+                out += &format!("disk\t{number}\t{}\t{why}\n", u8::from(*mine));
             }
             for (letter, number, _) in &state.lost {
                 out += &format!("lost\t{}\t{number}\n", *letter as char);
@@ -912,6 +970,7 @@ impl Service {
                 .collect();
             for key in keys {
                 state.owned.remove(&key);
+                state.left.remove(&key);
                 state.seen.remove(&key);
                 state.failed.remove(&key);
             }

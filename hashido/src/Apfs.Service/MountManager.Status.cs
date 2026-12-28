@@ -167,7 +167,7 @@ internal sealed partial class MountManager
                     .Select(v => new VolumeStatus(v.Index, PipeProtocol.ClampVolumeName(v.Name), v.State, v.Mount?.MountPoint ?? v.WritableMount?.MountPoint,
                         PipeProtocol.ClampHint(v.Hint), PipeProtocol.ClampVolumeMessage(v.Message),
                         Writable: v.WritableMount is not null, Container: v.ContainerIndex,
-                        WriteBlockReason: d.WriteBlockReasons.GetValueOrDefault(v.ContainerIndex),
+                        WriteBlockReason: d.WriteBlockReasons.GetValueOrDefault(v.ContainerIndex) ?? (v.Format is null ? null : BridgeReason(d.Key)),
                         Uuid: v.Uuid?.ToString(), VolumeGuid: v.WritableMount?.VolumeGuid, Format: v.Format,
                         Snapshots: v.Mount?.FileSystem.SnapshotCount ?? 0, SnapshotFolder: v.Mount?.FileSystem.SnapshotFolderName,
                         Damaged: v.State == VolumeStatus.Failed && v.FailureCode != nameof(ApfsErrorCode.Unsupported))).ToList(),
