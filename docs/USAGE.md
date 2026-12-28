@@ -1,0 +1,154 @@
+# Using maxie
+
+[Back to the README](../README.md)
+
+- [The window](#the-window)
+- [Copy files from a Mac drive](#copy-files-from-a-mac-drive)
+- [Write to a Mac drive](#write-to-a-mac-drive)
+- [Drives with a password](#drives-with-a-password)
+- [Eject a drive](#eject-a-drive)
+- [Format a drive for Windows](#format-a-drive-for-windows)
+- [Open all drives read-only](#open-all-drives-read-only)
+- [Details and health](#details-and-health)
+- [Check an HFS+ drive for problems](#check-an-hfs-drive-for-problems)
+- [Time Machine](#time-machine)
+- [Mac disk images](#mac-disk-images)
+- [Recover files from a damaged drive](#recover-files-from-a-damaged-drive)
+- [Command line](#command-line)
+- [Good to know](#good-to-know)
+- [When something goes wrong](#when-something-goes-wrong)
+
+## The window
+
+Open maxie from the Start menu or by clicking its icon beside the clock. Every Mac drive is listed with its volumes, their drive letters and their free space. Closing the window doesn't close maxie: your drives stay open. The gear leads to the settings, and the language button at the bottom changes the language.
+
+## Copy files from a Mac drive
+
+1. Connect the drive. If Windows offers to format it, press **Cancel**.
+2. Wait until it appears in maxie, then press **Open**.
+3. Copy the files in File Explorer as usual.
+4. Open a few copies before you erase the original.
+
+If maxie can't show every file while keeping an HFS+ drive writable, it opens the drive read-only with everything visible and says why. The exception is Mac shortcuts (symbolic links), which may not be shown. They hold no data of their own.
+
+Tags, comments and other Mac extras are not part of a normal copy in Windows. For a complete backup of a Mac, use a Mac.
+
+## Write to a Mac drive
+
+**Keep a copy of everything important first.**
+
+**HFS+** drives can be written as soon as they open. The first time, maxie checks the drive and stores a safety copy of its file lists on the PC. To keep one drive from being changed, use **Back to read-only** under it.
+
+**APFS** drives open read-only:
+
+1. Unlock the drive if it has a password.
+2. Press **Allow writing** and read the warning. maxie checks the whole drive, which can take a while.
+3. Work on your files in File Explorer.
+4. Press **Back to read-only**, or eject the drive. Both save the latest changes.
+
+Changes are saved every few seconds. If the power fails or the cable comes off, the drive should open in its last saved state, and the last few seconds can be lost. For HFS+, connect the drive to the **same PC** again before you use it on a Mac, so that maxie can complete the save.
+
+## Drives with a password
+
+Press **Unlock** and enter the password you set on the Mac. Tick **Remember on this computer** only if you want the drive to open by itself next time. The password is then kept in Windows Credential Manager, and you can delete it in the settings.
+
+The internal drive of a Mac with a T2 chip or Apple silicon can't be opened, even with the password, because its key never leaves that Mac.
+
+## Eject a drive
+
+Press **Safely eject** beside the drive, **every time** before you unplug it. Wait until maxie says that you can unplug it. If a file is still open, close the program that uses it and try again. Right after copying, Windows itself may hold files open for up to a minute, for example to scan them.
+
+## Format a drive for Windows
+
+For a Mac drive whose files you no longer need.
+
+> [!CAUTION]
+> This erases **everything** on the whole drive, including partitions that aren't Mac ones. It can't be undone.
+
+1. Make sure your copies are complete, and open a few of them.
+2. Disconnect other drives you don't need, so you can't pick the wrong one.
+3. Press **Format for Windows…** under the drive.
+4. Choose the format:
+   - **exFAT** works on Windows and on Macs. Best for most external drives.
+   - **NTFS** is the format of Windows itself. Macs can only read it.
+5. Check the name and size of the drive, and confirm twice.
+
+maxie offers this only for Mac drives in its list, never for the drive Windows runs from. If something isn't as expected before the first change, for example because a file is in use, nothing is erased.
+
+This is a quick format. The old data isn't overwritten, and special software may be able to bring some of it back. Don't rely on it before selling or giving away a drive.
+
+## Open all drives read-only
+
+Turn on **Open all Mac drives read-only** in the settings. maxie then changes nothing on Mac drives. The only exceptions are completing a save that was cut short, and **Format for Windows**. The setting also covers drives you connect later. It can't be turned on while a file on a Mac drive is open.
+
+It's a good choice if you only want to copy files off old drives.
+
+## Details and health
+
+**Details** shows the free space, format, model and connection of a drive, and the health that Windows reports. Many USB cases don't pass the health on. "Healthy" is no guarantee: copy important files off an old drive first, and check it later.
+
+## Check an HFS+ drive for problems
+
+**Check for problems** compares the drive's internal lists with each other and reports what doesn't fit. It changes nothing. The drive is closed during the check and opened again afterwards.
+
+It doesn't check whether the contents of your files are intact, and it can't repair yet. If it finds problems, copy your files first, then repair the drive with Disk Utility on a Mac.
+
+APFS drives are checked when you press **Allow writing**.
+
+## Time Machine
+
+An APFS drive with Time Machine backups has a folder `Time Machine` with one folder for each backup, named by date. Copy only what you need: copying every date takes many times the space of the drive. Such drives are read-only.
+
+Backups on older HFS+ drives are ordinary folders under `Backups.backupdb`.
+
+## Mac disk images
+
+Open `.dmg`, `.sparseimage` and `.sparsebundle` files with **Open disk image…**, or drag them onto the window. They open read-only and close when you exit maxie.
+
+## Recover files from a damaged drive
+
+Choose **Recover files…** from the menu of the icon beside the clock. Pick the damaged drive and a folder on **another** drive. maxie copies what it can still read and writes a report. It never writes to the damaged drive.
+
+It doesn't bring back deleted files. If the drive clicks or keeps disconnecting, stop and take it to a data recovery service.
+
+## Command line
+
+`apfs.exe` is in `C:\Program Files\maxie`. Run it in a terminal opened as administrator.
+
+```powershell
+$apfs = "C:\Program Files\maxie\apfs.exe"
+& $apfs info \\.\PhysicalDrive2                          # disk and volumes
+& $apfs ls \\.\PhysicalDrive2 /Users                     # what a folder holds
+& $apfs extract \\.\PhysicalDrive2 /Users/a.txt C:\a.txt # copy one file
+& $apfs check \\.\PhysicalDrive2 --full                  # check an APFS drive, changes nothing
+& $apfs recover \\.\PhysicalDrive2 D:\Rescue             # copy readable files off a damaged drive
+```
+
+`Get-Disk` shows the number of each drive. A disk image file can take the place of `\\.\PhysicalDrive2`. For encrypted drives add `--password-prompt`.
+
+For HFS+ drives, `& "C:\Program Files\maxie\hfsbridge\hfsbridge.exe" ask HFSBridge status` shows what the other service sees.
+
+## Good to know
+
+- **File names:** characters Windows doesn't allow, such as `?` and `:`, look different in Windows. The name on the drive stays the same.
+- **Owners:** files you create in Windows have no known owner on the Mac. Everyone there can open them.
+- **Other people on the PC** can use an open Mac drive too, as with a USB stick.
+
+The [guide of Hashido](../hashido/docs/GUIDE.md) goes deeper into APFS, disk images and recovery. It describes the original program, so its name, updates and reports don't apply to maxie.
+
+## When something goes wrong
+
+| What you see | What to do |
+| --- | --- |
+| The drive doesn't appear | Press **Scan again**. Try another cable or port. Check that the format is [supported](../README.md#which-drives-work). |
+| Windows wants to format the drive | Press **Cancel**. Windows doesn't know Mac formats. |
+| The drive is read-only | The reason is under the volume. Often the drive wasn't ejected on the Mac: connect it there once, eject it, and try again. |
+| "The background service is not running" | Press **Start the service** in the window, or restart the PC. |
+| The drive can't be ejected | Close programs and File Explorer windows that use it, wait a minute, try again. |
+| `maxie.exe` says that files are missing | Unzip the whole folder first. |
+| `maxie.exe` says that maxie is installed | Open maxie from the Start menu, or uninstall it to use the portable version. |
+
+**Report a problem** under [Issues](https://github.com/thecheesypizza/maxie/issues). Say which Windows version and drive format you have, what you did and what happened. These logs help. Read them first, because they can contain names of drives and volumes:
+
+- `C:\ProgramData\maxie\log.txt`
+- `C:\Program Files\maxie\hfsbridge\data\service.log`. Don't share other files from that folder: they contain the names of your files.
