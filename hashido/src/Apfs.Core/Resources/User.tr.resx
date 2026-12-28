@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Error.AccessDenied" xml:space="preserve">
+    <value>Erişim izni yok.</value>
+  </data>
+  <data name="Error.AlreadyExists" xml:space="preserve">
+    <value>Bu adda bir dosya veya klasör zaten var.</value>
+  </data>
+  <data name="Error.ChecksumMismatch" xml:space="preserve">
+    <value>Diskteki bir bloğun sağlama toplamı tutmuyor; bu kısım hasarlı olabilir. Diskinize hiçbir şey yazılmadı. Okuyabildiğiniz dosyaları kopyalayın, sonra diski Mac'te Disk İzlencesi → İlk Yardım ile denetleyin.</value>
+  </data>
+  <data name="Error.Corrupt" xml:space="preserve">
+    <value>Diskteki bir yapı bozuk görünüyor, bu kısım okunamadı. Diskinize hiçbir şey yazılmadı. Okuyabildiğiniz dosyaları kopyalayın, sonra diski Mac'te Disk İzlencesi → İlk Yardım ile denetleyin.</value>
+  </data>
+  <data name="Error.DirectoryNotEmpty" xml:space="preserve">
+    <value>Klasör boş değil.</value>
+  </data>
+  <data name="Error.DiskFull" xml:space="preserve">
+    <value>Diskte yer kalmadı.</value>
+  </data>
+  <data name="Error.Encrypted" xml:space="preserve">
+    <value>Bu birim şifreli. Açmak için parola gerekiyor.</value>
+  </data>
+  <data name="Error.InvalidArgument" xml:space="preserve">
+    <value>Geçersiz değer.</value>
+  </data>
+  <data name="Error.IoError" xml:space="preserve">
+    <value>Diskten okunamadı. Disk çıkarılmış veya arızalı olabilir.</value>
+  </data>
+  <data name="Error.NoValidCheckpoint" xml:space="preserve">
+    <value>Diskin hiçbir kontrol noktası sağlam değil. Disk ciddi şekilde hasarlı olabilir. Diskinize hiçbir şey yazılmadı. Diski Mac'te Disk İzlencesi → İlk Yardım ile denetleyin.</value>
+  </data>
+  <data name="Error.NotApfs" xml:space="preserve">
+    <value>Bu disk veya dosya APFS biçiminde değil.</value>
+  </data>
+  <data name="Error.NotFound" xml:space="preserve">
+    <value>Dosya veya klasör bulunamadı.</value>
+  </data>
+  <data name="Error.Unknown" xml:space="preserve">
+    <value>Bilinmeyen hata.</value>
+  </data>
+  <data name="Error.Unsupported" xml:space="preserve">
+    <value>Bu özellik henüz desteklenmiyor.</value>
+  </data>
+  <data name="Error.WrongPassword" xml:space="preserve">
+    <value>Parola yanlış.</value>
+  </data>
+  <data name="Gate.BlockSize" xml:space="preserve">
+    <value>Bu disk {0} baytlık bloklarla biçimlendirilmiş; yazma yalnızca 4096 baytlık bloklu disklerde destekleniyor.</value>
+  </data>
+  <data name="Gate.CheckpointArea" xml:space="preserve">
+    <value>Bu disk kayıt bilgilerini bölünmüş bir alanda tutuyor; böyle bir diske yazma desteklenmiyor.</value>
+  </data>
+  <data name="Gate.EncRolled" xml:space="preserve">
+    <value>"{0}" biriminin şifrelemesi Mac'te sonradan değiştirilmiş; böyle bir diske yazılmaz.</value>
+  </data>
+  <data name="Gate.EncryptionInProgress" xml:space="preserve">
+    <value>"{0}" biriminde macOS'un başlattığı bir şifreleme işlemi henüz bitmemiş; böyle bir diske yazılmaz.</value>
+  </data>
+  <data name="Gate.Fusion" xml:space="preserve">
+    <value>Fusion Drive'a yazma desteklenmiyor.</value>
+  </data>
+  <data name="Gate.Inconsistent" xml:space="preserve">
+    <value>Diskin iç yapısında tutarsızlık bulundu; güvenlik için yazmaya açılmadı. Diski Mac'te Disk İzlencesi → İlk Yardım ile denetleyin.</value>
+  </data>
+  <data name="Gate.Locked" xml:space="preserve">
+    <value>"{0}" birimi şifreli; yazmaya açmak için önce kilidini açın.</value>
+  </data>
+  <data name="Gate.OmapUnreadable" xml:space="preserve">
+    <value>"{0}" biriminin içeriğinin yerini gösteren tablo okunamadı.</value>
+  </data>
+  <data name="Gate.OpenWarnings" xml:space="preserve">
+    <value>Disk açılırken sorun görüldü (en son kaydedilmiş hâli kullanılamıyor olabilir).</value>
+  </data>
+  <data name="Gate.Sealed" xml:space="preserve">
+    <value>"{0}" mühürlü bir sistem birimi.</value>
+  </data>
+  <data name="Gate.Snapshots" xml:space="preserve">
+    <value>"{0}" biriminde anlık görüntü (ör. Time Machine) var; böyle disklere yazma desteklenmiyor.</value>
+  </data>
+  <data name="Gate.ReserveQuota" xml:space="preserve">
+    <value>"{0}" biriminde macOS'ta kota ya da ayrılmış alan tanımlı; böyle disklere yazma desteklenmiyor.</value>
+  </data>
+  <data name="Gate.SystemVolume" xml:space="preserve">
+    <value>"{0}" bir macOS sistem, yedek veya iç birimi; bu diske yazılmaz.</value>
+  </data>
+  <data name="Gate.TooManyFiles" xml:space="preserve">
+    <value>Diskteki dosya ve klasör sayısı, bu bilgisayarın belleğinin güvenle denetleyebileceğinden fazla; yazmaya açılmadı. Açık programları kapatıp yeniden deneyin; yine olmazsa bu bilgisayarın belleği bu disk için yetmiyor.</value>
+  </data>
+  <data name="Gate.UnknownContainerFeature" xml:space="preserve">
+    <value>Disk, bu sürümün tanımadığı bir APFS özelliği kullanıyor.</value>
+  </data>
+  <data name="Gate.UnknownVolumeFeature" xml:space="preserve">
+    <value>"{0}" birimi bu sürümün tanımadığı bir APFS özelliği kullanıyor.</value>
+  </data>
+  <data name="Gate.Unresolvable" xml:space="preserve">
+    <value>Diskte bu sürümün çözümleyemediği bir yapı var; diskin her parçasının ne için kullanıldığı doğrulanamadığı için yazmaya açılmadı.</value>
+  </data>
+  <data name="Gate.UnsupportedEncryption" xml:space="preserve">
+    <value>"{0}" birimi bu sürümün yazamadığı bir türde şifreli (donanım şifrelemesi ya da dosya başına anahtar).</value>
+  </data>
+  <data name="Gate.UnsupportedVolumeSetting" xml:space="preserve">
+    <value>"{0}" biriminde bu sürümün desteklemediği bir ayar var.</value>
+  </data>
+  <data name="Gate.VolumeUnreadable" xml:space="preserve">
+    <value>Bir birim okunamadı ({0}).</value>
+  </data>
+  <data name="Gate.WriteBlocker" xml:space="preserve">
+    <value>Diskte bu sürümün güncel tutamadığı bir özellik var ({0}); yazmaya açılmadı.</value>
+  </data>
+  <data name="Image.Asif" xml:space="preserve">
+    <value>macOS 26 ile gelen ASIF disk görüntüleri henüz açılamıyor</value>
+  </data>
+  <data name="Image.Encrypted" xml:space="preserve">
+    <value>disk görüntüsünün kendisi parolayla korunuyor</value>
+  </data>
+  <data name="Image.MultiPart" xml:space="preserve">
+    <value>bu disk görüntüsü birden çok dosyaya bölünmüş (.dmgpart); önce Mac'te birleştirin</value>
+  </data>
+  <data name="Image.NewBundle" xml:space="preserve">
+    <value>bu görüntü paketi Mac'in daha yeni bir biçiminde; henüz açılamıyor</value>
+  </data>
+  <data name="Image.NoPassphrase" xml:space="preserve">
+    <value>bu disk görüntüsü parolayla değil, sertifikayla açılıyor</value>
+  </data>
+  <data name="Image.NotBundle" xml:space="preserve">
+    <value>bu klasör bir Mac görüntü paketi (.sparsebundle) değil</value>
+  </data>
+  <data name="Image.OldEncryption" xml:space="preserve">
+    <value>bu disk görüntüsü Mac OS X 10.4 ve öncesinin eski yöntemiyle şifrelenmiş; önce Mac'te dönüştürün</value>
+  </data>
+  <data name="Image.OldFormat" xml:space="preserve">
+    <value>bu çok eski bir DMG türü; önce Mac'te dönüştürün</value>
+  </data>
+  <data name="Mount.WinFspMissing" xml:space="preserve">
+    <value>WinFsp kurulu değil. Kurmak için: winget install WinFsp.WinFsp</value>
+  </data>
+  <data name="Mount.WinFspNotLoaded" xml:space="preserve">
+    <value>WinFsp kurulu değil veya yüklenemedi ({0}). Kurmak için: winget install WinFsp.WinFsp</value>
+  </data>
+  <data name="Partition.Numbered" xml:space="preserve">
+    <value>bölüm {0}</value>
+  </data>
+  <data name="Partition.Unpartitioned" xml:space="preserve">
+    <value>bölümsüz APFS kapsayıcısı</value>
+  </data>
+  <data name="Volume.ContentNotOnDisk" xml:space="preserve">
+    <value>dosyanın içeriği bu diskte değil, yalnız bulutta (ör. iCloud Drive); önce Mac'te indirin</value>
+  </data>
+  <data name="Volume.RoleBackup" xml:space="preserve">
+    <value>Yedek</value>
+  </data>
+  <data name="Volume.RoleData" xml:space="preserve">
+    <value>Veri</value>
+  </data>
+  <data name="Volume.RoleInstaller" xml:space="preserve">
+    <value>Yükleyici</value>
+  </data>
+  <data name="Volume.RolePreboot" xml:space="preserve">
+    <value>Önyükleme</value>
+  </data>
+  <data name="Volume.RoleRecovery" xml:space="preserve">
+    <value>Kurtarma</value>
+  </data>
+  <data name="Volume.RoleSystem" xml:space="preserve">
+    <value>Sistem</value>
+  </data>
+  <data name="Volume.RoleUpdate" xml:space="preserve">
+    <value>Güncelleme</value>
+  </data>
+  <data name="Volume.RoleUser" xml:space="preserve">
+    <value>Kullanıcı</value>
+  </data>
+  <data name="Volume.RoleVm" xml:space="preserve">
+    <value>Sanal bellek</value>
+  </data>
+  <data name="Recovery.LostFolder" xml:space="preserve">
+    <value>Kayıp dosyalar</value>
+  </data>
+  <data name="Recovery.OldFolder" xml:space="preserve">
+    <value>Eski kayıtlar</value>
+  </data>
+</root>

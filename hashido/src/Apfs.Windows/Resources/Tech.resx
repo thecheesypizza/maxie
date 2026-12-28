@@ -1,0 +1,784 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Cli.AdminRequired" xml:space="preserve">
+    <value>this command must be run as administrator</value>
+  </data>
+  <data name="Cli.ApfsOnly" xml:space="preserve">
+    <value>"{0}" works only on APFS volumes; this partition is HFS+</value>
+  </data>
+  <data name="Cli.ArgMissing" xml:space="preserve">
+    <value>&lt;{0}&gt; missing</value>
+  </data>
+  <data name="Cli.ArgPath" xml:space="preserve">
+    <value>path</value>
+  </data>
+  <data name="Cli.ArgSource" xml:space="preserve">
+    <value>source</value>
+  </data>
+  <data name="Cli.ArgTarget" xml:space="preserve">
+    <value>target</value>
+  </data>
+  <data name="Cli.Bytes" xml:space="preserve">
+    <value>{0} bytes</value>
+  </data>
+  <data name="Cli.CaseInsensitive" xml:space="preserve">
+    <value>insensitive</value>
+  </data>
+  <data name="Cli.CaseSensitive" xml:space="preserve">
+    <value>sensitive</value>
+  </data>
+  <data name="Cli.CheckError" xml:space="preserve">
+    <value>  ERROR: {0}</value>
+  </data>
+  <data name="Cli.CheckNoProblems" xml:space="preserve">
+    <value>Result: no problems found.</value>
+  </data>
+  <data name="Cli.CheckProblems" xml:space="preserve">
+    <value>Result: {0} problems found (details above).</value>
+  </data>
+  <data name="Cli.CheckRead" xml:space="preserve">
+    <value>  Read: {0:N0} files, {1:N0} folders, {2:N0} symlinks, {3:N0} other; {4:N1} MB, {5:N1} s</value>
+  </data>
+  <data name="Cli.CloudOnly" xml:space="preserve">
+    <value>  Content only in the cloud (e.g. iCloud Drive), not on this disk: {0:N0} files</value>
+  </data>
+  <data name="Cli.Compressed" xml:space="preserve">
+    <value>  Compressed: {0}</value>
+  </data>
+  <data name="Cli.Copied" xml:space="preserve">
+    <value>Copied: {0} ({1})</value>
+  </data>
+  <data name="Cli.CountersDiffer" xml:space="preserve">
+    <value>  (differ; hidden system folders and snapshots may not have been counted)</value>
+  </data>
+  <data name="Cli.CountersMatch" xml:space="preserve">
+    <value>  (match)</value>
+  </data>
+  <data name="Cli.Deleted" xml:space="preserve">
+    <value>Deleted: {0}</value>
+  </data>
+  <data name="Cli.DepthExceeded" xml:space="preserve">
+    <value>{0}: folder depth exceeded 256 (possible loop)</value>
+  </data>
+  <data name="Cli.DirectoryLoop" xml:space="preserve">
+    <value>{0}: folder already visited (folder loop); not descended</value>
+  </data>
+  <data name="Cli.EncryptedUnlocked" xml:space="preserve">
+    <value> (encrypted, unlocked)</value>
+  </data>
+  <data name="Cli.Error" xml:space="preserve">
+    <value>Error: {0}</value>
+  </data>
+  <data name="Cli.ExtractNotFile" xml:space="preserve">
+    <value>{0} is not a regular file ({1}); nothing was extracted</value>
+  </data>
+  <data name="Cli.FullClean" xml:space="preserve">
+    <value>Result: structure fully consistent ({0:N1} s).</value>
+  </data>
+  <data name="Cli.FullInconsistent" xml:space="preserve">
+    <value>Result: {0} inconsistencies found ({1:N1} s).</value>
+  </data>
+  <data name="Cli.GateCheck" xml:space="preserve">
+    <value>  Check: {0}</value>
+  </data>
+  <data name="Cli.GateClosed" xml:space="preserve">
+    <value>Write gate: CLOSED (the disk stays read-only).</value>
+  </data>
+  <data name="Cli.GateOpen" xml:space="preserve">
+    <value>Write gate: ALLOWED (this disk can be opened for writing).</value>
+  </data>
+  <data name="Cli.GateReason" xml:space="preserve">
+    <value>  Reason: {0}</value>
+  </data>
+  <data name="Cli.GateLocked" xml:space="preserve">
+    <value>  Stays locked (not written to): {0}</value>
+  </data>
+  <data name="Cli.HashError" xml:space="preserve">
+    <value>ERROR: {0}</value>
+  </data>
+  <data name="Cli.Help" xml:space="preserve">
+    <value>{0}: opens Mac APFS and HFS+ disks read-only on Windows.
+
+Usage:
+  apfs info &lt;source&gt;                         Shows container and volume information
+  apfs ls &lt;source&gt; [path] [-r] [--hash]      Lists the contents of a folder
+  apfs extract &lt;source&gt; &lt;path&gt; &lt;target&gt;      Copies a file to Windows
+  apfs check &lt;source&gt; [--full]               Read-only self-check (reads all files, compares counters and name hashes);
+                                             --full: structural consistency (block ownership, space manager, reference counts)
+  apfs dump &lt;source&gt;                         Dumps internal structures (development: checkpoint, space manager, volume superblocks)
+  apfs mount &lt;source&gt; [X:]                   Mounts volumes as drive letters (Ctrl+C unmounts);
+                                             if there are several volumes each gets its own letter; --all for internal volumes
+  apfs recover &lt;source&gt; &lt;target folder&gt;     Copies the readable files of a damaged disk to another disk and writes a report;
+                                             --deep: reads the whole partition to find lost records
+  apfs register / unregister                 (Administrator) WinFsp registration for physical disks
+
+&lt;source&gt;: disk image (.dmg, .sparseimage, .sparsebundle or raw) or \\.\PhysicalDriveN (requires administrator rights)
+Options: --volume N (volume index, default 0), --partition N (partition index: APFS partitions first, then HFS+)
+         --snapshot &lt;name|N&gt; (ls, extract, mount: the volume as it was in that snapshot; "info" lists them)
+HFS+ disks: info, ls, extract and mount; check and dump work on APFS only
+Encrypted volumes: --password-prompt (asks for the password) or --password-stdin (reads the password from standard input)</value>
+  </data>
+  <data name="Cli.HelpHint" xml:space="preserve">
+    <value>For help: apfs help</value>
+  </data>
+  <data name="Cli.ImageEncrypted" xml:space="preserve">
+    <value>The disk image is protected with a password.</value>
+  </data>
+  <data name="Cli.InfoBlockSize" xml:space="preserve">
+    <value>  Block size      {0} bytes</value>
+  </data>
+  <data name="Cli.InfoCaseSensitivity" xml:space="preserve">
+    <value>  Case sensitivity {0}</value>
+  </data>
+  <data name="Cli.InfoCheckpoint" xml:space="preserve">
+    <value>  Checkpoint xid  {0} (block {1})</value>
+  </data>
+  <data name="Cli.InfoContainer" xml:space="preserve">
+    <value>APFS container    {0}</value>
+  </data>
+  <data name="Cli.InfoContents" xml:space="preserve">
+    <value>  Contents        {0:N0} files, {1:N0} folders, {2:N0} symlinks</value>
+  </data>
+  <data name="Cli.InfoFingerprint" xml:space="preserve">
+    <value>  Fingerprint     {0} (block 0 + {1} checkpoint blocks)</value>
+  </data>
+  <data name="Cli.InfoHfsContents" xml:space="preserve">
+    <value>  Contents        {0:N0} files, {1:N0} folders</value>
+  </data>
+  <data name="Cli.InfoHfsJournal" xml:space="preserve">
+    <value>  Journal         {0}</value>
+  </data>
+  <data name="Cli.InfoHfsUsedFree" xml:space="preserve">
+    <value>  Used            {0}, free {1}</value>
+  </data>
+  <data name="Cli.InfoHfsVolume" xml:space="preserve">
+    <value>HFS+ volume "{0}" ({1})</value>
+  </data>
+  <data name="Cli.InfoSize" xml:space="preserve">
+    <value>  Size            {0} ({1:N0} blocks)</value>
+  </data>
+  <data name="Cli.InfoSnapshots" xml:space="preserve">
+    <value>  Snapshots       {0}</value>
+  </data>
+  <data name="Cli.InfoUsed" xml:space="preserve">
+    <value>  Used            {0}</value>
+  </data>
+  <data name="Cli.InfoUsedFree" xml:space="preserve">
+    <value>  Used            {0}, free {1} ({2})</value>
+  </data>
+  <data name="Cli.InfoVolumeFailed" xml:space="preserve">
+    <value>Volume {0}: could not be opened: {1}</value>
+  </data>
+  <data name="Cli.KindDirectory" xml:space="preserve">
+    <value>folder</value>
+  </data>
+  <data name="Cli.KindSpecial" xml:space="preserve">
+    <value>special file</value>
+  </data>
+  <data name="Cli.KindSymlink" xml:space="preserve">
+    <value>symbolic link</value>
+  </data>
+  <data name="Cli.InstallDirInUse" xml:space="preserve">
+    <value>A program is already installed in {0} (no "apfs register" copy marker); it was not overwritten. Run "apfs register" from that folder instead.</value>
+  </data>
+  <data name="Cli.InternalVolumeSkipped" xml:space="preserve">
+    <value>Volume {0} "{1}" [{2}] was not mounted because it is an internal macOS volume (use --all to show it).</value>
+  </data>
+  <data name="Cli.InvalidDriveLetter" xml:space="preserve">
+    <value>invalid drive letter: {0} (example: X:)</value>
+  </data>
+  <data name="Cli.KernelFlagNotSet" xml:space="preserve">
+    <value>, kernel flag could not be set</value>
+  </data>
+  <data name="Cli.LauncherMountFailed" xml:space="preserve">
+    <value>{0}: could not mount: {1}</value>
+  </data>
+  <data name="Cli.LauncherMounted" xml:space="preserve">
+    <value>{0}: "{1}" mounted as {2} (read-only).</value>
+  </data>
+  <data name="Cli.LauncherPhysicalOnly" xml:space="preserve">
+    <value>Only physical disks in PhysicalDriveN form can be mounted through the Launcher</value>
+  </data>
+  <data name="Cli.LauncherRejected" xml:space="preserve">
+    <value>{0}: rejected: {1}</value>
+  </data>
+  <data name="Cli.LauncherRejectedLog" xml:space="preserve">
+    <value>Rejected: "{0}" is not a physical disk; only PhysicalDriveN can be mounted in the background.</value>
+  </data>
+  <data name="Cli.LauncherUnmounted" xml:space="preserve">
+    <value>{0}: unmounted.</value>
+  </data>
+  <data name="Cli.MoreErrors" xml:space="preserve">
+    <value>  … and {0} more errors</value>
+  </data>
+  <data name="Cli.MountWarning" xml:space="preserve">
+    <value>Warning: {0}</value>
+  </data>
+  <data name="Cli.Mounted" xml:space="preserve">
+    <value>Mounted: {0}  "{1}"{2}  (read-only{3})</value>
+  </data>
+  <data name="Cli.MultipleVolumesNeedIndex" xml:space="preserve">
+    <value>the disk has several volumes; to give a drive letter, pick one with --volume N</value>
+  </data>
+  <data name="Cli.NameHashExamples" xml:space="preserve">
+    <value> (examples: {0}; lookups are not affected)</value>
+  </data>
+  <data name="Cli.NameHashes" xml:space="preserve">
+    <value>  Name hashes: {0:N0} correct, {1:N0} different</value>
+  </data>
+  <data name="Cli.NoMountableVolume" xml:space="preserve">
+    <value>no volume that can be mounted</value>
+  </data>
+  <data name="Cli.NoSuchSnapshot" xml:space="preserve">
+    <value>snapshot {0} does not exist; the volume has {1} snapshots</value>
+  </data>
+  <data name="Cli.NoSuchVolume" xml:space="preserve">
+    <value>volume {0} does not exist</value>
+  </data>
+  <data name="Cli.NoSuchVolumeCount" xml:space="preserve">
+    <value>volume {0} does not exist; the container has {1} volumes</value>
+  </data>
+  <data name="Cli.NumberExpected" xml:space="preserve">
+    <value>a number was expected for {0}</value>
+  </data>
+  <data name="Cli.PasswordHint" xml:space="preserve">
+    <value> Password hint: {0}</value>
+  </data>
+  <data name="Cli.PasswordPrompt" xml:space="preserve">
+    <value>Password: </value>
+  </data>
+  <data name="Cli.PressCtrlC" xml:space="preserve">
+    <value>Press Ctrl+C to unmount.</value>
+  </data>
+  <data name="Cli.RegisterMountHint" xml:space="preserve">
+    <value>To mount a disk (no administrator needed):</value>
+  </data>
+  <data name="Cli.RegisterUnmountHint" xml:space="preserve">
+    <value>To unmount:</value>
+  </data>
+  <data name="Cli.Registered" xml:space="preserve">
+    <value>Registered. Program: {0}</value>
+  </data>
+  <data name="Cli.SuperblockCounters" xml:space="preserve">
+    <value>  Superblock counters: {0:N0} files, {1:N0} folders, {2:N0} symlinks</value>
+  </data>
+  <data name="Cli.Unexpected" xml:space="preserve">
+    <value>An unexpected error occurred; nothing was written to your disk: {0}</value>
+  </data>
+  <data name="Cli.Unknown" xml:space="preserve">
+    <value>unknown</value>
+  </data>
+  <data name="Cli.Unmounting" xml:space="preserve">
+    <value>Unmounting...</value>
+  </data>
+  <data name="Cli.Unreadable" xml:space="preserve">
+    <value>  Unreadable: {0}</value>
+  </data>
+  <data name="Cli.Unregistered" xml:space="preserve">
+    <value>WinFsp registration removed.</value>
+  </data>
+  <data name="Cli.VolumeEncrypted" xml:space="preserve">
+    <value>Volume "{0}" is encrypted.{1}</value>
+  </data>
+  <data name="Cli.VolumeHeader" xml:space="preserve">
+    <value>Volume {0}: "{1}"{2}</value>
+  </data>
+  <data name="Cli.VolumeNotChecked" xml:space="preserve">
+    <value>Volume {0}: could not be checked: {1}</value>
+  </data>
+  <data name="Cli.VolumeNotMounted" xml:space="preserve">
+    <value>Volume {0} was not mounted: {1}</value>
+  </data>
+  <data name="Cli.Warning" xml:space="preserve">
+    <value>  Warning: {0}</value>
+  </data>
+  <data name="Cli.WinFspMissing" xml:space="preserve">
+    <value>WinFsp is not installed. To install it: winget install WinFsp.WinFsp</value>
+  </data>
+  <data name="Ejector.InUse" xml:space="preserve">
+    <value>The disk is being used by another program ({0}). Close that program and try again.</value>
+  </data>
+  <data name="Ejector.OpenHandles" xml:space="preserve">
+    <value>Another program is holding an open file or handle on the disk. Close open windows and programs and try again.</value>
+  </data>
+  <data name="Ejector.Refused" xml:space="preserve">
+    <value>Windows could not eject the disk right now (code {0:X}/{1}{2}). Try again in a moment.</value>
+  </data>
+  <data name="Image.LogChanged" xml:space="preserve">
+    <value>{0}: the image changed while open; drives removed, it will be opened again</value>
+  </data>
+  <data name="Image.LogFailed" xml:space="preserve">
+    <value>{0}: disk image: {1}</value>
+  </data>
+  <data name="Image.LogInbox" xml:space="preserve">
+    <value>Channel for opening disk images: {0}</value>
+  </data>
+  <data name="Ipc.MalformedResponse" xml:space="preserve">
+    <value>malformed service response (no disk list)</value>
+  </data>
+  <data name="Ipc.MessageTooLong" xml:space="preserve">
+    <value>message too long</value>
+  </data>
+  <data name="DataDir.DepthLimit" xml:space="preserve">
+    <value>{0}: depth limit reached</value>
+  </data>
+  <data name="DataDir.ItemLimit" xml:space="preserve">
+    <value>{0}: item limit reached</value>
+  </data>
+  <data name="DataDir.StillLink" xml:space="preserve">
+    <value>{0}: still a link after removing it (3 attempts)</value>
+  </data>
+  <data name="Ipc.UntrustedServer" xml:space="preserve">
+    <value>the server of pipe {0} is not the installed service (it is not running in the services session); nothing was sent</value>
+  </data>
+  <data name="Language.SaveFailed" xml:space="preserve">
+    <value>The language choice could not be saved ({0}).</value>
+  </data>
+  <data name="Password.SavedRefused" xml:space="preserve">
+    <value>{0}: the saved password did not work; the record is kept and the password is asked for.</value>
+  </data>
+  <data name="Password.ReadFailed" xml:space="preserve">
+    <value>could not read the remembered password of {0} (Windows error {1}); the password window opens with the box checked</value>
+  </data>
+  <data name="Password.SaveFailed" xml:space="preserve">
+    <value>{0}: the password could not be saved ({1}).</value>
+  </data>
+  <data name="Password.SavedUnlocked" xml:space="preserve">
+    <value>{0}: unlocked with the saved password.</value>
+  </data>
+  <data name="Raw.DiskClosed" xml:space="preserve">
+    <value>disk closed</value>
+  </data>
+  <data name="Raw.LengthQueryFailed" xml:space="preserve">
+    <value>could not get the disk size</value>
+  </data>
+  <data name="Raw.LengthQueryFailedDetail" xml:space="preserve">
+    <value>could not get the disk size: {0}</value>
+  </data>
+  <data name="Raw.NoMedium" xml:space="preserve">
+    <value>{0}: there is no medium in the device (empty card reader slot)</value>
+  </data>
+  <data name="Raw.ReadAdminRequired" xml:space="preserve">
+    <value>{0}: administrator rights are required to read the raw disk</value>
+  </data>
+  <data name="Raw.ReadOutOfRange" xml:space="preserve">
+    <value>read outside the disk bounds: {0}+{1}</value>
+  </data>
+  <data name="Raw.ShortRead" xml:space="preserve">
+    <value>less data than expected was read from the disk</value>
+  </data>
+  <data name="Raw.ShortWrite" xml:space="preserve">
+    <value>the disk wrote less than requested</value>
+  </data>
+  <data name="Raw.Unaligned" xml:space="preserve">
+    <value>raw disk I/O not aligned to sectors: {0}+{1}</value>
+  </data>
+  <data name="Raw.WriteAdminRequired" xml:space="preserve">
+    <value>{0}: administrator rights are required to write to the disk</value>
+  </data>
+  <data name="Raw.WriteDenied" xml:space="preserve">
+    <value>Windows did not allow writing to this partition</value>
+  </data>
+  <data name="Raw.WriteOutOfRange" xml:space="preserve">
+    <value>write outside the disk bounds: {0}+{1}</value>
+  </data>
+  <data name="Reports.ProxyAuth" xml:space="preserve">
+    <value>Reports could not be sent: the proxy server requires sign-in (HTTP 407). Hashido does not send credentials to a proxy.</value>
+  </data>
+  <data name="Service.LanguageSet" xml:space="preserve">
+    <value>Language: {0}</value>
+  </data>
+  <data name="Source.NoApfsPartition" xml:space="preserve">
+    <value>no APFS partition found on the disk</value>
+  </data>
+  <data name="Source.PartitionIndex" xml:space="preserve">
+    <value>partition index {0}; the disk has {1} APFS partitions</value>
+  </data>
+  <data name="Svc.DiskCheckFailed" xml:space="preserve">
+    <value>{0}: could not check the disk: {1}</value>
+  </data>
+  <data name="Svc.ContainerWarning" xml:space="preserve">
+    <value>{0}: APFS partition {1}: {2}</value>
+  </data>
+  <data name="Svc.DuplicateVolumeOid" xml:space="preserve">
+    <value>{0}: APFS partition {1} lists the same volume {2} more time(s); it was mounted once.</value>
+  </data>
+  <data name="Svc.AttachStopped" xml:space="preserve">
+    <value>{0}: the service is stopping; the volumes mounted during the scan were unmounted.</value>
+  </data>
+  <data name="Svc.DiskContinuedElsewhere" xml:space="preserve">
+    <value>{0}: the disk was used by another system while this computer slept; reading it again.</value>
+  </data>
+  <data name="Svc.DiskNotReady" xml:space="preserve">
+    <value>{0} is not ready yet; retrying without a warning for up to {1} seconds: {2}</value>
+  </data>
+  <data name="Svc.DiskRemovedMeanwhile" xml:space="preserve">
+    <value>the disk was removed in the meantime</value>
+  </data>
+  <data name="Svc.EjectDeferred" xml:space="preserve">
+    <value>{0}: eject postponed, in use: {1}</value>
+  </data>
+  <data name="Svc.EjectRefused" xml:space="preserve">
+    <value>{0}: eject refused: {1}</value>
+  </data>
+  <data name="Svc.EjectAlreadyRemoved" xml:space="preserve">
+    <value>{0}: eject: the device was already removed (Windows reported it so); counted as ejected.</value>
+  </data>
+  <data name="Svc.HfsPartitionChanged" xml:space="preserve">
+    <value>{0}: HFS+ partition {1}: its content was changed by another program; the drive was removed</value>
+  </data>
+  <data name="Svc.HfsPartitionUnreadable" xml:space="preserve">
+    <value>{0}: HFS+ partition {1} cannot be read any more; the drive was removed, it will be tried again</value>
+  </data>
+  <data name="Svc.HfsWarning" xml:space="preserve">
+    <value>{0}: HFS+ partition {1}: {2}</value>
+  </data>
+  <data name="Svc.KeyHandoverFailed" xml:space="preserve">
+    <value>Unlocked volume keys could not be handed to the new version ({0}); it will ask for the password.</value>
+  </data>
+  <data name="Svc.KeyHandoverReceived" xml:space="preserve">
+    <value>{0} unlocked volume key(s) taken over from the previous version (in memory).</value>
+  </data>
+  <data name="Svc.KeyHandoverRejected" xml:space="preserve">
+    <value>{0}: the taken-over key does not open volume {1}; the password will be asked.</value>
+  </data>
+  <data name="Svc.KeyHandoverUnused" xml:space="preserve">
+    <value>{0} taken-over volume key(s) were not used and were cleared.</value>
+  </data>
+  <data name="Svc.KeyHandoverUsed" xml:space="preserve">
+    <value>{0}: volume {1} opened with the key taken over from the previous version.</value>
+  </data>
+  <data name="Svc.KeyHandoverWritten" xml:space="preserve">
+    <value>{0} unlocked volume key(s) handed to the new version in memory (not written to disk).</value>
+  </data>
+  <data name="Svc.KeyHandoverEmpty" xml:space="preserve">
+    <value>Update trace present, but no volume key was taken over from the previous version ({0}): either no encrypted volume was unlocked, or the handover was no longer held; any volume that was unlocked will ask for the password.</value>
+  </data>
+  <data name="Svc.Mounted" xml:space="preserve">
+    <value>{0}: "{1}" mounted as {2}.</value>
+  </data>
+  <data name="Svc.MountedWritable" xml:space="preserve">
+    <value>{0}: "{1}" mounted writable ({2}).</value>
+  </data>
+  <data name="Svc.LockedVolumeUntouched" xml:space="preserve">
+    <value>{0}: "{1}" is locked; it stays untouched while writing is allowed.</value>
+  </data>
+  <data name="Svc.NoWritableVolume" xml:space="preserve">
+    <value>No volume in this partition can be written.</value>
+  </data>
+  <data name="Svc.PipeError" xml:space="preserve">
+    <value>pipe error: {0}</value>
+  </data>
+  <data name="Svc.DataDirLinksRemoved" xml:space="preserve">
+    <value>data folder: {0} link(s) or hard-linked file(s) that did not belong there were removed (the folder is secured at every start).</value>
+  </data>
+  <data name="Svc.DataDirSecureFailed" xml:space="preserve">
+    <value>data folder could not be fully secured: {0}</value>
+  </data>
+  <data name="Svc.DataDirMovedAside" xml:space="preserve">
+    <value>data folder: a folder whose permissions let other accounts change it was moved aside to {0} and replaced by a new one (its reports were not kept).</value>
+  </data>
+  <data name="Svc.DataDirUntrusted" xml:space="preserve">
+    <value>data folder: {0} could not be secured; until the next start the service writes there nothing and uses {1} instead.</value>
+  </data>
+  <data name="Data.Moved" xml:space="preserve">
+    <value>data folder {0} was renamed to {1} (the program's new name; up to 1.9.1 it carried the old name).</value>
+  </data>
+  <data name="Data.BothKept" xml:space="preserve">
+    <value>{1} already exists, so the old {0} was left untouched and is no longer used.</value>
+  </data>
+  <data name="Data.MoveFailed" xml:space="preserve">
+    <value>{0} could not be renamed to {1} ({2}); the old location stays in use and the rename is retried at the next start.</value>
+  </data>
+  <data name="Svc.PipeNameTaken" xml:space="preserve">
+    <value>pipe name {0} is held by another process; the tray cannot connect until it is released. Retrying every 5 seconds.</value>
+  </data>
+  <data name="Svc.RecoveryEnded" xml:space="preserve">
+    <value>{0}: recovery ended ({1})</value>
+  </data>
+  <data name="Svc.RecoveryFailed" xml:space="preserve">
+    <value>{0}: unexpected recovery error: {1}: {2}</value>
+  </data>
+  <data name="Svc.RecoveryMounted" xml:space="preserve">
+    <value>{0}: recovered volume "{1}" mounted at {2}</value>
+  </data>
+  <data name="Svc.RecoveryPartSkipped" xml:space="preserve">
+    <value>{0}: partition "{1}" cannot be recovered: {2}</value>
+  </data>
+  <data name="Svc.RecoveryStarted" xml:space="preserve">
+    <value>{0}: recovery started</value>
+  </data>
+  <data name="Svc.RemovalAsked" xml:space="preserve">
+    <value>{0}: Windows asked to remove the disk; its handles are closed, waiting for the outcome.</value>
+  </data>
+  <data name="Svc.RemovalRefused" xml:space="preserve">
+    <value>{0}: Windows did not remove the disk (another program is using it); mounting it again.</value>
+  </data>
+  <data name="Svc.ReportDropped" xml:space="preserve">
+    <value>Report event "{0}" was not queued (does not match the schema: {1}).</value>
+  </data>
+  <data name="Svc.ReportsDisabled" xml:space="preserve">
+    <value>Automatic reporting was turned off by the user; the report queue was deleted.</value>
+  </data>
+  <data name="Svc.ReportsEnabled" xml:space="preserve">
+    <value>Automatic reporting was turned on by the user.</value>
+  </data>
+  <data name="Svc.RequestFailed" xml:space="preserve">
+    <value>pipe request could not be processed: {0}: {1}</value>
+  </data>
+  <data name="Svc.Rescanned" xml:space="preserve">
+    <value>rescanned</value>
+  </data>
+  <data name="Svc.ScanError" xml:space="preserve">
+    <value>scan error: {0}</value>
+  </data>
+  <data name="Svc.StatusTrimmed" xml:space="preserve">
+    <value>{0} volume(s) were left out of the status reply (size limit; logged once).</value>
+  </data>
+  <data name="Svc.Started" xml:space="preserve">
+    <value>Service started.</value>
+  </data>
+  <data name="Svc.StartedDev" xml:space="preserve">
+    <value>Service started in development mode ({0} images).</value>
+  </data>
+  <data name="Svc.Stopped" xml:space="preserve">
+    <value>Service stopped.</value>
+  </data>
+  <data name="Svc.TrayRestartFailed" xml:space="preserve">
+    <value>The tray app closed by setup could not be opened again in Windows session {0} (error {1}).</value>
+  </data>
+  <data name="Svc.TrayRestartSkipped" xml:space="preserve">
+    <value>Setup's list of tray apps to reopen was not used ("{0}", written {1} UTC): it is too old, unreadable or the tray app is missing.</value>
+  </data>
+  <data name="Svc.TrayRestarted" xml:space="preserve">
+    <value>Setup had closed the tray app in Windows session {0}; it was opened again.</value>
+  </data>
+  <data name="Svc.UnknownRequest" xml:space="preserve">
+    <value>unknown request</value>
+  </data>
+  <data name="Svc.UnlockFailed" xml:space="preserve">
+    <value>{0}: "{1}" unlock failed: {2}</value>
+  </data>
+  <data name="Svc.UnlockDiskGone" xml:space="preserve">
+    <value>{0}: the disk was released while "{1}" was being unlocked; the key was erased and the volume was not mounted.</value>
+  </data>
+  <data name="Svc.UnlockDelayed" xml:space="preserve">
+    <value>{0}: too many wrong passwords; this attempt waited {1} ms.</value>
+  </data>
+  <data name="Raw.OpenTimedOut" xml:space="preserve">
+    <value>{0}: the disk did not answer within {1} s while being opened; it is treated as unreadable.</value>
+  </data>
+  <data name="Raw.ReadTimedOut" xml:space="preserve">
+    <value>{0}: the disk did not answer a read within {1} s; it is treated as unreadable.</value>
+  </data>
+  <data name="Raw.WriteTimedOut" xml:space="preserve">
+    <value>{0}: the disk did not complete a write within {1} s; treated as unwritable.</value>
+  </data>
+  <data name="Svc.UnmountError" xml:space="preserve">
+    <value>{0}: unmount error: {1}</value>
+  </data>
+  <data name="Svc.PowerEventFailed" xml:space="preserve">
+    <value>sleep/wake handling error: {0}</value>
+  </data>
+  <data name="Svc.PowerRegisterFailed" xml:space="preserve">
+    <value>Sleep notifications could not be registered (error {0}); writable drives are not protected during sleep.</value>
+  </data>
+  <data name="Svc.PowerResume" xml:space="preserve">
+    <value>Wake: {0} write session(s) released without writing; mounted read-only.</value>
+  </data>
+  <data name="Svc.PowerSuspend" xml:space="preserve">
+    <value>Sleep: {0} write session(s) put on hold, {1} saved ({2} ms); {3} gate(s) frozen, {4} with a write still running.</value>
+  </data>
+  <data name="Svc.WinFspMissing" xml:space="preserve">
+    <value>WinFsp could not be loaded ({0} was found neither by name nor in the WinFsp installation folder); the service stops without starting. Reinstalling the program installs WinFsp too.</value>
+  </data>
+  <data name="Svc.WinFspVersion" xml:space="preserve">
+    <value>Installed WinFsp: {0}.</value>
+  </data>
+  <data name="Svc.WritesResumedVerified" xml:space="preserve">
+    <value>{0}: the disk identity was verified; writing continues.</value>
+  </data>
+  <data name="Svc.WritesHeldUnreadable" xml:space="preserve">
+    <value>{0}: the disk identity could not be read once; writing is on hold until the next check.</value>
+  </data>
+  <data name="Svc.SleepNotSaved" xml:space="preserve">
+    <value>could not be saved before sleep</value>
+  </data>
+  <data name="Svc.SleptDuringEnable" xml:space="preserve">
+    <value>the computer went to sleep meanwhile</value>
+  </data>
+  <data name="Svc.WritesFrozenForSleep" xml:space="preserve">
+    <value>writes are stopped for sleep</value>
+  </data>
+  <data name="Svc.WaitingForPassword" xml:space="preserve">
+    <value>{0}: "{1}" is waiting for a password.</value>
+  </data>
+  <data name="Svc.HardwareEncrypted" xml:space="preserve">
+    <value>{0}: "{1}" is encrypted by the Mac's own security chip; no password is asked.</value>
+  </data>
+  <data name="Svc.WritableUnmountError" xml:space="preserve">
+    <value>{0}: writable unmount error: {1}</value>
+  </data>
+  <data name="Svc.WriteCheck" xml:space="preserve">
+    <value>{0}: partition {1} check: {2}</value>
+  </data>
+  <data name="Svc.WriteNotEnabled" xml:space="preserve">
+    <value>{0}: partition {1} was not opened for writing: {2}</value>
+  </data>
+  <data name="Svc.WriteSessionFaulted" xml:space="preserve">
+    <value>{0}: partition {1}: saving the write session failed; the session is abandoned without saving and the partition is mounted read-only again: {2}</value>
+  </data>
+  <data name="Svc.WriteSessionAbandoned" xml:space="preserve">
+    <value>{0}: partition {1} write session abandoned without saving (last commit xid {2}).</value>
+  </data>
+  <data name="Svc.WriteSessionClosed" xml:space="preserve">
+    <value>{0}: partition {1} write session closed (last commit xid {2}).</value>
+  </data>
+  <data name="Svc.WriteSessionCloseFailed" xml:space="preserve">
+    <value>{0}: partition {1}: saving the write session while closing failed (close: {2}, step: {3}, {4}): {5} | cause: {6}</value>
+  </data>
+  <data name="Tray.ServiceStartFailed" xml:space="preserve">
+    <value>the service could not be started (sc.exe exit code {0})</value>
+  </data>
+  <data name="Tray.ServiceStartNoAnswer" xml:space="preserve">
+    <value>the service was started but did not answer within {0} s</value>
+  </data>
+  <data name="Tray.StartFailed" xml:space="preserve">
+    <value>{0} could not be started ({1}).</value>
+  </data>
+  <data name="Update.BadHash" xml:space="preserve">
+    <value>Update rejected: the SHA-256 checksum does not match the release.</value>
+  </data>
+  <data name="Update.BadSignature" xml:space="preserve">
+    <value>The release signature of update {0} does not match; the file was deleted and the version is held for 24 hours.</value>
+  </data>
+  <data name="Update.BadSize" xml:space="preserve">
+    <value>Update rejected: size {0} bytes, expected {1}.</value>
+  </data>
+  <data name="Update.BadVersion" xml:space="preserve">
+    <value>Update rejected: the file's version is {0}, expected {1}.</value>
+  </data>
+  <data name="Update.CleanUpFailed" xml:space="preserve">
+    <value>could not clean up the updates folder: {0}: {1}</value>
+  </data>
+  <data name="Update.ConfigRefused" xml:space="preserve">
+    <value>An update setting change from a non-administrator account was ignored.</value>
+  </data>
+  <data name="Update.Declined" xml:space="preserve">
+    <value>Update {0}: setup ended with code {1}; it is not offered automatically for 24 hours.</value>
+  </data>
+  <data name="Update.DownloadFailed" xml:space="preserve">
+    <value>Update download failed: {0}</value>
+  </data>
+  <data name="Update.Held" xml:space="preserve">
+    <value>Update {0} could not be verified; it is not downloaded automatically again for 24 hours.</value>
+  </data>
+  <data name="Update.HttpStatus" xml:space="preserve">
+    <value>Update download failed: the server answered {0}.</value>
+  </data>
+  <data name="Update.NoSetup" xml:space="preserve">
+    <value>Version {0}: the release has no verifiable setup file.</value>
+  </data>
+  <data name="Update.NoSignature" xml:space="preserve">
+    <value>Release {0} has no release signature; the service does not install it (the tray offers it with Windows' permission).</value>
+  </data>
+  <data name="Update.NotApplied" xml:space="preserve">
+    <value>Update {0} was not applied (installed version {1}); it is not offered automatically for 24 hours.</value>
+  </data>
+  <data name="Update.ProxyAuth" xml:space="preserve">
+    <value>Update could not reach GitHub: the proxy server requires sign-in (HTTP 407). Hashido does not send credentials to a proxy.</value>
+  </data>
+  <data name="Update.ServiceApplied" xml:space="preserve">
+    <value>Update applied: {0} → {1}.</value>
+  </data>
+  <data name="Update.ServiceDisabled" xml:space="preserve">
+    <value>Automatic update installation by the service turned off (administrator's choice); the service no longer checks for updates.</value>
+  </data>
+  <data name="Update.ServiceEnabled" xml:space="preserve">
+    <value>Automatic update installation by the service turned on (administrator's choice).</value>
+  </data>
+  <data name="Update.ServiceError" xml:space="preserve">
+    <value>Service update loop error: {0}: {1}</value>
+  </data>
+  <data name="Update.ServiceInstalling" xml:space="preserve">
+    <value>Service is installing update {0} ({1}).</value>
+  </data>
+  <data name="Update.ServiceReady" xml:space="preserve">
+    <value>Update {0} downloaded and verified (size, SHA-256, release signature, version); waiting for a moment when no disk is in use.</value>
+  </data>
+  <data name="Update.Stalled" xml:space="preserve">
+    <value>Update download stopped: no progress for {0} s.</value>
+  </data>
+  <data name="Update.StartFailed" xml:space="preserve">
+    <value>Update {0}: setup could not be started: {1}</value>
+  </data>
+  <data name="Update.CheckFailed" xml:space="preserve">
+    <value>Update check got no answer ({0}); the last check time is not advanced, it is tried again in an hour if update notices are on.</value>
+  </data>
+  <data name="Update.DisksBusy" xml:space="preserve">
+    <value>Update {0}: not installed at sign-in: a disk has an open file or a copy in progress, or could not be ejected; nothing was forced, only the "ready" notice was shown.</value>
+  </data>
+  <data name="Update.Started" xml:space="preserve">
+    <value>Update {0}: setup started.</value>
+  </data>
+  <data name="Update.StateWriteFailed" xml:space="preserve">
+    <value>Update state could not be saved: {0}</value>
+  </data>
+  <data name="Recovery.LinkTarget" xml:space="preserve">
+    <value>the target of the symbolic link "{0}" is lost</value>
+  </data>
+  <data name="Recovery.ShortRead" xml:space="preserve">
+    <value>the file ended earlier than expected</value>
+  </data>
+  <data name="Cli.RecoverNothing" xml:space="preserve">
+    <value>no Mac volume whose files can be read was found</value>
+  </data>
+  <data name="Cli.RecoverNothingQuick" xml:space="preserve">
+    <value>no Mac volume was found at the start of the disk; --deep searches the whole disk</value>
+  </data>
+  <data name="Cli.RecoverPartition" xml:space="preserve">
+    <value>Partition "{0}" ({1}, {2})</value>
+  </data>
+  <data name="Cli.RecoverAllOld" xml:space="preserve">
+    <value>the newest record of volume "{0}" could not be read or verified; all of its files come from old records</value>
+  </data>
+  <data name="Cli.RecoverVolumeLost" xml:space="preserve">
+    <value>volume {0} could not be found</value>
+  </data>
+  <data name="Cli.RecoverVolumeSkipped" xml:space="preserve">
+    <value>volume "{0}" was skipped: {1}</value>
+  </data>
+  <data name="Cli.RecoverSuggestDeep" xml:space="preserve">
+    <value>some records are lost; running again with --deep reads the whole partition and may bring more files back (it can take hours)</value>
+  </data>
+  <data name="Cli.RecoverReading" xml:space="preserve">
+    <value>Reading folders: {0:N0} blocks</value>
+  </data>
+  <data name="Cli.RecoverSearching" xml:space="preserve">
+    <value>Searching for Mac volumes: {0} of {1}</value>
+  </data>
+  <data name="Cli.RecoverScanning" xml:space="preserve">
+    <value>Reading the whole partition: {0} of {1}</value>
+  </data>
+  <data name="Cli.RecoverCopying" xml:space="preserve">
+    <value>Copying: {0:N0} of {1:N0} files, {2} of {3}</value>
+  </data>
+  <data name="Cli.RecoverRetrying" xml:space="preserve">
+    <value>Trying the skipped places again: {0:N0} of {1:N0} files</value>
+  </data>
+  <data name="Recovery.TooDeep" xml:space="preserve">
+    <value>folders are nested too deeply; the rest was skipped</value>
+  </data>
+</root>

@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Apfs.Mount</RootNamespace>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Apfs.Core\Apfs.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Paket 2.1.25156'da KALIR (1.9.6): Interop CheckVersion ana sürüm eşit ve paketin alt sürümü ≤ DLL'inki ister →
+         2.1 paketi setup'a gömülen 2.2.26323 sürücüsünü (CVE-2026-3006 düzeltmeli) de, yükseltmesi tutmamış 2.1'i de kabul eder;
+         2.2.x paketi 2.1 sürücüsünü reddeder ("need 2.2, have 2.1"). -->
+    <PackageReference Include="winfsp.net" Version="2.1.25156" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Apfs.Tests" />
+  </ItemGroup>
+</Project>

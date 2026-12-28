@@ -1,0 +1,16 @@
+﻿Hashido
+Copyright (C) 2026 Ersin Zorba
+
+This program is free and open-source software, distributed under the GNU General Public License version 3 (GPLv3): you may use, copy and share it at no cost. If you modify it and distribute your version, you must share its source code under the same license.
+
+The program comes with no warranty. We recommend backing up your Mac disks before letting it write to them.
+
+What this setup does on your computer: it copies the program to the Program Files folder, installs the WinFsp driver if it is missing, installs and starts the background service "Hashido" (LocalSystem), starts the tray icon at every sign-in for every user, adds Hashido to the Start menu, offers Hashido under "Open with" for disk image files (.dmg, .sparseimage) and registers the program with the WinFsp Launcher. The service keeps the program up to date: it installs new versions signed by the developer by itself, without a permission prompt (Settings › Updates). Uninstalling removes all of this; WinFsp and the log are kept.
+
+Privacy: anonymous reports are sent only if you agree when the program asks. The program and its service ask GitHub whether a new version exists; an administrator can turn this off in Settings › Updates. Privacy statement: https://hashido.zorba.dev/privacy/
+
+Source code: https://github.com/ErsinZorba/Hashido
+
+The full license text is in the LICENSE file in the program folder after installation.
+
+The WinFsp file system driver is used: WinFsp - Windows File System Proxy, Copyright (C) Bill Zissimopoulos, https://github.com/winfsp/winfsp (GPLv3).

@@ -1,0 +1,972 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="A11y.ForItem" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="About.Text" xml:space="preserve">
+    <value>Öffnet auf dem Mac formatierte APFS- und HFS+-Datenträger in Windows: standardmäßig schreibgeschützt, Schreiben auf APFS optional (experimentell). Open Source, Lizenz GPLv3.</value>
+  </data>
+  <data name="Action.AllowWriting" xml:space="preserve">
+    <value>Schreiben erlauben</value>
+  </data>
+  <data name="Action.BackToReadOnly" xml:space="preserve">
+    <value>Schreibschutz aktivieren</value>
+  </data>
+  <data name="Action.Cancel" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="Action.CancelDialog" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="Action.Checking" xml:space="preserve">
+    <value>Wird geprüft…</value>
+  </data>
+  <data name="Action.ChooseFolder" xml:space="preserve">
+    <value>Ordner wählen…</value>
+  </data>
+  <data name="Action.Close" xml:space="preserve">
+    <value>Schließen</value>
+  </data>
+  <data name="Action.ContinueAnyway" xml:space="preserve">
+    <value>Trotzdem fortfahren</value>
+  </data>
+  <data name="Action.ContinueInBackground" xml:space="preserve">
+    <value>Im Hintergrund fortsetzen</value>
+  </data>
+  <data name="Action.CopyFiles" xml:space="preserve">
+    <value>Kopieren</value>
+  </data>
+  <data name="Action.Details" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="Action.Eject" xml:space="preserve">
+    <value>Auswerfen</value>
+  </data>
+  <data name="Action.EjectAnyway" xml:space="preserve">
+    <value>Trotzdem auswerfen</value>
+  </data>
+  <data name="Action.Ejecting" xml:space="preserve">
+    <value>Wird ausgeworfen…</value>
+  </data>
+  <data name="Action.Exit" xml:space="preserve">
+    <value>Beenden</value>
+  </data>
+  <data name="Action.Forget" xml:space="preserve">
+    <value>Vergessen</value>
+  </data>
+  <data name="Action.Install" xml:space="preserve">
+    <value>Installieren</value>
+  </data>
+  <data name="Action.InstallUpdate" xml:space="preserve">
+    <value>Update installieren</value>
+  </data>
+  <data name="Action.OK" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Action.Open" xml:space="preserve">
+    <value>Öffnen</value>
+  </data>
+  <data name="Action.OpenFolder" xml:space="preserve">
+    <value>Ordner öffnen</value>
+  </data>
+  <data name="Action.OpenImage" xml:space="preserve">
+    <value>Disk-Image öffnen…</value>
+  </data>
+  <data name="Action.OpenLog" xml:space="preserve">
+    <value>Protokoll öffnen</value>
+  </data>
+  <data name="Action.OpenMain" xml:space="preserve">
+    <value>Hauptfenster öffnen</value>
+  </data>
+  <data name="Action.OpenReport" xml:space="preserve">
+    <value>Bericht öffnen</value>
+  </data>
+  <data name="Action.RecoverFiles" xml:space="preserve">
+    <value>Dateien retten…</value>
+  </data>
+  <data name="Action.Rescan" xml:space="preserve">
+    <value>Erneut scannen</value>
+  </data>
+  <data name="Action.Rescanning" xml:space="preserve">
+    <value>Wird gescannt…</value>
+  </data>
+  <data name="Action.SafelyEject" xml:space="preserve">
+    <value>Sicher auswerfen</value>
+  </data>
+  <data name="Action.Saving" xml:space="preserve">
+    <value>Wird gespeichert…</value>
+  </data>
+  <data name="Action.ScanWholeDisk" xml:space="preserve">
+    <value>Ganzen Datenträger durchsuchen</value>
+  </data>
+  <data name="Action.Settings" xml:space="preserve">
+    <value>Einstellungen</value>
+  </data>
+  <data name="Action.Sponsor" xml:space="preserve">
+    <value>Sponsor werden</value>
+  </data>
+  <data name="Action.StarOnGitHub" xml:space="preserve">
+    <value>Auf GitHub einen Stern geben</value>
+  </data>
+  <data name="Action.StartRecovery" xml:space="preserve">
+    <value>Starten</value>
+  </data>
+  <data name="Action.StartService" xml:space="preserve">
+    <value>Dienst starten</value>
+  </data>
+  <data name="Action.StartingService" xml:space="preserve">
+    <value>Wird gestartet …</value>
+  </data>
+  <data name="Action.StopRecovery" xml:space="preserve">
+    <value>Beenden</value>
+  </data>
+  <data name="Action.Unlock" xml:space="preserve">
+    <value>Entsperren</value>
+  </data>
+  <data name="Card.Backups" xml:space="preserve">
+    <value>{0} Backups</value>
+  </data>
+  <data name="Card.Checking" xml:space="preserve">
+    <value>Datenträger wird geprüft…</value>
+  </data>
+  <data name="Card.Failed" xml:space="preserve">
+    <value>Konnte nicht geöffnet werden</value>
+  </data>
+  <data name="Card.HardwareEncrypted" xml:space="preserve">
+    <value>Mit dem Chip des Mac verschlüsselt, der den Datenträger verwendet · unter Windows nicht zu öffnen</value>
+  </data>
+  <data name="Card.Free" xml:space="preserve">
+    <value>{0} frei</value>
+  </data>
+  <data name="Card.NeedsPassword" xml:space="preserve">
+    <value>Verschlüsselt · Passwort erforderlich</value>
+  </data>
+  <data name="Card.NoVolumes" xml:space="preserve">
+    <value>Dieser Datenträger enthält keine anzeigbaren Volumes (nur interne macOS-Volumes).</value>
+  </data>
+  <data name="Card.OneBackup" xml:space="preserve">
+    <value>1 Backup</value>
+  </data>
+  <data name="Card.OneSnapshot" xml:space="preserve">
+    <value>1 Schnappschuss</value>
+  </data>
+  <data name="Card.ReadOnly" xml:space="preserve">
+    <value>schreibgeschützt</value>
+  </data>
+  <data name="Card.Snapshots" xml:space="preserve">
+    <value>{0} Schnappschüsse</value>
+  </data>
+  <data name="Card.Space" xml:space="preserve">
+    <value>{1} frei von {0}</value>
+  </data>
+  <data name="Card.Units" xml:space="preserve">
+    <value>Bytes|KB|MB|GB|TB</value>
+  </data>
+  <data name="Card.Writable" xml:space="preserve">
+    <value>beschreibbar (experimentell)</value>
+  </data>
+  <data name="Card.WriteRefused" xml:space="preserve">
+    <value>Schreiben konnte nicht aktiviert werden: {0} Der Datenträger bleibt schreibgeschützt geöffnet.</value>
+  </data>
+  <data name="Consent.Again" xml:space="preserve">
+    <value>Sie haben hier schon einmal mit "{0}" geantwortet. Ich frage noch ein einziges Mal, weil nur sehr wenige Menschen Berichte senden und ich von vielen Problemen nie erfahre. Wenn Sie wieder "{0}" wählen oder dieses Fenster schließen, werden Sie zu automatischen Berichten nicht noch einmal gefragt.</value>
+  </data>
+  <data name="Consent.Heading" xml:space="preserve">
+    <value>Möchten Sie helfen, {0} zu verbessern?</value>
+  </data>
+  <data name="Consent.NeverHeading" xml:space="preserve">
+    <value>Was nie gesendet wird</value>
+  </data>
+  <data name="Consent.NeverList" xml:space="preserve">
+    <value>• Datei-, Ordner- und Datenträgernamen, Dateiinhalte
+• Seriennummern, Kennungen, genaue Größen
+• Passwörter, Schlüssel, Passworthinweise
+• Computername und Benutzername; Ihre IP-Adresse wird nicht gespeichert</value>
+  </data>
+  <data name="Consent.No" xml:space="preserve">
+    <value>Nein</value>
+  </data>
+  <data name="Consent.Privacy" xml:space="preserve">
+    <value>Datenschutzerklärung</value>
+  </data>
+  <data name="Consent.Sample" xml:space="preserve">
+    <value>Beispielbericht</value>
+  </data>
+  <data name="Consent.SampleIntro" xml:space="preserve">
+    <value>So sieht ein Bericht aus. Dies ist nur ein Beispiel und wird nicht gesendet: Die Versionsangaben stammen von diesem Computer, der Datenträger ist erfunden.</value>
+  </data>
+  <data name="Consent.SentHeading" xml:space="preserve">
+    <value>Was gesendet wird</value>
+  </data>
+  <data name="Consent.SentList" xml:space="preserve">
+    <value>• Programm- und Windows-Version, Prozessortyp, Sprache der Oberfläche
+• Der Vorgang (Verbinden, Entsperren, Schreiben, sicheres Auswerfen, Aktualisieren), sein Ergebnis und Fehlercode
+• Technische Angaben zum Datenträger: Anschlussart (USB, NVMe…), ungefährer Größenbereich, Anzahl der Volumes, Verschlüsselungsart, Formatmerkmale</value>
+  </data>
+  <data name="Consent.Text" xml:space="preserve">
+    <value>Ich entwickle {0} allein und kostenlos. Ob es mit den Datenträgern anderer funktioniert, erfahre ich vor allem aus den anonymen Berichten derer, die sie erlauben: welcher Datenträger geöffnet wurde, welcher nicht und wo ein Fehler auftrat. Viele Fehler konnte ich dank dieser Berichte beheben. In den Einstellungen können Sie jederzeit sehen, was gesendet wurde, oder dies ausschalten. Berichte werden nach 18 Monaten gelöscht.</value>
+  </data>
+  <data name="Consent.Yes" xml:space="preserve">
+    <value>Ja, senden</value>
+  </data>
+  <data name="Design.Brand" xml:space="preserve">
+    <value>Hashido</value>
+  </data>
+  <data name="Design.Windows" xml:space="preserve">
+    <value>Windows 11</value>
+  </data>
+  <data name="Disk.Gone" xml:space="preserve">
+    <value>Dieser Datenträger ist nicht mehr angeschlossen.</value>
+  </data>
+  <data name="Disk.PhysicalName" xml:space="preserve">
+    <value>Datenträger {0} ({1})</value>
+  </data>
+  <data name="Drive.Shadowed" xml:space="preserve">
+    <value>In Ihrer Windows-Sitzung verweist {0} auf ein anderes Laufwerk (ein verbundenes Netzlaufwerk oder ein subst-Laufwerk), daher würde der Explorer dieses Laufwerk statt "{1}" öffnen. Trennen Sie diese Zuordnung, dann erscheint "{1}" als {0}.</value>
+  </data>
+  <data name="Duration.HoursMinutes" xml:space="preserve">
+    <value>{0} Std. {1} Min.</value>
+  </data>
+  <data name="Duration.Minutes" xml:space="preserve">
+    <value>{0} Min.</value>
+  </data>
+  <data name="Eject.Busy" xml:space="preserve">
+    <value>Eine Datei auf {0} ist gerade geöffnet oder wird kopiert ({1}). Wenn Sie jetzt auswerfen, wird der Kopiervorgang abgebrochen; Ihr Mac-Datenträger wird dabei nicht beschädigt.</value>
+  </data>
+  <data name="Eject.BusyHeading" xml:space="preserve">
+    <value>Offenbar läuft gerade ein Kopiervorgang</value>
+  </data>
+  <data name="Eject.Detached" xml:space="preserve">
+    <value>Datenträger freigegeben.</value>
+  </data>
+  <data name="Eject.Ejected" xml:space="preserve">
+    <value>Der Datenträger wurde sicher ausgeworfen.</value>
+  </data>
+  <data name="Eject.Failed" xml:space="preserve">
+    <value>Der Datenträger konnte nicht ausgeworfen werden. Schließen Sie die Programme, die den Datenträger verwenden, und versuchen Sie es erneut.</value>
+  </data>
+  <data name="Eject.Remounting" xml:space="preserve">
+    <value>{0} Der Datenträger wird erneut eingebunden.</value>
+  </data>
+  <data name="Error.OperationFailed" xml:space="preserve">
+    <value>Der Vorgang konnte nicht abgeschlossen werden. Versuchen Sie es erneut; falls das Problem weiterhin besteht, öffnen Sie in den Einstellungen das Protokoll.</value>
+  </data>
+  <data name="Error.ServiceUnreachable" xml:space="preserve">
+    <value>Der Dienst ist nicht erreichbar. Versuchen Sie es in einigen Sekunden erneut; falls das Problem weiterhin besteht, starten Sie den Computer neu.</value>
+  </data>
+  <data name="Error.Unknown" xml:space="preserve">
+    <value>Unbekannter Fehler.</value>
+  </data>
+  <data name="Hello.Unlock" xml:space="preserve">
+    <value>Mit dem gespeicherten Passwort entsperren: {0}</value>
+  </data>
+  <data name="Image.AllFiles" xml:space="preserve">
+    <value>Alle Dateien</value>
+  </data>
+  <data name="Image.Busy" xml:space="preserve">
+    <value>Eine Datei in "{0}" ist geöffnet oder wird gerade kopiert ({1}). Wenn Sie jetzt auswerfen, bricht das Kopieren ab; die Image-Datei selbst ändert sich nicht.</value>
+  </data>
+  <data name="Image.Damaged" xml:space="preserve">
+    <value>Dieses Image ist beschädigt oder unvollständig. Wenn es heruntergeladen oder kopiert wurde, besorgen Sie die Datei erneut.</value>
+  </data>
+  <data name="Image.FileType" xml:space="preserve">
+    <value>Mac-Disk-Images</value>
+  </data>
+  <data name="Image.HostGone" xml:space="preserve">
+    <value>"{0}" wurde unerwartet geschlossen; das Laufwerk wurde entfernt. Sie können es erneut öffnen.</value>
+  </data>
+  <data name="Image.KeepsChanging" xml:space="preserve">
+    <value>Das Image wurde während des Öffnens ständig geändert. Öffnen Sie es erneut, wenn der Mac mit dem Schreiben fertig ist.</value>
+  </data>
+  <data name="Image.MenuFile" xml:space="preserve">
+    <value>Image-Datei (.dmg, .sparseimage)…</value>
+  </data>
+  <data name="Image.MenuFolder" xml:space="preserve">
+    <value>Bundle-Ordner (.sparsebundle)…</value>
+  </data>
+  <data name="Image.NoVolume" xml:space="preserve">
+    <value>Diese Datei enthält kein Mac-Volume (APFS oder HFS+). Wenn sie heruntergeladen oder kopiert wurde, ist sie möglicherweise unvollständig; besorgen Sie die Datei erneut.</value>
+  </data>
+  <data name="Image.OpenFailed" xml:space="preserve">
+    <value>"{0}" konnte nicht geöffnet werden</value>
+  </data>
+  <data name="Image.Opening" xml:space="preserve">
+    <value>Wird geöffnet…</value>
+  </data>
+  <data name="Image.Refreshing" xml:space="preserve">
+    <value>Dieses Image wird gerade geändert; es wird wieder geöffnet, sobald die Änderungen abgeschlossen sind.</value>
+  </data>
+  <data name="Image.Reopened" xml:space="preserve">
+    <value>Der Inhalt von "{0}" hat sich geändert; es wurde mit dem neuen Inhalt erneut geöffnet.</value>
+  </data>
+  <data name="Image.Unreachable" xml:space="preserve">
+    <value>"{0}" kann nicht gelesen werden: Die Verbindung zum Datenträger oder Netzwerk, auf dem es liegt, wurde unterbrochen.</value>
+  </data>
+  <data name="Language.Windows" xml:space="preserve">
+    <value>Windows-Sprache</value>
+  </data>
+  <data name="List.Connecting" xml:space="preserve">
+    <value>Verbindung wird hergestellt…</value>
+  </data>
+  <data name="List.NoDiskBody" xml:space="preserve">
+    <value>Schließen Sie Ihren Mac-Datenträger an; er erscheint innerhalb weniger Sekunden hier. Ihr Datenträger wird zunächst schreibgeschützt geöffnet; wenn Sie darauf schreiben möchten, erlauben Sie das separat über die Schaltfläche "Schreiben erlauben".</value>
+  </data>
+  <data name="List.NoDiskHeading" xml:space="preserve">
+    <value>Noch kein Mac-Datenträger</value>
+  </data>
+  <data name="List.ServiceDownBody" xml:space="preserve">
+    <value>Der Dienst, der die Datenträger einbindet, ist nicht erreichbar. Versuchen Sie, den Computer neu zu starten oder das Programm neu zu installieren.</value>
+  </data>
+  <data name="List.ServiceDownHeading" xml:space="preserve">
+    <value>Der Hintergrunddienst läuft nicht</value>
+  </data>
+  <data name="List.WinFspMissingBody" xml:space="preserve">
+    <value>Installieren Sie {0} neu; das Setup installiert auch WinFsp.</value>
+  </data>
+  <data name="List.WinFspMissingHeading" xml:space="preserve">
+    <value>WinFsp wurde nicht gefunden</value>
+  </data>
+  <data name="Log.NoneYet" xml:space="preserve">
+    <value>Es gibt noch kein Protokoll.</value>
+  </data>
+  <data name="Main.Disks" xml:space="preserve">
+    <value>Datenträger</value>
+  </data>
+  <data name="Main.UpToDate" xml:space="preserve">
+    <value>{0} ist auf dem neuesten Stand</value>
+  </data>
+  <data name="Main.Version" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
+  <data name="Notice.CloseWriteFailed" xml:space="preserve">
+    <value>{0}: Einige der letzten Änderungen konnten nicht auf den Datenträger geschrieben werden (er wurde möglicherweise entfernt). Der Datenträger wird im zuletzt gespeicherten Zustand geöffnet. Details: {1}</value>
+  </data>
+  <data name="Notice.ContainerOpenFailed" xml:space="preserve">
+    <value>{0} konnte nicht geöffnet werden. {1}</value>
+  </data>
+  <data name="Notice.Detached" xml:space="preserve">
+    <value>{0} wurde freigegeben; Hashido verwendet diesen Datenträger nicht mehr. Um ihn erneut einzubinden, verwenden Sie "Erneut scannen".</value>
+  </data>
+  <data name="Notice.DiskMounted" xml:space="preserve">
+    <value>{0}: Die Laufwerke {1} wurden eingebunden (schreibgeschützt).</value>
+  </data>
+  <data name="Notice.DiskUnreadable" xml:space="preserve">
+    <value>{0} konnte nicht gelesen werden: {1}</value>
+  </data>
+  <data name="Notice.Ejected" xml:space="preserve">
+    <value>{0} wurde sicher ausgeworfen. Sie können das Kabel jetzt abziehen.</value>
+  </data>
+  <data name="Notice.MountFailed" xml:space="preserve">
+    <value>"{0}" konnte nicht eingebunden werden. {1}</value>
+  </data>
+  <data name="Notice.Mounted" xml:space="preserve">
+    <value>"{0}" wurde als Laufwerk {1} eingebunden (schreibgeschützt).</value>
+  </data>
+  <data name="Notice.MountedWritable" xml:space="preserve">
+    <value>"{0}" wurde MIT SCHREIBZUGRIFF als Laufwerk {1} eingebunden (experimentell). Verwenden Sie "Sicher auswerfen", bevor Sie den Datenträger entfernen.</value>
+  </data>
+  <data name="Notice.MountedWritableMany" xml:space="preserve">
+    <value>{0}: Die Laufwerke {1} wurden MIT SCHREIBZUGRIFF eingebunden (experimentell). Verwenden Sie "Sicher auswerfen", bevor Sie den Datenträger entfernen.</value>
+  </data>
+  <data name="Notice.RemountedReadOnly" xml:space="preserve">
+    <value>{0} wurde wieder schreibgeschützt eingebunden; die Änderungen wurden gespeichert.</value>
+  </data>
+  <data name="Notice.VolumeOpenFailed" xml:space="preserve">
+    <value>{0}: Volume {1} konnte nicht geöffnet werden. {2}</value>
+  </data>
+  <data name="Password.Hide" xml:space="preserve">
+    <value>Passwort ausblenden</value>
+  </data>
+  <data name="Password.Hint" xml:space="preserve">
+    <value>Hinweis: {0}</value>
+  </data>
+  <data name="Password.Locked" xml:space="preserve">
+    <value>"{0}" ist gesperrt</value>
+  </data>
+  <data name="Password.NotRemembered" xml:space="preserve">
+    <value>Das Passwort konnte auf diesem Computer nicht gespeichert werden; Sie werden beim nächsten Mal erneut danach gefragt.</value>
+  </data>
+  <data name="Password.Prompt" xml:space="preserve">
+    <value>Dieses Volume ist verschlüsselt. Um es zu öffnen, geben Sie das Passwort ein, das Sie beim Verschlüsseln des Datenträgers am Mac festgelegt haben.</value>
+  </data>
+  <data name="Password.Reassurance" xml:space="preserve">
+    <value>Der Datenträger wird schreibgeschützt geöffnet; das Passwort wird nur gespeichert, wenn Sie es wünschen.</value>
+  </data>
+  <data name="Password.Remember" xml:space="preserve">
+    <value>Auf diesem Computer merken</value>
+  </data>
+  <data name="Password.RememberHello" xml:space="preserve">
+    <value>Wenn der Datenträger angeschlossen wird, wird er mit Windows Hello geöffnet.</value>
+  </data>
+  <data name="Password.RememberNoHello" xml:space="preserve">
+    <value>Jeder, der sich mit diesem Konto anmeldet, kann den Datenträger ohne Passwort öffnen.</value>
+  </data>
+  <data name="Password.SavedInvalid" xml:space="preserve">
+    <value>Das gespeicherte Passwort funktioniert nicht mehr.</value>
+  </data>
+  <data name="Password.Show" xml:space="preserve">
+    <value>Passwort anzeigen</value>
+  </data>
+  <data name="Password.Title" xml:space="preserve">
+    <value>{0}: verschlüsseltes Volume</value>
+  </data>
+  <data name="Problem.Ask" xml:space="preserve">
+    <value>Ich entwickle {0} allein und erfahre von diesem Problem nur, wenn Sie es melden. Das dauert einen Klick und hilft mir, es zu beheben. Der Bericht enthält weder Ihren Namen noch Ihre Dateien oder den Namen Ihres Datenträgers; gesendet wird nur dieses eine Problem.</value>
+  </data>
+  <data name="Problem.AskMany" xml:space="preserve">
+    <value>Ich entwickle {0} allein und erfahre von diesen Problemen nur, wenn Sie sie melden. Das dauert einen Klick und hilft mir, sie zu beheben. Der Bericht enthält weder Ihren Namen noch Ihre Dateien oder den Namen Ihres Datenträgers; gesendet werden nur diese Probleme.</value>
+  </data>
+  <data name="Problem.Count" xml:space="preserve">
+    <value>Probleme in diesem Bericht: {0} (etwa gleichzeitig aufgetreten)</value>
+  </data>
+  <data name="Problem.CrashHeading" xml:space="preserve">
+    <value>{0} wurde unerwartet beendet</value>
+  </data>
+  <data name="Problem.CrashText" xml:space="preserve">
+    <value>Das Programm läuft wieder; Ihre angeschlossenen Datenträger waren nicht betroffen. Falls ein Disk-Image geöffnet war, öffnen Sie es erneut.</value>
+  </data>
+  <data name="Problem.DiskHeading" xml:space="preserve">
+    <value>Dieser Datenträger konnte nicht geöffnet werden</value>
+  </data>
+  <data name="Problem.DontReport" xml:space="preserve">
+    <value>Nicht melden</value>
+  </data>
+  <data name="Problem.PartHeading" xml:space="preserve">
+    <value>Ein Teil dieses Datenträgers konnte nicht geöffnet werden</value>
+  </data>
+  <data name="Problem.Report" xml:space="preserve">
+    <value>Problem melden</value>
+  </data>
+  <data name="Problem.SaveHeading" xml:space="preserve">
+    <value>Die letzten Änderungen konnten nicht gespeichert werden</value>
+  </data>
+  <data name="Problem.ServiceHeading" xml:space="preserve">
+    <value>Der {0}-Dienst wurde unerwartet beendet</value>
+  </data>
+  <data name="Problem.ServiceText" xml:space="preserve">
+    <value>Sobald der Dienst wieder läuft, werden Ihre Datenträger erneut eingebunden. Ein verschlüsselter Datenträger fragt möglicherweise noch einmal nach dem Passwort; auf einem zum Schreiben geöffneten Datenträger können die letzten nicht gespeicherten Änderungen verloren sein.</value>
+  </data>
+  <data name="Problem.ShowIntro" xml:space="preserve">
+    <value>Das wird gesendet, wenn Sie "{0}" wählen:</value>
+  </data>
+  <data name="Problem.ShowReport" xml:space="preserve">
+    <value>Bericht anzeigen</value>
+  </data>
+  <data name="Problem.UnlockHeading" xml:space="preserve">
+    <value>Das Volume konnte nicht entsperrt werden</value>
+  </data>
+  <data name="Problem.UpdateHeading" xml:space="preserve">
+    <value>Das Update konnte nicht installiert werden</value>
+  </data>
+  <data name="Recovery.AlreadyRunning" xml:space="preserve">
+    <value>Es läuft bereits eine andere Rettung. Warten Sie, bis sie abgeschlossen ist.</value>
+  </data>
+  <data name="Recovery.ChooseDisk" xml:space="preserve">
+    <value>Beschädigter Datenträger</value>
+  </data>
+  <data name="Recovery.ChooseTarget" xml:space="preserve">
+    <value>Kopieren nach</value>
+  </data>
+  <data name="Recovery.CloseText" xml:space="preserve">
+    <value>Sie kann weiterlaufen, wenn dieses Fenster geschlossen ist; am Ende erhalten Sie eine Benachrichtigung. "{0}" im Menü des Infobereichs öffnet dieses Fenster wieder.</value>
+  </data>
+  <data name="Recovery.Copying" xml:space="preserve">
+    <value>Kopieren: {0:N0} / {1:N0} Dateien, {2} / {3}</value>
+  </data>
+  <data name="Recovery.Counting" xml:space="preserve">
+    <value>Dateien werden gezählt…</value>
+  </data>
+  <data name="Recovery.DoneHeading" xml:space="preserve">
+    <value>Rettung abgeschlossen</value>
+  </data>
+  <data name="Recovery.DoneNotice" xml:space="preserve">
+    <value>Rettung abgeschlossen. Vollständig gelesen: {0:N0}, unvollständig: {1:N0}, aus alten Einträgen: {2:N0}.</value>
+  </data>
+  <data name="Recovery.EjectBusy" xml:space="preserve">
+    <value>Von {0} werden gerade Dateien gerettet. Wenn Sie jetzt auswerfen, bricht die Rettung ab.</value>
+  </data>
+  <data name="Recovery.EndedChanged" xml:space="preserve">
+    <value>Ein anderes Programm hat den Inhalt des Datenträgers geändert.</value>
+  </data>
+  <data name="Recovery.EndedDiskGone" xml:space="preserve">
+    <value>Der Datenträger wurde entfernt oder die Verbindung ist abgebrochen.</value>
+  </data>
+  <data name="Recovery.EndedService" xml:space="preserve">
+    <value>Der Hashido-Dienst hat die Rettung beendet. Sie können sie erneut starten.</value>
+  </data>
+  <data name="Recovery.EndedSleep" xml:space="preserve">
+    <value>Der Computer wurde in den Energiesparmodus versetzt.</value>
+  </data>
+  <data name="Recovery.ExitText" xml:space="preserve">
+    <value>Wenn Hashido jetzt beendet wird, bricht die Rettung ab. Die bis dahin kopierten Dateien bleiben erhalten.</value>
+  </data>
+  <data name="Recovery.Intro" xml:space="preserve">
+    <value>Hashido kopiert die lesbaren Dateien auf einen anderen Datenträger und schreibt nie auf den beschädigten. Gelöschte Dateien werden nicht wiederhergestellt. Wenn der Datenträger klickt oder ständig die Verbindung verliert, hören Sie auf und bringen Sie ihn zu einem Spezialisten.</value>
+  </data>
+  <data name="Recovery.NoDisks" xml:space="preserve">
+    <value>Es ist kein Mac-Datenträger und kein Wechseldatenträger angeschlossen. Schließen Sie den Datenträger an; er erscheint innerhalb weniger Sekunden hier.</value>
+  </data>
+  <data name="Recovery.NoTarget" xml:space="preserve">
+    <value>Wählen Sie einen Ordner auf einem anderen Datenträger.</value>
+  </data>
+  <data name="Recovery.NothingFound" xml:space="preserve">
+    <value>Auf diesem Datenträger wurde kein Mac-Volume mit lesbaren Dateien gefunden.</value>
+  </data>
+  <data name="Recovery.ReadOnlyFirst" xml:space="preserve">
+    <value>Auf diesem Datenträger ist Schreiben erlaubt. Wählen Sie zuerst "Schreibschutz aktivieren" und versuchen Sie es dann erneut.</value>
+  </data>
+  <data name="Recovery.Reading" xml:space="preserve">
+    <value>Ordner werden gelesen…</value>
+  </data>
+  <data name="Recovery.Remaining" xml:space="preserve">
+    <value>Noch etwa {0}</value>
+  </data>
+  <data name="Recovery.Retrying" xml:space="preserve">
+    <value>Übersprungene Bereiche werden erneut versucht…</value>
+  </data>
+  <data name="Recovery.RunningHeading" xml:space="preserve">
+    <value>Die Rettung läuft noch</value>
+  </data>
+  <data name="Recovery.ScanOffer" xml:space="preserve">
+    <value>Einige Einträge auf dem Datenträger waren nicht lesbar. Wird der ganze Datenträger durchsucht, finden sich vielleicht mehr Dateien.</value>
+  </data>
+  <data name="Recovery.ScanTime" xml:space="preserve">
+    <value>Das dauert etwa {0}, bei einem defekten Datenträger länger.</value>
+  </data>
+  <data name="Recovery.Scanning" xml:space="preserve">
+    <value>Ganzer Datenträger wird durchsucht: {0} / {1}</value>
+  </data>
+  <data name="Recovery.Searching" xml:space="preserve">
+    <value>Mac-Volume wird gesucht…</value>
+  </data>
+  <data name="Recovery.StoppedHeading" xml:space="preserve">
+    <value>Rettung vorzeitig beendet</value>
+  </data>
+  <data name="Recovery.Title" xml:space="preserve">
+    <value>Dateien von einem beschädigten Datenträger retten</value>
+  </data>
+  <data name="Recovery.Unrecognized" xml:space="preserve">
+    <value>keine Mac-Partition gefunden</value>
+  </data>
+  <data name="Recovery.UpdateBlocked" xml:space="preserve">
+    <value>Das Update kann nicht installiert werden, während Dateien gerettet werden. Versuchen Sie es nach der Rettung erneut.</value>
+  </data>
+  <data name="Recovery.VolumeAllOld" xml:space="preserve">
+    <value>der neueste Eintrag war nicht lesbar; alle Dateien stammen aus alten Einträgen</value>
+  </data>
+  <data name="Recovery.VolumeLost" xml:space="preserve">
+    <value>Ein Volume, dessen Eintrag nicht gefunden wurde</value>
+  </data>
+  <data name="Recovery.VolumeNoPassword" xml:space="preserve">
+    <value>übersprungen, kein Passwort angegeben</value>
+  </data>
+  <data name="Recovery.Volumes" xml:space="preserve">
+    <value>Zu kopierende Volumes</value>
+  </data>
+  <data name="Recovery.WriteBlocked" xml:space="preserve">
+    <value>Von diesem Datenträger werden gerade Dateien gerettet. Schreiben kann nach der Rettung erlaubt werden.</value>
+  </data>
+  <data name="Release.Changed" xml:space="preserve">
+    <value>wurde von einem anderen Programm geändert (z. B. neu formatiert); das Laufwerk wurde entfernt</value>
+  </data>
+  <data name="Release.Removed" xml:space="preserve">
+    <value>wurde entfernt</value>
+  </data>
+  <data name="Release.SafeToRemove" xml:space="preserve">
+    <value>wurde für das sichere Entfernen getrennt; Sie können das Kabel jetzt abziehen</value>
+  </data>
+  <data name="Release.Sentence" xml:space="preserve">
+    <value>{0} {1}.</value>
+  </data>
+  <data name="Release.ServiceStopped" xml:space="preserve">
+    <value>wurde getrennt, weil der Dienst beendet wurde</value>
+  </data>
+  <data name="Release.UnsavedLost" xml:space="preserve">
+    <value>Die letzten nicht gespeicherten Änderungen konnten nicht geschrieben werden; der Datenträger wird im zuletzt gespeicherten Zustand geöffnet.</value>
+  </data>
+  <data name="Release.UnsavedNotWrittenChanged" xml:space="preserve">
+    <value>Die letzten nicht gespeicherten Änderungen wurden nicht geschrieben, um den neuen Inhalt des Datenträgers nicht zu beschädigen.</value>
+  </data>
+  <data name="Sent.Intro" xml:space="preserve">
+    <value>Die zuletzt von diesem Computer gesendeten Berichte, die neuesten zuerst, genau so, wie sie gesendet wurden:</value>
+  </data>
+  <data name="Sent.None" xml:space="preserve">
+    <value>Bisher wurde nichts gesendet.</value>
+  </data>
+  <data name="Sent.Title" xml:space="preserve">
+    <value>Gesendete Berichte</value>
+  </data>
+  <data name="Settings.AboutHeading" xml:space="preserve">
+    <value>Info</value>
+  </data>
+  <data name="Settings.AdminOnly" xml:space="preserve">
+    <value>Nur ein Administrator kann das ändern.</value>
+  </data>
+  <data name="Settings.AppearanceHeading" xml:space="preserve">
+    <value>Darstellung</value>
+  </data>
+  <data name="Settings.AppearanceNote" xml:space="preserve">
+    <value>Ein neues Design gilt nach einem Neustart des Programms.</value>
+  </data>
+  <data name="Settings.CheckFailed" xml:space="preserve">
+    <value>Die Suche nach Updates ist fehlgeschlagen. Versuchen Sie es später erneut.</value>
+  </data>
+  <data name="Settings.CheckNow" xml:space="preserve">
+    <value>Jetzt prüfen</value>
+  </data>
+  <data name="Settings.DamagedHeading" xml:space="preserve">
+    <value>Beschädigter Datenträger</value>
+  </data>
+  <data name="Settings.DamagedText" xml:space="preserve">
+    <value>Wenn sich ein Mac-Datenträger nicht öffnet oder einige Dateien nicht lesbar sind, kann Hashido die lesbaren Dateien auf einen anderen Datenträger kopieren.</value>
+  </data>
+  <data name="Settings.Design" xml:space="preserve">
+    <value>Design</value>
+  </data>
+  <data name="Settings.Language" xml:space="preserve">
+    <value>Sprache</value>
+  </data>
+  <data name="Settings.LanguageNote" xml:space="preserve">
+    <value>Eine neue Sprache gilt nach einem Neustart des Programms.</value>
+  </data>
+  <data name="Settings.NotificationsHeading" xml:space="preserve">
+    <value>Benachrichtigungen</value>
+  </data>
+  <data name="Settings.NotifyAll" xml:space="preserve">
+    <value>Alle Benachrichtigungen</value>
+  </data>
+  <data name="Settings.NotifyImportant" xml:space="preserve">
+    <value>Nur wichtige Benachrichtigungen</value>
+  </data>
+  <data name="Settings.NotifyImportantNote" xml:space="preserve">
+    <value>Warnungen und die Ergebnisse von Aktionen, die Sie selbst starten, etwa "Sicher auswerfen", werden weiterhin angezeigt.</value>
+  </data>
+  <data name="Settings.NotifyOff" xml:space="preserve">
+    <value>Benachrichtigungen ganz ausschalten</value>
+  </data>
+  <data name="Settings.NotifyOffNote" xml:space="preserve">
+    <value>Auch Warnungen und die Ergebnisse Ihrer Aktionen werden nicht angezeigt; nur der Hinweis direkt vor der Windows-Berechtigungsabfrage beim Installieren eines Updates bleibt. Alles wird weiterhin ins Protokoll geschrieben.</value>
+  </data>
+  <data name="Settings.PasswordsHeading" xml:space="preserve">
+    <value>Gemerkte Passwörter</value>
+  </data>
+  <data name="Settings.PasswordsNote" xml:space="preserve">
+    <value>"Vergessen" löscht das Passwort sofort.</value>
+  </data>
+  <data name="Settings.RecycleBin" xml:space="preserve">
+    <value>Gelöschte Dateien in den Papierkorb verschieben</value>
+  </data>
+  <data name="Settings.RecycleBinNote" xml:space="preserve">
+    <value>Gilt ab dem nächsten "Schreiben erlauben". Wenn ausgeschaltet, werden Dateien endgültig gelöscht; was schon im Papierkorb liegt, bleibt in einem versteckten Ordner auf dem Datenträger.</value>
+  </data>
+  <data name="Settings.Reports" xml:space="preserve">
+    <value>Anonyme Berichte über Fehler, Abstürze und erfolgreiche Vorgänge senden</value>
+  </data>
+  <data name="Settings.ReportsHeading" xml:space="preserve">
+    <value>Automatische Berichte</value>
+  </data>
+  <data name="Settings.SaveFailed" xml:space="preserve">
+    <value>Einige Einstellungen konnten nicht gespeichert werden und bleiben möglicherweise nicht erhalten. Versuchen Sie es später erneut.</value>
+  </data>
+  <data name="Settings.ShowSent" xml:space="preserve">
+    <value>Gesendete Berichte anzeigen</value>
+  </data>
+  <data name="Settings.SupportHeading" xml:space="preserve">
+    <value>Entwickler unterstützen</value>
+  </data>
+  <data name="Settings.SupportText" xml:space="preserve">
+    <value>{0} ist kostenlos und quelloffen und wird von einer einzelnen Person entwickelt. Wenn es Ihnen nützt, können Sie die Weiterentwicklung unterstützen.</value>
+  </data>
+  <data name="Settings.Theme" xml:space="preserve">
+    <value>Farbmodus</value>
+  </data>
+  <data name="Settings.Title" xml:space="preserve">
+    <value>{0} – Einstellungen</value>
+  </data>
+  <data name="Settings.UpToDate" xml:space="preserve">
+    <value>{0} ist auf dem neuesten Stand.</value>
+  </data>
+  <data name="Settings.UpdateAutoInstall" xml:space="preserve">
+    <value>Updates automatisch installieren</value>
+  </data>
+  <data name="Settings.UpdateAutoNote" xml:space="preserve">
+    <value>Updates werden im Hintergrund installiert, ohne Berechtigungsabfrage. Datenträger, die gerade benutzt werden, werden nie unterbrochen.</value>
+  </data>
+  <data name="Settings.UpdateNotify" xml:space="preserve">
+    <value>Mich benachrichtigen, wenn eine neue Version erscheint</value>
+  </data>
+  <data name="Settings.UpdatesHeading" xml:space="preserve">
+    <value>Updates</value>
+  </data>
+  <data name="Settings.WhatIsSent" xml:space="preserve">
+    <value>Was wird gesendet?</value>
+  </data>
+  <data name="Settings.WritingHeading" xml:space="preserve">
+    <value>Beschreibbare Datenträger</value>
+  </data>
+  <data name="Support.Prompt" xml:space="preserve">
+    <value>Ist {0} nützlich für Sie? Sie können die Weiterentwicklung unterstützen.</value>
+  </data>
+  <data name="Theme.Dark" xml:space="preserve">
+    <value>Dunkel</value>
+  </data>
+  <data name="Theme.Light" xml:space="preserve">
+    <value>Hell</value>
+  </data>
+  <data name="Theme.System" xml:space="preserve">
+    <value>Wie Windows</value>
+  </data>
+  <data name="Tray.MenuEject" xml:space="preserve">
+    <value>{0}{1}: sicher auswerfen</value>
+  </data>
+  <data name="Tray.MenuEjectImage" xml:space="preserve">
+    <value>{0}{1}: auswerfen</value>
+  </data>
+  <data name="Tray.MenuNoDisk" xml:space="preserve">
+    <value>Kein Mac-Datenträger angeschlossen</value>
+  </data>
+  <data name="Tray.MenuServiceDown" xml:space="preserve">
+    <value>Dienst läuft nicht (Installation überprüfen)</value>
+  </data>
+  <data name="Tray.StillRunning" xml:space="preserve">
+    <value>Das Programm wird im Infobereich weiter ausgeführt. Von hier aus erreichen Sie Ihre Datenträger.</value>
+  </data>
+  <data name="Tray.TipMounted" xml:space="preserve">
+    <value>{0}: {1} Volume(s) eingebunden</value>
+  </data>
+  <data name="Tray.TipNoVolumes" xml:space="preserve">
+    <value>{0}: keine Volumes eingebunden</value>
+  </data>
+  <data name="Tray.TipServiceDown" xml:space="preserve">
+    <value>{0}: Dienst läuft nicht</value>
+  </data>
+  <data name="Unlock.Failed" xml:space="preserve">
+    <value>Entsperren fehlgeschlagen.</value>
+  </data>
+  <data name="Unlock.MountFailed" xml:space="preserve">
+    <value>Das Volume konnte nicht eingebunden werden. Werfen Sie den Datenträger aus und schließen Sie ihn erneut an.</value>
+  </data>
+  <data name="Unlock.Mounted" xml:space="preserve">
+    <value>"{0}" wurde als {1} eingebunden.</value>
+  </data>
+  <data name="Unlock.NotWaiting" xml:space="preserve">
+    <value>Dieses Volume wartet nicht mehr auf ein Passwort.</value>
+  </data>
+  <data name="Unlock.ReadOnlyFirst" xml:space="preserve">
+    <value>Auf dieser Partition ist Schreiben erlaubt, daher bleibt dieses Volume gesperrt und unverändert. Um es zu entsperren, wählen Sie zuerst "Schreibschutz aktivieren".</value>
+  </data>
+  <data name="Update.Available" xml:space="preserve">
+    <value>Version {0} ist verfügbar. Klicken Sie hier, um {1} zu öffnen.</value>
+  </data>
+  <data name="Update.ConfirmHeading" xml:space="preserve">
+    <value>{0} {1} installieren?</value>
+  </data>
+  <data name="Update.ConfirmImages" xml:space="preserve">
+    <value>Geöffnete Disk-Images werden ebenfalls geschlossen.</value>
+  </data>
+  <data name="Update.ConfirmText" xml:space="preserve">
+    <value>Angeschlossene Mac-Datenträger werden zuerst sicher ausgeworfen. Windows fragt nach der Berechtigung zur Installation.</value>
+  </data>
+  <data name="Update.ConfirmTextService" xml:space="preserve">
+    <value>Angeschlossene Mac-Datenträger werden zuerst sicher ausgeworfen. Wenn das Setup abgeschlossen ist, schließen Sie den externen Datenträger wieder an.</value>
+  </data>
+  <data name="Update.Downloading" xml:space="preserve">
+    <value>Version {0} wird heruntergeladen… {1} %</value>
+  </data>
+  <data name="Update.DownloadingShort" xml:space="preserve">
+    <value>Wird heruntergeladen… {0} %</value>
+  </data>
+  <data name="Update.Installing" xml:space="preserve">
+    <value>{0} {1} wird installiert. Windows fragt nach der Berechtigung.</value>
+  </data>
+  <data name="Update.InstallingNow" xml:space="preserve">
+    <value>Wird aktualisiert…</value>
+  </data>
+  <data name="Update.Link" xml:space="preserve">
+    <value>Version {0} ist verfügbar</value>
+  </data>
+  <data name="Update.Ready" xml:space="preserve">
+    <value>{0} {1} ist bereit. Klicken Sie hier und wählen Sie dann "Update installieren".</value>
+  </data>
+  <data name="Update.Updated" xml:space="preserve">
+    <value>{0} wurde auf Version {1} aktualisiert.</value>
+  </data>
+  <data name="Update.WorkInProgress" xml:space="preserve">
+    <value>Das Update kann jetzt nicht installiert werden. In einem anderen Fenster oder in der Sitzung eines anderen Benutzers werden Dateien kopiert oder gerettet, oder ein Disk-Image ist geöffnet. Versuchen Sie es erneut, wenn das abgeschlossen ist.</value>
+  </data>
+  <data name="Volume.DefaultName" xml:space="preserve">
+    <value>Volume {0}</value>
+  </data>
+  <data name="Volume.InternalRole" xml:space="preserve">
+    <value>macOS-internes Volume ({0})</value>
+  </data>
+  <data name="Volume.HardwareEncrypted" xml:space="preserve">
+    <value>Dieses Volume ist mit dem eigenen Sicherheitschip seines Mac (T2 oder Apple Silicon) verschlüsselt. Der Schlüssel liegt nicht auf dem Datenträger, sondern in diesem Mac, daher kann das Volume unter Windows nicht geöffnet werden. Ihr Datenträger ist nicht beschädigt. Es wurde nichts auf Ihren Datenträger geschrieben. Um auf Ihre Dateien zuzugreifen, schließen Sie den Datenträger an diesen Mac an.</value>
+  </data>
+  <data name="Write.AlreadyReadOnly" xml:space="preserve">
+    <value>Diese Partition ist bereits schreibgeschützt.</value>
+  </data>
+  <data name="Write.AlreadyWritable" xml:space="preserve">
+    <value>Das Schreiben ist auf dieser Partition bereits erlaubt.</value>
+  </data>
+  <data name="Write.Busy" xml:space="preserve">
+    <value>Eine Datei auf {0} ist gerade geöffnet oder wird kopiert ({1}). Wenn Sie fortfahren, wird das Laufwerk kurz getrennt und wieder eingebunden; geöffnete Dateien werden geschlossen.</value>
+  </data>
+  <data name="Write.BusyHeading" xml:space="preserve">
+    <value>Der Datenträger wird verwendet</value>
+  </data>
+  <data name="Write.CheckFailed" xml:space="preserve">
+    <value>Der Datenträger konnte nicht geprüft werden: {0}</value>
+  </data>
+  <data name="Write.ConfirmDeleteDirect" xml:space="preserve">
+    <value>• Auf diesem Datenträger gelöschte Dateien werden nicht in den Papierkorb verschoben, sondern endgültig gelöscht.</value>
+  </data>
+  <data name="Write.ConfirmDeleteRecycle" xml:space="preserve">
+    <value>• Auf diesem Datenträger gelöschte Dateien werden in den Papierkorb verschoben. Sie können das in den Einstellungen ausschalten.</value>
+  </data>
+  <data name="Write.ConfirmHeading" xml:space="preserve">
+    <value>Schreiben auf diesen Datenträger erlauben?</value>
+  </data>
+  <data name="Write.ConfirmLocked" xml:space="preserve">
+    <value>{0} ist gesperrt. Wählen Sie "Entsperren", um es zuerst zu entsperren und es dann ebenfalls zum Schreiben freizugeben. Wählen Sie "Schreiben erlauben", damit es gesperrt und unverändert bleibt; solange Schreiben erlaubt ist, lässt es sich nicht entsperren.</value>
+  </data>
+  <data name="Write.ConfirmLockedMany" xml:space="preserve">
+    <value>{0} sind gesperrt. Wählen Sie "Entsperren", um sie zuerst zu entsperren und sie dann ebenfalls zum Schreiben freizugeben. Wählen Sie "Schreiben erlauben", damit sie gesperrt und unverändert bleiben; solange Schreiben erlaubt ist, lassen sie sich nicht entsperren.</value>
+  </data>
+  <data name="Write.ConfirmText" xml:space="preserve">
+    <value>{0}
+
+Das Schreiben ist EXPERIMENTELL. Stellen Sie sicher, dass Sie eine Sicherung Ihrer wichtigen Dateien haben.
+
+• Der Datenträger wird zuerst geprüft; wird ein Problem gefunden, wird das Schreiben nicht aktiviert.
+• Verwenden Sie immer "Sicher auswerfen", bevor Sie den Datenträger entfernen oder an einen Mac anschließen.
+{1}
+• Sie können jederzeit "Schreibschutz aktivieren" wählen; Ihre Änderungen werden gespeichert.</value>
+  </data>
+  <data name="Write.EnableFailed" xml:space="preserve">
+    <value>Schreiben konnte nicht aktiviert werden: {0} Der Datenträger bleibt schreibgeschützt geöffnet; Sie können Ihre Dateien weiterhin lesen und kopieren.</value>
+  </data>
+  <data name="Write.EnableFailedTitle" xml:space="preserve">
+    <value>Schreiben konnte nicht aktiviert werden</value>
+  </data>
+  <data name="Write.Enabled" xml:space="preserve">
+    <value>Das Schreiben auf "{0}" ist jetzt erlaubt ({1}).</value>
+  </data>
+  <data name="Write.HfsReadOnly" xml:space="preserve">
+    <value>HFS+-Datenträger können vorerst nur gelesen werden.</value>
+  </data>
+  <data name="Write.NoSuchPartition" xml:space="preserve">
+    <value>Dieser Datenträger hat keine solche APFS-Partition.</value>
+  </data>
+  <data name="Write.PreviousRequestPending" xml:space="preserve">
+    <value>Die vorherige Anfrage für diese Partition ist noch nicht abgeschlossen.</value>
+  </data>
+  <data name="Write.RemountedReadOnly" xml:space="preserve">
+    <value>Der Datenträger wurde wieder schreibgeschützt eingebunden.</value>
+  </data>
+  <data name="Recovery.Folder" xml:space="preserve">
+    <value>Hashido-Rettung {0}</value>
+  </data>
+  <data name="Recovery.ReportFile" xml:space="preserve">
+    <value>Hashido-Rettungsbericht.txt</value>
+  </data>
+  <data name="Recovery.IncompleteMark" xml:space="preserve">
+    <value> (unvollständig)</value>
+  </data>
+  <data name="Recovery.UnnamedVolume" xml:space="preserve">
+    <value>Unbenanntes Volume</value>
+  </data>
+  <data name="Recovery.NothingRead" xml:space="preserve">
+    <value>nichts konnte gelesen werden</value>
+  </data>
+  <data name="Recovery.MissingPart" xml:space="preserve">
+    <value>{0}: {1} von {2} fehlen</value>
+  </data>
+  <data name="Recovery.ReportTitle" xml:space="preserve">
+    <value>Hashido-Rettungsbericht, {0}</value>
+  </data>
+  <data name="Recovery.ReportStopped" xml:space="preserve">
+    <value>Die Rettung wurde vorzeitig beendet; die folgenden Dateien wurden bis dahin kopiert.</value>
+  </data>
+  <data name="Recovery.ReportStoppedBy" xml:space="preserve">
+    <value>Die Rettung wurde vorzeitig abgebrochen: {0}</value>
+  </data>
+  <data name="Recovery.ReportComplete" xml:space="preserve">
+    <value>Vollständig gelesen: {0:N0}</value>
+  </data>
+  <data name="Recovery.ReportIncomplete" xml:space="preserve">
+    <value>Unvollständig: {0:N0} (fehlende Teile sind mit Nullen gefüllt)</value>
+  </data>
+  <data name="Recovery.ReportOld" xml:space="preserve">
+    <value>Aus alten Einträgen: {0:N0} (davon unvollständig: {1:N0})</value>
+  </data>
+  <data name="Recovery.ReportUnread" xml:space="preserve">
+    <value>Überhaupt nicht lesbar, nicht kopiert: {0:N0}</value>
+  </data>
+  <data name="Recovery.ReportMacOnly" xml:space="preserve">
+    <value>Nicht kopiert, Inhalt nur im Mac-eigenen Teil: {0:N0}</value>
+  </data>
+  <data name="Recovery.ReportNotWritten" xml:space="preserve">
+    <value>Konnten nicht ins Ziel geschrieben werden: {0:N0}</value>
+  </data>
+  <data name="Recovery.ReportWarning" xml:space="preserve">
+    <value>„Vollständig gelesen“ heißt nicht, dass der Inhalt stimmt: Mac-Datenträger speichern kein Merkmal, das den Dateiinhalt bestätigt. Öffnen und prüfen Sie Ihre wichtigen Dateien. Dateien aus alten Einträgen können veraltet sein oder Teile anderer Dateien enthalten.</value>
+  </data>
+  <data name="Recovery.ListIncomplete" xml:space="preserve">
+    <value>Unvollständige Dateien:</value>
+  </data>
+  <data name="Recovery.ListUnread" xml:space="preserve">
+    <value>Nicht lesbare Dateien:</value>
+  </data>
+  <data name="Recovery.ListMacOnly" xml:space="preserve">
+    <value>Nicht kopierte Dateien, deren Inhalt nur im Mac-eigenen Teil (Resource Fork) liegt:</value>
+  </data>
+  <data name="Recovery.ListMacPart" xml:space="preserve">
+    <value>Dateien, deren Inhalt im Mac-eigenen Teil (Resource Fork) liegt; er wurde daneben als Datei gespeichert, deren Name mit „._“ beginnt. Um sie am Mac zu verwenden, kopieren Sie beide Dateien zusammen auf einen mit exFAT oder FAT32 formatierten Datenträger und öffnen Sie diesen am Mac; auf einem NTFS-Datenträger fügt der Mac sie nicht zusammen:</value>
+  </data>
+  <data name="Recovery.ListExtraMac" xml:space="preserve">
+    <value>Kopierte Dateien, deren zusätzliche Mac-Daten (Resource Fork) nicht kopiert wurden:</value>
+  </data>
+  <data name="Recovery.ListNotWritten" xml:space="preserve">
+    <value>Dateien, die nicht ins Ziel geschrieben werden konnten:</value>
+  </data>
+  <data name="Recovery.ListFolders" xml:space="preserve">
+    <value>Ordner, in deren Liste Dateien fehlen können:</value>
+  </data>
+  <data name="Recovery.ListOld" xml:space="preserve">
+    <value>Dateien aus alten Einträgen:</value>
+  </data>
+  <data name="Recovery.ListComplete" xml:space="preserve">
+    <value>Vollständig gelesene Dateien:</value>
+  </data>
+  <data name="Recovery.TargetOnSource" xml:space="preserve">
+    <value>Das Ziel liegt auf dem Datenträger, der gerettet wird. Wählen Sie einen Ordner auf einem anderen Datenträger: Dort zu schreiben würde die gesuchten Dateien überschreiben.</value>
+  </data>
+  <data name="Recovery.TargetUnknown" xml:space="preserve">
+    <value>Windows kann nicht sagen, auf welchem Datenträger dieser Ordner liegt; es könnte der zu rettende sein. Wählen Sie einen Ordner auf einem anderen Datenträger.</value>
+  </data>
+  <data name="Recovery.TargetFull" xml:space="preserve">
+    <value>Am Ziel ist nicht genug Platz: {0} nötig, {1} frei.</value>
+  </data>
+  <data name="Recovery.TargetFat32" xml:space="preserve">
+    <value>Das Ziel ist mit FAT32 formatiert und kann keine Dateien über 4 GB aufnehmen. Wählen Sie einen Ordner auf einem NTFS- oder exFAT-Datenträger.</value>
+  </data>
+  <data name="Recovery.ReportRecordsLost" xml:space="preserve">
+    <value>Einige Einträge des Datenträgers sind verloren: Es kann Dateien geben, die in keiner dieser Listen stehen.</value>
+  </data>
+  <data name="Recovery.ListSameFolder" xml:space="preserve">
+    <value>Ordner, die ein weiterer Ort eines bereits kopierten Ordners sind (einmal kopiert):</value>
+  </data>
+</root>

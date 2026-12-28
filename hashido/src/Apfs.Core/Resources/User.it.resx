@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Error.AccessDenied" xml:space="preserve">
+    <value>Accesso negato.</value>
+  </data>
+  <data name="Error.AlreadyExists" xml:space="preserve">
+    <value>Esiste già un file o una cartella con questo nome.</value>
+  </data>
+  <data name="Error.ChecksumMismatch" xml:space="preserve">
+    <value>Un blocco del disco non ha superato il controllo del checksum e potrebbe essere danneggiato. Non è stato scritto nulla sul disco. Copia i file che riesci ancora a leggere, poi controlla il disco su un Mac con Utility Disco → S.O.S.</value>
+  </data>
+  <data name="Error.Corrupt" xml:space="preserve">
+    <value>Una struttura del disco sembra danneggiata e non è stato possibile leggerla. Non è stato scritto nulla sul disco. Copia i file che riesci ancora a leggere, poi controlla il disco su un Mac con Utility Disco → S.O.S.</value>
+  </data>
+  <data name="Error.DirectoryNotEmpty" xml:space="preserve">
+    <value>La cartella non è vuota.</value>
+  </data>
+  <data name="Error.DiskFull" xml:space="preserve">
+    <value>Il disco è pieno.</value>
+  </data>
+  <data name="Error.Encrypted" xml:space="preserve">
+    <value>Questo volume è crittografato. Per aprirlo è necessaria una password.</value>
+  </data>
+  <data name="Error.InvalidArgument" xml:space="preserve">
+    <value>Valore non valido.</value>
+  </data>
+  <data name="Error.IoError" xml:space="preserve">
+    <value>Impossibile leggere il disco. Potrebbe essere stato rimosso o essere difettoso.</value>
+  </data>
+  <data name="Error.NoValidCheckpoint" xml:space="preserve">
+    <value>Nessun punto di controllo del disco è integro. Il disco potrebbe essere gravemente danneggiato. Non è stato scritto nulla sul disco. Controlla il disco su un Mac con Utility Disco → S.O.S.</value>
+  </data>
+  <data name="Error.NotApfs" xml:space="preserve">
+    <value>Questo disco o file non è in formato APFS.</value>
+  </data>
+  <data name="Error.NotFound" xml:space="preserve">
+    <value>File o cartella non trovati.</value>
+  </data>
+  <data name="Error.Unknown" xml:space="preserve">
+    <value>Errore sconosciuto.</value>
+  </data>
+  <data name="Error.Unsupported" xml:space="preserve">
+    <value>Questa funzionalità non è ancora supportata.</value>
+  </data>
+  <data name="Error.WrongPassword" xml:space="preserve">
+    <value>Password errata.</value>
+  </data>
+  <data name="Gate.BlockSize" xml:space="preserve">
+    <value>Questo disco è stato formattato con blocchi da {0} byte; la scrittura è supportata solo sui dischi con blocchi da 4096 byte.</value>
+  </data>
+  <data name="Gate.CheckpointArea" xml:space="preserve">
+    <value>Questo disco conserva le informazioni di salvataggio in un'area suddivisa; la scrittura su un disco di questo tipo non è supportata.</value>
+  </data>
+  <data name="Gate.EncRolled" xml:space="preserve">
+    <value>La crittografia del volume "{0}" è stata modificata sul Mac dopo la sua creazione; su un disco di questo tipo non si scrive.</value>
+  </data>
+  <data name="Gate.EncryptionInProgress" xml:space="preserve">
+    <value>Un'operazione di crittografia avviata da macOS non è ancora terminata sul volume "{0}"; su un disco di questo tipo non si scrive.</value>
+  </data>
+  <data name="Gate.Fusion" xml:space="preserve">
+    <value>La scrittura su un Fusion Drive non è supportata.</value>
+  </data>
+  <data name="Gate.Inconsistent" xml:space="preserve">
+    <value>È stata rilevata un'incoerenza nella struttura interna del disco; per sicurezza, la scrittura non è stata abilitata. Controlla il disco su un Mac con Utility Disco → S.O.S.</value>
+  </data>
+  <data name="Gate.Locked" xml:space="preserve">
+    <value>Il volume "{0}" è crittografato; sbloccalo prima di consentire la scrittura.</value>
+  </data>
+  <data name="Gate.OmapUnreadable" xml:space="preserve">
+    <value>Impossibile leggere la tabella che individua il contenuto del volume "{0}".</value>
+  </data>
+  <data name="Gate.OpenWarnings" xml:space="preserve">
+    <value>Sono stati rilevati problemi durante l'apertura del disco (l'ultimo stato salvato potrebbe non essere utilizzabile).</value>
+  </data>
+  <data name="Gate.Sealed" xml:space="preserve">
+    <value>"{0}" è un volume di sistema sigillato.</value>
+  </data>
+  <data name="Gate.Snapshots" xml:space="preserve">
+    <value>Il volume "{0}" contiene istantanee (ad es. di Time Machine); la scrittura su dischi di questo tipo non è supportata.</value>
+  </data>
+  <data name="Gate.ReserveQuota" xml:space="preserve">
+    <value>Il volume "{0}" ha una quota o uno spazio riservato impostato in macOS; la scrittura su dischi di questo tipo non è supportata.</value>
+  </data>
+  <data name="Gate.SystemVolume" xml:space="preserve">
+    <value>"{0}" è un volume di sistema, di backup o interno di macOS; su questo disco non si scrive.</value>
+  </data>
+  <data name="Gate.TooManyFiles" xml:space="preserve">
+    <value>Il disco contiene più file e cartelle di quanti la memoria di questo computer consenta di verificare in sicurezza; la scrittura non è stata abilitata. Chiudi gli altri programmi aperti e riprova; se viene ancora rifiutata, la memoria di questo computer non è sufficiente per questo disco.</value>
+  </data>
+  <data name="Gate.UnknownContainerFeature" xml:space="preserve">
+    <value>Il disco usa una funzionalità APFS che questa versione non riconosce.</value>
+  </data>
+  <data name="Gate.UnknownVolumeFeature" xml:space="preserve">
+    <value>Il volume "{0}" usa una funzionalità APFS che questa versione non riconosce.</value>
+  </data>
+  <data name="Gate.Unresolvable" xml:space="preserve">
+    <value>Il disco ha una struttura che questa versione non è in grado di interpretare; la scrittura non è stata abilitata perché non è stato possibile confermare a cosa serve ogni parte del disco.</value>
+  </data>
+  <data name="Gate.UnsupportedEncryption" xml:space="preserve">
+    <value>Il volume "{0}" usa un tipo di crittografia su cui questa versione non può scrivere (crittografia hardware o chiavi per singolo file).</value>
+  </data>
+  <data name="Gate.UnsupportedVolumeSetting" xml:space="preserve">
+    <value>Il volume "{0}" ha un'impostazione che questa versione non supporta.</value>
+  </data>
+  <data name="Gate.VolumeUnreadable" xml:space="preserve">
+    <value>Impossibile leggere un volume ({0}).</value>
+  </data>
+  <data name="Gate.WriteBlocker" xml:space="preserve">
+    <value>Il disco ha una funzionalità che questa versione non è in grado di mantenere aggiornata ({0}); la scrittura non è stata abilitata.</value>
+  </data>
+  <data name="Image.Asif" xml:space="preserve">
+    <value>le immagini disco ASIF, introdotte con macOS 26, non si possono ancora aprire</value>
+  </data>
+  <data name="Image.Encrypted" xml:space="preserve">
+    <value>l'immagine disco stessa è protetta da una password</value>
+  </data>
+  <data name="Image.MultiPart" xml:space="preserve">
+    <value>questa immagine disco è divisa in più file (.dmgpart); uniscili prima sul Mac</value>
+  </data>
+  <data name="Image.NewBundle" xml:space="preserve">
+    <value>questo pacchetto immagine usa un formato Mac più recente che non si può ancora aprire</value>
+  </data>
+  <data name="Image.NoPassphrase" xml:space="preserve">
+    <value>questa immagine disco si apre con un certificato, non con una password</value>
+  </data>
+  <data name="Image.NotBundle" xml:space="preserve">
+    <value>questa cartella non è un pacchetto immagine del Mac (.sparsebundle)</value>
+  </data>
+  <data name="Image.OldEncryption" xml:space="preserve">
+    <value>questa immagine disco è crittografata con il vecchio metodo di Mac OS X 10.4 e versioni precedenti; convertila prima su un Mac</value>
+  </data>
+  <data name="Image.OldFormat" xml:space="preserve">
+    <value>questo è un tipo di DMG molto vecchio; convertilo prima su un Mac</value>
+  </data>
+  <data name="Mount.WinFspMissing" xml:space="preserve">
+    <value>WinFsp non è installato. Per installarlo: winget install WinFsp.WinFsp</value>
+  </data>
+  <data name="Mount.WinFspNotLoaded" xml:space="preserve">
+    <value>WinFsp non è installato o non è stato possibile caricarlo ({0}). Per installarlo: winget install WinFsp.WinFsp</value>
+  </data>
+  <data name="Partition.Numbered" xml:space="preserve">
+    <value>partizione {0}</value>
+  </data>
+  <data name="Partition.Unpartitioned" xml:space="preserve">
+    <value>contenitore APFS senza partizioni</value>
+  </data>
+  <data name="Volume.ContentNotOnDisk" xml:space="preserve">
+    <value>il contenuto del file non si trova su questo disco, ma solo nel cloud (ad es. iCloud Drive); scaricalo prima sul Mac</value>
+  </data>
+  <data name="Volume.RoleBackup" xml:space="preserve">
+    <value>Backup</value>
+  </data>
+  <data name="Volume.RoleData" xml:space="preserve">
+    <value>Dati</value>
+  </data>
+  <data name="Volume.RoleInstaller" xml:space="preserve">
+    <value>Programma di installazione</value>
+  </data>
+  <data name="Volume.RolePreboot" xml:space="preserve">
+    <value>Preavvio</value>
+  </data>
+  <data name="Volume.RoleRecovery" xml:space="preserve">
+    <value>Recupero</value>
+  </data>
+  <data name="Volume.RoleSystem" xml:space="preserve">
+    <value>Sistema</value>
+  </data>
+  <data name="Volume.RoleUpdate" xml:space="preserve">
+    <value>Aggiornamento</value>
+  </data>
+  <data name="Volume.RoleUser" xml:space="preserve">
+    <value>Utente</value>
+  </data>
+  <data name="Volume.RoleVm" xml:space="preserve">
+    <value>Memoria virtuale</value>
+  </data>
+  <data name="Recovery.LostFolder" xml:space="preserve">
+    <value>File persi</value>
+  </data>
+  <data name="Recovery.OldFolder" xml:space="preserve">
+    <value>Vecchie registrazioni</value>
+  </data>
+</root>

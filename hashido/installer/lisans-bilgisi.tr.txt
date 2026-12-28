@@ -1,0 +1,16 @@
+﻿Hashido
+Copyright (C) 2026 Ersin Zorba
+
+Bu program özgür ve açık kaynaklı bir yazılımdır. GNU Genel Kamu Lisansı sürüm 3 (GPLv3) ile dağıtılır: programı ücretsiz kullanabilir, kopyalayabilir ve başkalarına verebilirsiniz. Değiştirip dağıtırsanız, değiştirdiğiniz sürümün kaynak kodunu da aynı lisansla paylaşmanız gerekir.
+
+Program hiçbir garanti olmadan sunulur. Programın Mac disklerinize yazmasına izin vermeden önce yedek almanızı öneririz.
+
+Bu kurulumun bilgisayarınızda yaptıkları: programı Program Files klasörüne kopyalar, WinFsp sürücüsü yoksa onu kurar, "Hashido" arka plan hizmetini (LocalSystem) kurup başlatır, tepsi simgesini her oturum açılışında her kullanıcı için başlatır, Başlat menüsüne Hashido'yu ekler, disk görüntüsü dosyalarının (.dmg, .sparseimage) "Birlikte aç" listesine Hashido'yu koyar ve programı WinFsp Launcher'a kaydeder. Hizmet programı güncel tutar: geliştiricinin imzaladığı yeni sürümleri izin penceresi açmadan kendisi kurar (Ayarlar › Güncellemeler). Kaldırma bunların hepsini kaldırır; WinFsp ve günlük kalır.
+
+Gizlilik: anonim raporlar yalnız program sorduğunda onay verirseniz gönderilir. Program ve hizmet, yeni sürüm olup olmadığını GitHub'a sorar; bunu yönetici Ayarlar › Güncellemeler'den kapatabilir. Gizlilik açıklaması: https://hashido.zorba.dev/tr/privacy/
+
+Kaynak kodu: https://github.com/ErsinZorba/Hashido
+
+Lisansın tam metni, kurulumdan sonra program klasöründeki LICENSE dosyasındadır.
+
+Dosya sistemi sürücüsü olarak WinFsp kullanılır: WinFsp - Windows File System Proxy, Copyright (C) Bill Zissimopoulos, https://github.com/winfsp/winfsp (GPLv3).

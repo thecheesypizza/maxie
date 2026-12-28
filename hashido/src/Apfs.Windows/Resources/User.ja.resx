@@ -1,0 +1,972 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="A11y.ForItem" xml:space="preserve">
+    <value>{0}：{1}</value>
+  </data>
+  <data name="About.Text" xml:space="preserve">
+    <value>Mac でフォーマットされた APFS および HFS+ ディスクを Windows で開きます。既定では読み取り専用で、APFS では書き込みも選択できます（試験的）。オープンソース、GPLv3 ライセンス。</value>
+  </data>
+  <data name="Action.AllowWriting" xml:space="preserve">
+    <value>書き込みを許可</value>
+  </data>
+  <data name="Action.BackToReadOnly" xml:space="preserve">
+    <value>読み取り専用に戻す</value>
+  </data>
+  <data name="Action.Cancel" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="Action.CancelDialog" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="Action.Checking" xml:space="preserve">
+    <value>確認中…</value>
+  </data>
+  <data name="Action.ChooseFolder" xml:space="preserve">
+    <value>フォルダーを選択…</value>
+  </data>
+  <data name="Action.Close" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="Action.ContinueAnyway" xml:space="preserve">
+    <value>このまま続行</value>
+  </data>
+  <data name="Action.ContinueInBackground" xml:space="preserve">
+    <value>バックグラウンドで続ける</value>
+  </data>
+  <data name="Action.CopyFiles" xml:space="preserve">
+    <value>コピー</value>
+  </data>
+  <data name="Action.Details" xml:space="preserve">
+    <value>詳細</value>
+  </data>
+  <data name="Action.Eject" xml:space="preserve">
+    <value>取り出す</value>
+  </data>
+  <data name="Action.EjectAnyway" xml:space="preserve">
+    <value>このまま取り出す</value>
+  </data>
+  <data name="Action.Ejecting" xml:space="preserve">
+    <value>取り出し中…</value>
+  </data>
+  <data name="Action.Exit" xml:space="preserve">
+    <value>終了</value>
+  </data>
+  <data name="Action.Forget" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="Action.Install" xml:space="preserve">
+    <value>インストール</value>
+  </data>
+  <data name="Action.InstallUpdate" xml:space="preserve">
+    <value>更新をインストール</value>
+  </data>
+  <data name="Action.OK" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Action.Open" xml:space="preserve">
+    <value>開く</value>
+  </data>
+  <data name="Action.OpenFolder" xml:space="preserve">
+    <value>フォルダーを開く</value>
+  </data>
+  <data name="Action.OpenImage" xml:space="preserve">
+    <value>ディスクイメージを開く…</value>
+  </data>
+  <data name="Action.OpenLog" xml:space="preserve">
+    <value>ログを開く</value>
+  </data>
+  <data name="Action.OpenMain" xml:space="preserve">
+    <value>メイン ウィンドウを開く</value>
+  </data>
+  <data name="Action.OpenReport" xml:space="preserve">
+    <value>レポートを開く</value>
+  </data>
+  <data name="Action.RecoverFiles" xml:space="preserve">
+    <value>ファイルを復旧…</value>
+  </data>
+  <data name="Action.Rescan" xml:space="preserve">
+    <value>再スキャン</value>
+  </data>
+  <data name="Action.Rescanning" xml:space="preserve">
+    <value>スキャン中…</value>
+  </data>
+  <data name="Action.SafelyEject" xml:space="preserve">
+    <value>安全に取り出す</value>
+  </data>
+  <data name="Action.Saving" xml:space="preserve">
+    <value>保存中…</value>
+  </data>
+  <data name="Action.ScanWholeDisk" xml:space="preserve">
+    <value>ディスク全体を調べる</value>
+  </data>
+  <data name="Action.Settings" xml:space="preserve">
+    <value>設定</value>
+  </data>
+  <data name="Action.Sponsor" xml:space="preserve">
+    <value>スポンサーになる</value>
+  </data>
+  <data name="Action.StarOnGitHub" xml:space="preserve">
+    <value>GitHub でスターを付ける</value>
+  </data>
+  <data name="Action.StartRecovery" xml:space="preserve">
+    <value>開始</value>
+  </data>
+  <data name="Action.StartService" xml:space="preserve">
+    <value>サービスを開始</value>
+  </data>
+  <data name="Action.StartingService" xml:space="preserve">
+    <value>開始しています…</value>
+  </data>
+  <data name="Action.StopRecovery" xml:space="preserve">
+    <value>中止</value>
+  </data>
+  <data name="Action.Unlock" xml:space="preserve">
+    <value>ロック解除</value>
+  </data>
+  <data name="Card.Backups" xml:space="preserve">
+    <value>バックアップ {0} 件</value>
+  </data>
+  <data name="Card.Checking" xml:space="preserve">
+    <value>ディスクを確認しています…</value>
+  </data>
+  <data name="Card.Failed" xml:space="preserve">
+    <value>開けませんでした</value>
+  </data>
+  <data name="Card.HardwareEncrypted" xml:space="preserve">
+    <value>ディスクを使用する Mac のチップで暗号化 · Windows では開けません</value>
+  </data>
+  <data name="Card.Free" xml:space="preserve">
+    <value>空き領域 {0}</value>
+  </data>
+  <data name="Card.NeedsPassword" xml:space="preserve">
+    <value>暗号化 · パスワードが必要</value>
+  </data>
+  <data name="Card.NoVolumes" xml:space="preserve">
+    <value>このディスクには表示できるボリュームがありません（macOS の内部ボリュームのみ）。</value>
+  </data>
+  <data name="Card.OneBackup" xml:space="preserve">
+    <value>バックアップ 1 件</value>
+  </data>
+  <data name="Card.OneSnapshot" xml:space="preserve">
+    <value>スナップショット 1 件</value>
+  </data>
+  <data name="Card.ReadOnly" xml:space="preserve">
+    <value>読み取り専用</value>
+  </data>
+  <data name="Card.Snapshots" xml:space="preserve">
+    <value>スナップショット {0} 件</value>
+  </data>
+  <data name="Card.Space" xml:space="preserve">
+    <value>空き領域 {1}/{0}</value>
+  </data>
+  <data name="Card.Units" xml:space="preserve">
+    <value>バイト|KB|MB|GB|TB</value>
+  </data>
+  <data name="Card.Writable" xml:space="preserve">
+    <value>書き込み可能（試験的）</value>
+  </data>
+  <data name="Card.WriteRefused" xml:space="preserve">
+    <value>書き込みを有効にできませんでした：{0} ディスクは読み取り専用のままです。</value>
+  </data>
+  <data name="Consent.Again" xml:space="preserve">
+    <value>以前、この質問に "{0}" とお答えいただきました。レポートを送ってくださる方がとても少なく、多くの問題が私に届いていないため、もう一度だけお尋ねします。再び "{0}" を選ぶか、このウィンドウを閉じると、自動レポートについて今後はお尋ねしません。</value>
+  </data>
+  <data name="Consent.Heading" xml:space="preserve">
+    <value>{0} の改善にご協力いただけますか？</value>
+  </data>
+  <data name="Consent.NeverHeading" xml:space="preserve">
+    <value>送信されない情報</value>
+  </data>
+  <data name="Consent.NeverList" xml:space="preserve">
+    <value>• ファイル、フォルダー、ディスクの名前、ファイルの内容
+• シリアル番号、識別子、正確なサイズ
+• パスワード、キー、パスワードのヒント
+• コンピューター名とユーザー名（IP アドレスは保存されません）</value>
+  </data>
+  <data name="Consent.No" xml:space="preserve">
+    <value>いいえ</value>
+  </data>
+  <data name="Consent.Privacy" xml:space="preserve">
+    <value>プライバシーに関する声明</value>
+  </data>
+  <data name="Consent.Sample" xml:space="preserve">
+    <value>レポートの例</value>
+  </data>
+  <data name="Consent.SampleIntro" xml:space="preserve">
+    <value>レポートはこのような内容です。これは例であり、送信されません。バージョン情報はこのコンピューターのもので、ディスクは架空のものです。</value>
+  </data>
+  <data name="Consent.SentHeading" xml:space="preserve">
+    <value>送信される情報</value>
+  </data>
+  <data name="Consent.SentList" xml:space="preserve">
+    <value>• プログラムと Windows のバージョン、プロセッサの種類、表示言語
+• 操作（接続、ロック解除、書き込み、安全な取り出し、更新）、その結果とエラー コード
+• ディスクの技術情報: 接続の種類（USB、NVMe など）、おおよそのサイズの範囲、ボリューム数、暗号化の種類、フォーマットの機能</value>
+  </data>
+  <data name="Consent.Text" xml:space="preserve">
+    <value>{0} は個人で無料で開発しています。ほかの方のディスクで動いているかどうかは、主に、許可してくださった方の匿名レポートで知ることができます。どのディスクが開けたか、開けなかったか、どこでエラーが起きたかがわかります。多くの不具合をこのレポートのおかげで修正できました。送信した内容の確認や送信の停止は、いつでも設定から行えます。レポートは 18 か月後に削除されます。</value>
+  </data>
+  <data name="Consent.Yes" xml:space="preserve">
+    <value>はい、送信する</value>
+  </data>
+  <data name="Design.Brand" xml:space="preserve">
+    <value>Hashido</value>
+  </data>
+  <data name="Design.Windows" xml:space="preserve">
+    <value>Windows 11</value>
+  </data>
+  <data name="Disk.Gone" xml:space="preserve">
+    <value>このディスクはもう接続されていません。</value>
+  </data>
+  <data name="Disk.PhysicalName" xml:space="preserve">
+    <value>ディスク {0}（{1}）</value>
+  </data>
+  <data name="Drive.Shadowed" xml:space="preserve">
+    <value>この Windows セッションでは {0} が別のドライブ (割り当てられたネットワーク ドライブまたは subst ドライブ) を指しているため、エクスプローラーは "{1}" ではなくそのドライブを開きます。その割り当てを解除すると、"{1}" が {0} として表示されます。</value>
+  </data>
+  <data name="Duration.HoursMinutes" xml:space="preserve">
+    <value>{0} 時間 {1} 分</value>
+  </data>
+  <data name="Duration.Minutes" xml:space="preserve">
+    <value>{0} 分</value>
+  </data>
+  <data name="Eject.Busy" xml:space="preserve">
+    <value>{0} 上のファイルが現在開かれているか、コピー中です（{1}）。今取り出すとコピーは途中で中断されますが、Mac のディスクが損傷することはありません。</value>
+  </data>
+  <data name="Eject.BusyHeading" xml:space="preserve">
+    <value>コピーが進行中のようです</value>
+  </data>
+  <data name="Eject.Detached" xml:space="preserve">
+    <value>ディスクを解放しました。</value>
+  </data>
+  <data name="Eject.Ejected" xml:space="preserve">
+    <value>ディスクを安全に取り出しました。</value>
+  </data>
+  <data name="Eject.Failed" xml:space="preserve">
+    <value>ディスクを取り出せませんでした。ディスクを使用しているプログラムを閉じて、もう一度お試しください。</value>
+  </data>
+  <data name="Eject.Remounting" xml:space="preserve">
+    <value>{0}ディスクを再度マウントしています。</value>
+  </data>
+  <data name="Error.OperationFailed" xml:space="preserve">
+    <value>操作を完了できませんでした。もう一度お試しください。解決しない場合は、設定からログを開いてください。</value>
+  </data>
+  <data name="Error.ServiceUnreachable" xml:space="preserve">
+    <value>サービスに接続できませんでした。数秒後にもう一度お試しください。解決しない場合は、コンピューターを再起動してください。</value>
+  </data>
+  <data name="Error.Unknown" xml:space="preserve">
+    <value>不明なエラーです。</value>
+  </data>
+  <data name="Hello.Unlock" xml:space="preserve">
+    <value>保存されたパスワードでロック解除: {0}</value>
+  </data>
+  <data name="Image.AllFiles" xml:space="preserve">
+    <value>すべてのファイル</value>
+  </data>
+  <data name="Image.Busy" xml:space="preserve">
+    <value>"{0}" の中のファイルが開かれているか、コピー中です ({1})。今取り出すとコピーは途中で止まります。イメージファイル自体は変わりません。</value>
+  </data>
+  <data name="Image.Damaged" xml:space="preserve">
+    <value>このイメージは破損しているか、不完全です。ダウンロードまたはコピーしたものであれば、ファイルを入手し直してください。</value>
+  </data>
+  <data name="Image.FileType" xml:space="preserve">
+    <value>Mac のディスクイメージ</value>
+  </data>
+  <data name="Image.HostGone" xml:space="preserve">
+    <value>"{0}" が予期せず閉じられ、ドライブが削除されました。もう一度開くことができます。</value>
+  </data>
+  <data name="Image.KeepsChanging" xml:space="preserve">
+    <value>イメージを開いている間、変更が続いていました。Mac の書き込みが終わってから、もう一度開いてください。</value>
+  </data>
+  <data name="Image.MenuFile" xml:space="preserve">
+    <value>イメージファイル (.dmg、.sparseimage)…</value>
+  </data>
+  <data name="Image.MenuFolder" xml:space="preserve">
+    <value>バンドルフォルダー (.sparsebundle)…</value>
+  </data>
+  <data name="Image.NoVolume" xml:space="preserve">
+    <value>このファイルには Mac のボリューム (APFS または HFS+) がありません。ダウンロードまたはコピーしたものであれば、不完全な可能性があります。ファイルを入手し直してください。</value>
+  </data>
+  <data name="Image.OpenFailed" xml:space="preserve">
+    <value>"{0}" を開けませんでした</value>
+  </data>
+  <data name="Image.Opening" xml:space="preserve">
+    <value>開いています…</value>
+  </data>
+  <data name="Image.Refreshing" xml:space="preserve">
+    <value>このイメージは現在変更されています。変更が終わると、もう一度開きます。</value>
+  </data>
+  <data name="Image.Reopened" xml:space="preserve">
+    <value>"{0}" の内容が変わったため、新しい内容で開き直しました。</value>
+  </data>
+  <data name="Image.Unreachable" xml:space="preserve">
+    <value>"{0}" を読み取れません。保存されているディスクまたはネットワークとの接続が切れました。</value>
+  </data>
+  <data name="Language.Windows" xml:space="preserve">
+    <value>Windows の言語</value>
+  </data>
+  <data name="List.Connecting" xml:space="preserve">
+    <value>接続しています…</value>
+  </data>
+  <data name="List.NoDiskBody" xml:space="preserve">
+    <value>Mac のディスクを接続してください。数秒以内にここに表示されます。ディスクはまず読み取り専用で開かれます。書き込みたい場合は、"書き込みを許可" ボタンで別途許可してください。</value>
+  </data>
+  <data name="List.NoDiskHeading" xml:space="preserve">
+    <value>Mac のディスクはまだありません</value>
+  </data>
+  <data name="List.ServiceDownBody" xml:space="preserve">
+    <value>ディスクをマウントするサービスに接続できません。コンピューターを再起動するか、プログラムを再インストールしてみてください。</value>
+  </data>
+  <data name="List.ServiceDownHeading" xml:space="preserve">
+    <value>バックグラウンド サービスが実行されていません</value>
+  </data>
+  <data name="List.WinFspMissingBody" xml:space="preserve">
+    <value>{0} を再インストールしてください。セットアップで WinFsp もインストールされます。</value>
+  </data>
+  <data name="List.WinFspMissingHeading" xml:space="preserve">
+    <value>WinFsp が見つかりません</value>
+  </data>
+  <data name="Log.NoneYet" xml:space="preserve">
+    <value>ログはまだありません。</value>
+  </data>
+  <data name="Main.Disks" xml:space="preserve">
+    <value>ディスク</value>
+  </data>
+  <data name="Main.UpToDate" xml:space="preserve">
+    <value>{0} は最新です</value>
+  </data>
+  <data name="Main.Version" xml:space="preserve">
+    <value>バージョン {0}</value>
+  </data>
+  <data name="Notice.CloseWriteFailed" xml:space="preserve">
+    <value>{0}：最新の変更の一部をディスクに書き込めませんでした（ディスクが取り外された可能性があります）。ディスクは前回保存された状態で開かれます。詳細：{1}</value>
+  </data>
+  <data name="Notice.ContainerOpenFailed" xml:space="preserve">
+    <value>{0} を開けませんでした。{1}</value>
+  </data>
+  <data name="Notice.Detached" xml:space="preserve">
+    <value>{0} を解放しました。Hashido はこのディスクを使用しなくなりました。再度マウントするには "再スキャン" を使用してください。</value>
+  </data>
+  <data name="Notice.DiskMounted" xml:space="preserve">
+    <value>{0}：ドライブ {1} をマウントしました（読み取り専用）。</value>
+  </data>
+  <data name="Notice.DiskUnreadable" xml:space="preserve">
+    <value>{0} を読み取れませんでした：{1}</value>
+  </data>
+  <data name="Notice.Ejected" xml:space="preserve">
+    <value>{0} を安全に取り出しました。ケーブルを抜いてもかまいません。</value>
+  </data>
+  <data name="Notice.MountFailed" xml:space="preserve">
+    <value>"{0}" をマウントできませんでした。{1}</value>
+  </data>
+  <data name="Notice.Mounted" xml:space="preserve">
+    <value>"{0}" をドライブ {1} としてマウントしました（読み取り専用）。</value>
+  </data>
+  <data name="Notice.MountedWritable" xml:space="preserve">
+    <value>"{0}" を【書き込み可能】な状態でドライブ {1} としてマウントしました（試験的）。ディスクを取り外す前に "安全に取り出す" を使用してください。</value>
+  </data>
+  <data name="Notice.MountedWritableMany" xml:space="preserve">
+    <value>{0}：ドライブ {1} を【書き込み可能】な状態でマウントしました（試験的）。ディスクを取り外す前に "安全に取り出す" を使用してください。</value>
+  </data>
+  <data name="Notice.RemountedReadOnly" xml:space="preserve">
+    <value>{0} を読み取り専用で再マウントしました。変更は保存されました。</value>
+  </data>
+  <data name="Notice.VolumeOpenFailed" xml:space="preserve">
+    <value>{0}：ボリューム {1} を開けませんでした。{2}</value>
+  </data>
+  <data name="Password.Hide" xml:space="preserve">
+    <value>パスワードを隠す</value>
+  </data>
+  <data name="Password.Hint" xml:space="preserve">
+    <value>ヒント：{0}</value>
+  </data>
+  <data name="Password.Locked" xml:space="preserve">
+    <value>"{0}" はロックされています</value>
+  </data>
+  <data name="Password.NotRemembered" xml:space="preserve">
+    <value>このコンピューターにパスワードを記憶できませんでした。次回もパスワードを入力する必要があります。</value>
+  </data>
+  <data name="Password.Prompt" xml:space="preserve">
+    <value>このボリュームは暗号化されています。開くには、Mac でディスクを暗号化したときに設定したパスワードを入力してください。</value>
+  </data>
+  <data name="Password.Reassurance" xml:space="preserve">
+    <value>ディスクは読み取り専用で開かれます。パスワードは、指定した場合にのみ保存されます。</value>
+  </data>
+  <data name="Password.Remember" xml:space="preserve">
+    <value>このコンピューターに記憶する</value>
+  </data>
+  <data name="Password.RememberHello" xml:space="preserve">
+    <value>ディスクを接続すると、Windows Hello で開きます。</value>
+  </data>
+  <data name="Password.RememberNoHello" xml:space="preserve">
+    <value>このアカウントでサインインした人は誰でも、パスワードなしでディスクを開けます。</value>
+  </data>
+  <data name="Password.SavedInvalid" xml:space="preserve">
+    <value>保存されたパスワードは使えなくなりました。</value>
+  </data>
+  <data name="Password.Show" xml:space="preserve">
+    <value>パスワードを表示</value>
+  </data>
+  <data name="Password.Title" xml:space="preserve">
+    <value>{0}：暗号化されたボリューム</value>
+  </data>
+  <data name="Problem.Ask" xml:space="preserve">
+    <value>{0} は一人で開発しているため、この問題はご報告いただかないと私にはわかりません。ワンクリックで報告でき、修正の助けになります。レポートにはお名前、ファイル、ディスクの名前は含まれません。送信されるのはこの問題だけです。</value>
+  </data>
+  <data name="Problem.AskMany" xml:space="preserve">
+    <value>{0} は一人で開発しているため、これらの問題はご報告いただかないと私にはわかりません。ワンクリックで報告でき、修正の助けになります。レポートにはお名前、ファイル、ディスクの名前は含まれません。送信されるのはこれらの問題だけです。</value>
+  </data>
+  <data name="Problem.Count" xml:space="preserve">
+    <value>このレポートに含まれる問題：{0} 件（ほぼ同時に発生）</value>
+  </data>
+  <data name="Problem.CrashHeading" xml:space="preserve">
+    <value>{0} が予期せず終了しました</value>
+  </data>
+  <data name="Problem.CrashText" xml:space="preserve">
+    <value>プログラムは再び起動しました。接続中のディスクに影響はありません。ディスクイメージを開いていた場合は、もう一度開いてください。</value>
+  </data>
+  <data name="Problem.DiskHeading" xml:space="preserve">
+    <value>このディスクを開けませんでした</value>
+  </data>
+  <data name="Problem.DontReport" xml:space="preserve">
+    <value>報告しない</value>
+  </data>
+  <data name="Problem.PartHeading" xml:space="preserve">
+    <value>このディスクの一部を開けませんでした</value>
+  </data>
+  <data name="Problem.Report" xml:space="preserve">
+    <value>問題を報告</value>
+  </data>
+  <data name="Problem.SaveHeading" xml:space="preserve">
+    <value>最新の変更を保存できませんでした</value>
+  </data>
+  <data name="Problem.ServiceHeading" xml:space="preserve">
+    <value>{0} のサービスが予期せず停止しました</value>
+  </data>
+  <data name="Problem.ServiceText" xml:space="preserve">
+    <value>サービスが再び開始すると、ディスクはもう一度マウントされます。暗号化されたディスクでは、パスワードを再度求められることがあります。書き込みを有効にしていたディスクでは、保存されていない最新の変更が失われた可能性があります。</value>
+  </data>
+  <data name="Problem.ShowIntro" xml:space="preserve">
+    <value>"{0}" を選ぶと、次の内容が送信されます：</value>
+  </data>
+  <data name="Problem.ShowReport" xml:space="preserve">
+    <value>レポートを表示</value>
+  </data>
+  <data name="Problem.UnlockHeading" xml:space="preserve">
+    <value>ボリュームのロックを解除できませんでした</value>
+  </data>
+  <data name="Problem.UpdateHeading" xml:space="preserve">
+    <value>更新をインストールできませんでした</value>
+  </data>
+  <data name="Recovery.AlreadyRunning" xml:space="preserve">
+    <value>別の復旧が実行中です。終わるまでお待ちください。</value>
+  </data>
+  <data name="Recovery.ChooseDisk" xml:space="preserve">
+    <value>破損したディスク</value>
+  </data>
+  <data name="Recovery.ChooseTarget" xml:space="preserve">
+    <value>コピー先</value>
+  </data>
+  <data name="Recovery.CloseText" xml:space="preserve">
+    <value>このウィンドウを閉じても続けられます。終わると通知が届きます。通知領域のメニューの "{0}" でこのウィンドウをもう一度開けます。</value>
+  </data>
+  <data name="Recovery.Copying" xml:space="preserve">
+    <value>コピー中: {0:N0} / {1:N0} ファイル、{2} / {3}</value>
+  </data>
+  <data name="Recovery.Counting" xml:space="preserve">
+    <value>ファイルを数えています…</value>
+  </data>
+  <data name="Recovery.DoneHeading" xml:space="preserve">
+    <value>復旧が完了しました</value>
+  </data>
+  <data name="Recovery.DoneNotice" xml:space="preserve">
+    <value>復旧が完了しました。すべて読み取れた: {0:N0}、不完全: {1:N0}、古い記録から: {2:N0}。</value>
+  </data>
+  <data name="Recovery.EjectBusy" xml:space="preserve">
+    <value>{0} からファイルを復旧しています。今取り出すと復旧は途中で止まります。</value>
+  </data>
+  <data name="Recovery.EndedChanged" xml:space="preserve">
+    <value>別のプログラムがディスクの内容を変更しました。</value>
+  </data>
+  <data name="Recovery.EndedDiskGone" xml:space="preserve">
+    <value>ディスクが取り外されたか、接続が切れました。</value>
+  </data>
+  <data name="Recovery.EndedService" xml:space="preserve">
+    <value>Hashido サービスが復旧を終了しました。もう一度開始できます。</value>
+  </data>
+  <data name="Recovery.EndedSleep" xml:space="preserve">
+    <value>コンピューターがスリープ状態になりました。</value>
+  </data>
+  <data name="Recovery.ExitText" xml:space="preserve">
+    <value>今 Hashido を終了すると、復旧は途中で止まります。それまでにコピーしたファイルはそのまま残ります。</value>
+  </data>
+  <data name="Recovery.Intro" xml:space="preserve">
+    <value>Hashido は読み取れるファイルを別のディスクにコピーし、破損したディスクには何も書き込みません。削除されたファイルは戻せません。ディスクからカチカチ音がする場合や接続が何度も切れる場合は、中止して専門業者に相談してください。</value>
+  </data>
+  <data name="Recovery.NoDisks" xml:space="preserve">
+    <value>Mac のディスクもリムーバブルディスクも接続されていません。ディスクを接続すると、数秒以内にここに表示されます。</value>
+  </data>
+  <data name="Recovery.NoTarget" xml:space="preserve">
+    <value>別のディスクのフォルダーを選んでください。</value>
+  </data>
+  <data name="Recovery.NothingFound" xml:space="preserve">
+    <value>このディスクには、読み取れるファイルのある Mac ボリュームが見つかりませんでした。</value>
+  </data>
+  <data name="Recovery.ReadOnlyFirst" xml:space="preserve">
+    <value>このディスクは書き込みが許可されています。先に "読み取り専用に戻す" を選んでから、もう一度お試しください。</value>
+  </data>
+  <data name="Recovery.Reading" xml:space="preserve">
+    <value>フォルダーを読み取っています…</value>
+  </data>
+  <data name="Recovery.Remaining" xml:space="preserve">
+    <value>残り約 {0}</value>
+  </data>
+  <data name="Recovery.Retrying" xml:space="preserve">
+    <value>飛ばした部分をもう一度試しています…</value>
+  </data>
+  <data name="Recovery.RunningHeading" xml:space="preserve">
+    <value>復旧はまだ実行中です</value>
+  </data>
+  <data name="Recovery.ScanOffer" xml:space="preserve">
+    <value>ディスクの一部の記録を読み取れませんでした。ディスク全体を調べると、さらにファイルが見つかることがあります。</value>
+  </data>
+  <data name="Recovery.ScanTime" xml:space="preserve">
+    <value>約 {0} かかります。ディスクが故障しかけている場合はさらに長くかかります。</value>
+  </data>
+  <data name="Recovery.Scanning" xml:space="preserve">
+    <value>ディスク全体を調べています: {0} / {1}</value>
+  </data>
+  <data name="Recovery.Searching" xml:space="preserve">
+    <value>Mac のボリュームを探しています…</value>
+  </data>
+  <data name="Recovery.StoppedHeading" xml:space="preserve">
+    <value>復旧は途中で止まりました</value>
+  </data>
+  <data name="Recovery.Title" xml:space="preserve">
+    <value>破損したディスクからファイルを復旧</value>
+  </data>
+  <data name="Recovery.Unrecognized" xml:space="preserve">
+    <value>Mac のパーティションが見つかりません</value>
+  </data>
+  <data name="Recovery.UpdateBlocked" xml:space="preserve">
+    <value>ファイルの復旧中は更新をインストールできません。復旧が終わってからもう一度お試しください。</value>
+  </data>
+  <data name="Recovery.VolumeAllOld" xml:space="preserve">
+    <value>最新の記録を読み取れないため、すべて古い記録からのファイルです</value>
+  </data>
+  <data name="Recovery.VolumeLost" xml:space="preserve">
+    <value>記録が見つからないボリューム</value>
+  </data>
+  <data name="Recovery.VolumeNoPassword" xml:space="preserve">
+    <value>パスワードが入力されなかったため飛ばしました</value>
+  </data>
+  <data name="Recovery.Volumes" xml:space="preserve">
+    <value>コピーするボリューム</value>
+  </data>
+  <data name="Recovery.WriteBlocked" xml:space="preserve">
+    <value>このディスクからファイルを復旧しています。書き込みは復旧が終わってから許可できます。</value>
+  </data>
+  <data name="Release.Changed" xml:space="preserve">
+    <value>は別のプログラムによって変更された（再フォーマットなど）ため、ドライブを取り外しました</value>
+  </data>
+  <data name="Release.Removed" xml:space="preserve">
+    <value>は取り外されました</value>
+  </data>
+  <data name="Release.SafeToRemove" xml:space="preserve">
+    <value>は安全に取り外せるようにマウントが解除されました。今すぐケーブルを抜いて構いません</value>
+  </data>
+  <data name="Release.Sentence" xml:space="preserve">
+    <value>{0}{1}。</value>
+  </data>
+  <data name="Release.ServiceStopped" xml:space="preserve">
+    <value>はサービスが停止したため、マウントが解除されました</value>
+  </data>
+  <data name="Release.UnsavedLost" xml:space="preserve">
+    <value>保存されていない最新の変更を書き込めませんでした。ディスクは前回保存された状態で開かれます。</value>
+  </data>
+  <data name="Release.UnsavedNotWrittenChanged" xml:space="preserve">
+    <value>ディスク上の新しい内容を損なわないよう、保存されていない最新の変更は書き込みませんでした。</value>
+  </data>
+  <data name="Sent.Intro" xml:space="preserve">
+    <value>このコンピューターから最近送信したレポートです（新しい順、送信したとおりの形式）：</value>
+  </data>
+  <data name="Sent.None" xml:space="preserve">
+    <value>まだ何も送信していません。</value>
+  </data>
+  <data name="Sent.Title" xml:space="preserve">
+    <value>送信したレポート</value>
+  </data>
+  <data name="Settings.AboutHeading" xml:space="preserve">
+    <value>バージョン情報</value>
+  </data>
+  <data name="Settings.AdminOnly" xml:space="preserve">
+    <value>この設定を変更できるのは管理者のみです。</value>
+  </data>
+  <data name="Settings.AppearanceHeading" xml:space="preserve">
+    <value>外観</value>
+  </data>
+  <data name="Settings.AppearanceNote" xml:space="preserve">
+    <value>新しいデザインは、プログラムを再起動すると反映されます。</value>
+  </data>
+  <data name="Settings.CheckFailed" xml:space="preserve">
+    <value>更新を確認できませんでした。しばらくしてからもう一度お試しください。</value>
+  </data>
+  <data name="Settings.CheckNow" xml:space="preserve">
+    <value>今すぐ確認</value>
+  </data>
+  <data name="Settings.DamagedHeading" xml:space="preserve">
+    <value>破損したディスク</value>
+  </data>
+  <data name="Settings.DamagedText" xml:space="preserve">
+    <value>Mac のディスクが開かない場合や一部のファイルを読み取れない場合、Hashido は読み取れるファイルを別のディスクにコピーできます。</value>
+  </data>
+  <data name="Settings.Design" xml:space="preserve">
+    <value>デザイン</value>
+  </data>
+  <data name="Settings.Language" xml:space="preserve">
+    <value>言語</value>
+  </data>
+  <data name="Settings.LanguageNote" xml:space="preserve">
+    <value>新しい言語は、プログラムを再起動すると反映されます。</value>
+  </data>
+  <data name="Settings.NotificationsHeading" xml:space="preserve">
+    <value>通知</value>
+  </data>
+  <data name="Settings.NotifyAll" xml:space="preserve">
+    <value>すべての通知</value>
+  </data>
+  <data name="Settings.NotifyImportant" xml:space="preserve">
+    <value>重要な通知のみ</value>
+  </data>
+  <data name="Settings.NotifyImportantNote" xml:space="preserve">
+    <value>警告と、ご自身で始めた操作の結果（"安全に取り出す" など）は引き続き表示されます。</value>
+  </data>
+  <data name="Settings.NotifyOff" xml:space="preserve">
+    <value>通知を完全にオフにする</value>
+  </data>
+  <data name="Settings.NotifyOffNote" xml:space="preserve">
+    <value>警告や操作の結果も表示されません。更新をインストールするときに Windows が許可を求める直前のお知らせだけは表示されます。すべて引き続きログに記録されます。</value>
+  </data>
+  <data name="Settings.PasswordsHeading" xml:space="preserve">
+    <value>記憶したパスワード</value>
+  </data>
+  <data name="Settings.PasswordsNote" xml:space="preserve">
+    <value>"削除" を選ぶと、パスワードはすぐに削除されます。</value>
+  </data>
+  <data name="Settings.RecycleBin" xml:space="preserve">
+    <value>削除したファイルをごみ箱に移動する</value>
+  </data>
+  <data name="Settings.RecycleBinNote" xml:space="preserve">
+    <value>次に "書き込みを許可" を選んだときから有効になります。オフにすると、ファイルは完全に削除されます。ごみ箱にあるファイルは、ディスク上の隠しフォルダーに残ります。</value>
+  </data>
+  <data name="Settings.Reports" xml:space="preserve">
+    <value>エラー、クラッシュ、成功した操作について匿名のレポートを送信する</value>
+  </data>
+  <data name="Settings.ReportsHeading" xml:space="preserve">
+    <value>自動レポート</value>
+  </data>
+  <data name="Settings.SaveFailed" xml:space="preserve">
+    <value>一部の設定を保存できなかったため、保持されない可能性があります。しばらくしてからもう一度お試しください。</value>
+  </data>
+  <data name="Settings.ShowSent" xml:space="preserve">
+    <value>送信した内容を表示</value>
+  </data>
+  <data name="Settings.SupportHeading" xml:space="preserve">
+    <value>開発者を応援</value>
+  </data>
+  <data name="Settings.SupportText" xml:space="preserve">
+    <value>{0} は無料のオープンソースで、一人で開発しています。お役に立てているなら、開発を応援していただけます。</value>
+  </data>
+  <data name="Settings.Theme" xml:space="preserve">
+    <value>テーマ</value>
+  </data>
+  <data name="Settings.Title" xml:space="preserve">
+    <value>{0} の設定</value>
+  </data>
+  <data name="Settings.UpToDate" xml:space="preserve">
+    <value>{0} は最新です。</value>
+  </data>
+  <data name="Settings.UpdateAutoInstall" xml:space="preserve">
+    <value>更新プログラムを自動的にインストールする</value>
+  </data>
+  <data name="Settings.UpdateAutoNote" xml:space="preserve">
+    <value>更新プログラムは、許可を求めるウィンドウを表示せずにバックグラウンドでインストールされます。使用中のディスクが中断されることはありません。</value>
+  </data>
+  <data name="Settings.UpdateNotify" xml:space="preserve">
+    <value>新しいバージョンが公開されたら知らせる</value>
+  </data>
+  <data name="Settings.UpdatesHeading" xml:space="preserve">
+    <value>更新</value>
+  </data>
+  <data name="Settings.WhatIsSent" xml:space="preserve">
+    <value>何が送信されますか？</value>
+  </data>
+  <data name="Settings.WritingHeading" xml:space="preserve">
+    <value>書き込み可能なディスク</value>
+  </data>
+  <data name="Support.Prompt" xml:space="preserve">
+    <value>{0} はお役に立っていますか？開発を応援していただけます。</value>
+  </data>
+  <data name="Theme.Dark" xml:space="preserve">
+    <value>ダーク</value>
+  </data>
+  <data name="Theme.Light" xml:space="preserve">
+    <value>ライト</value>
+  </data>
+  <data name="Theme.System" xml:space="preserve">
+    <value>Windows に合わせる</value>
+  </data>
+  <data name="Tray.MenuEject" xml:space="preserve">
+    <value>{0}{1}：安全に取り出す</value>
+  </data>
+  <data name="Tray.MenuEjectImage" xml:space="preserve">
+    <value>{0}{1}: 取り出す</value>
+  </data>
+  <data name="Tray.MenuNoDisk" xml:space="preserve">
+    <value>Mac のディスクが接続されていません</value>
+  </data>
+  <data name="Tray.MenuServiceDown" xml:space="preserve">
+    <value>サービスが実行されていません（インストールを確認してください）</value>
+  </data>
+  <data name="Tray.StillRunning" xml:space="preserve">
+    <value>プログラムは通知領域で引き続き実行されています。ディスクにはここからアクセスできます。</value>
+  </data>
+  <data name="Tray.TipMounted" xml:space="preserve">
+    <value>{0}：{1} 個のボリュームがマウントされています</value>
+  </data>
+  <data name="Tray.TipNoVolumes" xml:space="preserve">
+    <value>{0}：マウントされたボリュームはありません</value>
+  </data>
+  <data name="Tray.TipServiceDown" xml:space="preserve">
+    <value>{0}：サービスが実行されていません</value>
+  </data>
+  <data name="Unlock.Failed" xml:space="preserve">
+    <value>ロックを解除できませんでした。</value>
+  </data>
+  <data name="Unlock.MountFailed" xml:space="preserve">
+    <value>ボリュームをマウントできませんでした。ディスクを取り出して、接続し直してください。</value>
+  </data>
+  <data name="Unlock.Mounted" xml:space="preserve">
+    <value>"{0}" を {1} としてマウントしました。</value>
+  </data>
+  <data name="Unlock.NotWaiting" xml:space="preserve">
+    <value>このボリュームはもうパスワードの入力を待っていません。</value>
+  </data>
+  <data name="Unlock.ReadOnlyFirst" xml:space="preserve">
+    <value>このパーティションは書き込みが許可されているため、このボリュームはロックされたまま変更されません。ロックを解除するには、先に "読み取り専用に戻す" を選択してください。</value>
+  </data>
+  <data name="Update.Available" xml:space="preserve">
+    <value>バージョン {0} が公開されました。クリックすると {1} が開きます。</value>
+  </data>
+  <data name="Update.ConfirmHeading" xml:space="preserve">
+    <value>{0} {1} をインストールしますか?</value>
+  </data>
+  <data name="Update.ConfirmImages" xml:space="preserve">
+    <value>開いているディスクイメージも閉じられます。</value>
+  </data>
+  <data name="Update.ConfirmText" xml:space="preserve">
+    <value>接続されている Mac のディスクは先に安全に取り出されます。インストールには Windows の許可が求められます。</value>
+  </data>
+  <data name="Update.ConfirmTextService" xml:space="preserve">
+    <value>接続中の Mac ディスクは、先に安全に取り出されます。セットアップが完了したら、外付けディスクを接続し直してください。</value>
+  </data>
+  <data name="Update.Downloading" xml:space="preserve">
+    <value>バージョン {0} をダウンロードしています… {1}%</value>
+  </data>
+  <data name="Update.DownloadingShort" xml:space="preserve">
+    <value>ダウンロード中… {0}%</value>
+  </data>
+  <data name="Update.Installing" xml:space="preserve">
+    <value>{0} {1} をインストールしています。Windows の許可が求められます。</value>
+  </data>
+  <data name="Update.InstallingNow" xml:space="preserve">
+    <value>更新しています…</value>
+  </data>
+  <data name="Update.Link" xml:space="preserve">
+    <value>バージョン {0} が公開されました</value>
+  </data>
+  <data name="Update.Ready" xml:space="preserve">
+    <value>{0} {1} の準備ができました。ここをクリックし、"更新をインストール" を選んでください。</value>
+  </data>
+  <data name="Update.Updated" xml:space="preserve">
+    <value>{0} はバージョン {1} に更新されました。</value>
+  </data>
+  <data name="Update.WorkInProgress" xml:space="preserve">
+    <value>現在、更新をインストールできません。別のウィンドウまたは別のユーザーのセッションで、ファイルのコピーや復旧が行われているか、ディスクイメージが開かれています。終わってからもう一度お試しください。</value>
+  </data>
+  <data name="Volume.DefaultName" xml:space="preserve">
+    <value>ボリューム {0}</value>
+  </data>
+  <data name="Volume.InternalRole" xml:space="preserve">
+    <value>macOS 内部ボリューム（{0}）</value>
+  </data>
+  <data name="Volume.HardwareEncrypted" xml:space="preserve">
+    <value>このボリュームは、Mac 本体のセキュリティチップ（T2 または Apple シリコン）で暗号化されています。鍵はディスクではなくその Mac の中にあるため、Windows では開けません。ディスクは破損していません。ディスクには何も書き込まれていません。ファイルにアクセスするには、ディスクをその Mac に接続してください。</value>
+  </data>
+  <data name="Write.AlreadyReadOnly" xml:space="preserve">
+    <value>このパーティションは既に読み取り専用です。</value>
+  </data>
+  <data name="Write.AlreadyWritable" xml:space="preserve">
+    <value>このパーティションでは既に書き込みが許可されています。</value>
+  </data>
+  <data name="Write.Busy" xml:space="preserve">
+    <value>{0} 上のファイルが現在開かれているか、コピー中です（{1}）。続行すると、ドライブのマウントが一時的に解除されて再度マウントされ、開いているファイルは閉じられます。</value>
+  </data>
+  <data name="Write.BusyHeading" xml:space="preserve">
+    <value>ディスクは使用中です</value>
+  </data>
+  <data name="Write.CheckFailed" xml:space="preserve">
+    <value>ディスクを確認できませんでした：{0}</value>
+  </data>
+  <data name="Write.ConfirmDeleteDirect" xml:space="preserve">
+    <value>• このディスクで削除したファイルはごみ箱に移動されず、完全に削除されます。</value>
+  </data>
+  <data name="Write.ConfirmDeleteRecycle" xml:space="preserve">
+    <value>• このディスクで削除したファイルはごみ箱に移動されます。設定でオフにできます。</value>
+  </data>
+  <data name="Write.ConfirmHeading" xml:space="preserve">
+    <value>このディスクへの書き込みを許可しますか？</value>
+  </data>
+  <data name="Write.ConfirmLocked" xml:space="preserve">
+    <value>{0} はロックされています。"ロック解除" を選ぶと、先にロックを解除し、続けてこのボリュームも書き込み可能にします。"書き込みを許可" を選ぶと、ロックされたまま変更されません。書き込みが許可されている間は、ロックを解除できません。</value>
+  </data>
+  <data name="Write.ConfirmLockedMany" xml:space="preserve">
+    <value>{0} はロックされています。"ロック解除" を選ぶと、先にロックを解除し、続けてこれらのボリュームも書き込み可能にします。"書き込みを許可" を選ぶと、ロックされたまま変更されません。書き込みが許可されている間は、ロックを解除できません。</value>
+  </data>
+  <data name="Write.ConfirmText" xml:space="preserve">
+    <value>{0}
+
+書き込みは【試験的】な機能です。重要なファイルのバックアップがあることを確認してください。
+
+• 最初にディスクが確認され、問題が見つかった場合は書き込みは有効になりません。
+• ディスクを取り外す前や Mac に接続する前には、必ず "安全に取り出す" を使用してください。
+{1}
+• いつでも "読み取り専用に戻す" を選択できます。変更は保存されます。</value>
+  </data>
+  <data name="Write.EnableFailed" xml:space="preserve">
+    <value>書き込みを有効にできませんでした：{0} ディスクは読み取り専用のままです。ファイルの読み取りとコピーは引き続き行えます。</value>
+  </data>
+  <data name="Write.EnableFailedTitle" xml:space="preserve">
+    <value>書き込みを有効にできませんでした</value>
+  </data>
+  <data name="Write.Enabled" xml:space="preserve">
+    <value>"{0}"（{1}）で書き込みが許可されました。</value>
+  </data>
+  <data name="Write.HfsReadOnly" xml:space="preserve">
+    <value>HFS+ ディスクは現在のところ読み取りのみ可能です。</value>
+  </data>
+  <data name="Write.NoSuchPartition" xml:space="preserve">
+    <value>このディスクにはそのような APFS パーティションはありません。</value>
+  </data>
+  <data name="Write.PreviousRequestPending" xml:space="preserve">
+    <value>このパーティションに対する前回の要求がまだ完了していません。</value>
+  </data>
+  <data name="Write.RemountedReadOnly" xml:space="preserve">
+    <value>ディスクを読み取り専用で再マウントしました。</value>
+  </data>
+  <data name="Recovery.Folder" xml:space="preserve">
+    <value>Hashido 復旧 {0}</value>
+  </data>
+  <data name="Recovery.ReportFile" xml:space="preserve">
+    <value>Hashido 復旧レポート.txt</value>
+  </data>
+  <data name="Recovery.IncompleteMark" xml:space="preserve">
+    <value> (不完全)</value>
+  </data>
+  <data name="Recovery.UnnamedVolume" xml:space="preserve">
+    <value>名前のないボリューム</value>
+  </data>
+  <data name="Recovery.NothingRead" xml:space="preserve">
+    <value>まったく読み取れませんでした</value>
+  </data>
+  <data name="Recovery.MissingPart" xml:space="preserve">
+    <value>{0}: {2} のうち {1} が欠けています</value>
+  </data>
+  <data name="Recovery.ReportTitle" xml:space="preserve">
+    <value>Hashido 復旧レポート、{0}</value>
+  </data>
+  <data name="Recovery.ReportStopped" xml:space="preserve">
+    <value>復旧は途中で中止されました。以下のファイルはその時点までにコピーされたものです。</value>
+  </data>
+  <data name="Recovery.ReportStoppedBy" xml:space="preserve">
+    <value>復旧は途中で止まりました: {0}</value>
+  </data>
+  <data name="Recovery.ReportComplete" xml:space="preserve">
+    <value>すべて読み取れたファイル: {0:N0}</value>
+  </data>
+  <data name="Recovery.ReportIncomplete" xml:space="preserve">
+    <value>不完全なファイル: {0:N0} (欠けた部分はゼロで埋めています)</value>
+  </data>
+  <data name="Recovery.ReportOld" xml:space="preserve">
+    <value>古い記録からのファイル: {0:N0} (うち不完全: {1:N0})</value>
+  </data>
+  <data name="Recovery.ReportUnread" xml:space="preserve">
+    <value>まったく読み取れず、コピーしなかったファイル: {0:N0}</value>
+  </data>
+  <data name="Recovery.ReportMacOnly" xml:space="preserve">
+    <value>内容が Mac 専用の部分にしかなく、コピーしなかったファイル: {0:N0}</value>
+  </data>
+  <data name="Recovery.ReportNotWritten" xml:space="preserve">
+    <value>コピー先に書き込めなかったファイル: {0:N0}</value>
+  </data>
+  <data name="Recovery.ReportWarning" xml:space="preserve">
+    <value>「すべて読み取れた」は内容が正しいという意味ではありません。Mac のディスクには、ファイルの内容を確かめる印がありません。大切なファイルは開いて確認してください。古い記録からのファイルは、最新でなかったり、ほかのファイルの一部が混ざっていたりすることがあります。</value>
+  </data>
+  <data name="Recovery.ListIncomplete" xml:space="preserve">
+    <value>不完全なファイル:</value>
+  </data>
+  <data name="Recovery.ListUnread" xml:space="preserve">
+    <value>読み取れなかったファイル:</value>
+  </data>
+  <data name="Recovery.ListMacOnly" xml:space="preserve">
+    <value>内容が Mac 専用の部分 (リソースフォーク) にしかなく、コピーしなかったファイル:</value>
+  </data>
+  <data name="Recovery.ListMacPart" xml:space="preserve">
+    <value>内容が Mac 専用の部分 (リソースフォーク) にあるファイル。その部分は「._」で始まる別のファイルとして隣に保存しました。Mac で使うには、2 つのファイルを一緒に exFAT または FAT32 形式のドライブにコピーし、そのドライブを Mac で開いてください。NTFS ディスクからは Mac が 2 つを結合しません:</value>
+  </data>
+  <data name="Recovery.ListExtraMac" xml:space="preserve">
+    <value>コピーしたが、Mac 専用の追加データ (リソースフォーク) はコピーしなかったファイル:</value>
+  </data>
+  <data name="Recovery.ListNotWritten" xml:space="preserve">
+    <value>コピー先に書き込めなかったファイル:</value>
+  </data>
+  <data name="Recovery.ListFolders" xml:space="preserve">
+    <value>一覧にないファイルがあるかもしれないフォルダー:</value>
+  </data>
+  <data name="Recovery.ListOld" xml:space="preserve">
+    <value>古い記録からのファイル:</value>
+  </data>
+  <data name="Recovery.ListComplete" xml:space="preserve">
+    <value>すべて読み取れたファイル:</value>
+  </data>
+  <data name="Recovery.TargetOnSource" xml:space="preserve">
+    <value>コピー先が、復旧するディスクの上にあります。別のディスクのフォルダーを選んでください。そこに書き込むと、取り戻したいファイルが上書きされます。</value>
+  </data>
+  <data name="Recovery.TargetUnknown" xml:space="preserve">
+    <value>このフォルダーがどのディスクにあるか、Windows では分かりません。復旧するディスクかもしれません。別のディスクのフォルダーを選んでください。</value>
+  </data>
+  <data name="Recovery.TargetFull" xml:space="preserve">
+    <value>コピー先の空き容量が足りません。必要: {0}、空き: {1}。</value>
+  </data>
+  <data name="Recovery.TargetFat32" xml:space="preserve">
+    <value>コピー先は FAT32 形式のため、4 GB を超えるファイルを保存できません。NTFS または exFAT 形式のディスクのフォルダーを選んでください。</value>
+  </data>
+  <data name="Recovery.ReportRecordsLost" xml:space="preserve">
+    <value>ディスクの一部の記録が失われています。ここのどの一覧にもないファイルがあるかもしれません。</value>
+  </data>
+  <data name="Recovery.ListSameFolder" xml:space="preserve">
+    <value>コピー済みのフォルダーと同じもの (コピーは一度だけ):</value>
+  </data>
+</root>

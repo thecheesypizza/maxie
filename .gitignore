@@ -1,0 +1,4 @@
+bin/
+obj/
+/hfsbridge/target/
+publish/

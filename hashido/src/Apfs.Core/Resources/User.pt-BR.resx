@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Error.AccessDenied" xml:space="preserve">
+    <value>Acesso negado.</value>
+  </data>
+  <data name="Error.AlreadyExists" xml:space="preserve">
+    <value>Já existe um arquivo ou pasta com este nome.</value>
+  </data>
+  <data name="Error.ChecksumMismatch" xml:space="preserve">
+    <value>Um bloco do disco falhou na soma de verificação e pode estar danificado. Nada foi gravado no seu disco. Copie os arquivos que você ainda consegue ler e depois verifique o disco em um Mac com Utilitário de Disco → Primeiros Socorros.</value>
+  </data>
+  <data name="Error.Corrupt" xml:space="preserve">
+    <value>Uma estrutura do disco parece estar danificada e não pôde ser lida. Nada foi gravado no seu disco. Copie os arquivos que você ainda consegue ler e depois verifique o disco em um Mac com Utilitário de Disco → Primeiros Socorros.</value>
+  </data>
+  <data name="Error.DirectoryNotEmpty" xml:space="preserve">
+    <value>A pasta não está vazia.</value>
+  </data>
+  <data name="Error.DiskFull" xml:space="preserve">
+    <value>O disco está cheio.</value>
+  </data>
+  <data name="Error.Encrypted" xml:space="preserve">
+    <value>Este volume está criptografado. É necessária uma senha para abri-lo.</value>
+  </data>
+  <data name="Error.InvalidArgument" xml:space="preserve">
+    <value>Valor inválido.</value>
+  </data>
+  <data name="Error.IoError" xml:space="preserve">
+    <value>Não foi possível ler o disco. Ele pode ter sido removido ou estar com defeito.</value>
+  </data>
+  <data name="Error.NoValidCheckpoint" xml:space="preserve">
+    <value>Nenhum dos pontos de verificação do disco está intacto. O disco pode estar seriamente danificado. Nada foi gravado no seu disco. Verifique o disco em um Mac com Utilitário de Disco → Primeiros Socorros.</value>
+  </data>
+  <data name="Error.NotApfs" xml:space="preserve">
+    <value>Este disco ou arquivo não está no formato APFS.</value>
+  </data>
+  <data name="Error.NotFound" xml:space="preserve">
+    <value>Arquivo ou pasta não encontrado.</value>
+  </data>
+  <data name="Error.Unknown" xml:space="preserve">
+    <value>Erro desconhecido.</value>
+  </data>
+  <data name="Error.Unsupported" xml:space="preserve">
+    <value>Este recurso ainda não tem suporte.</value>
+  </data>
+  <data name="Error.WrongPassword" xml:space="preserve">
+    <value>Senha incorreta.</value>
+  </data>
+  <data name="Gate.BlockSize" xml:space="preserve">
+    <value>Este disco foi formatado com blocos de {0} bytes; a gravação só é compatível com discos de blocos de 4096 bytes.</value>
+  </data>
+  <data name="Gate.CheckpointArea" xml:space="preserve">
+    <value>Este disco guarda suas informações de salvamento em uma área dividida; não há suporte para gravar em um disco assim.</value>
+  </data>
+  <data name="Gate.EncRolled" xml:space="preserve">
+    <value>A criptografia do volume "{0}" foi alterada no Mac depois de criada; não é feita gravação em discos assim.</value>
+  </data>
+  <data name="Gate.EncryptionInProgress" xml:space="preserve">
+    <value>Uma operação de criptografia iniciada pelo macOS ainda não terminou no volume "{0}"; não é feita gravação em discos assim.</value>
+  </data>
+  <data name="Gate.Fusion" xml:space="preserve">
+    <value>Não há suporte para gravação em um Fusion Drive.</value>
+  </data>
+  <data name="Gate.Inconsistent" xml:space="preserve">
+    <value>Foi encontrada uma inconsistência na estrutura interna do disco; por segurança, a gravação não foi ativada. Verifique o disco em um Mac com Utilitário de Disco → Primeiros Socorros.</value>
+  </data>
+  <data name="Gate.Locked" xml:space="preserve">
+    <value>O volume "{0}" está criptografado; desbloqueie-o antes de permitir a gravação.</value>
+  </data>
+  <data name="Gate.OmapUnreadable" xml:space="preserve">
+    <value>Não foi possível ler a tabela que localiza o conteúdo do volume "{0}".</value>
+  </data>
+  <data name="Gate.OpenWarnings" xml:space="preserve">
+    <value>Foram encontrados problemas ao abrir o disco (o último estado salvo pode estar inutilizável).</value>
+  </data>
+  <data name="Gate.Sealed" xml:space="preserve">
+    <value>"{0}" é um volume do sistema selado.</value>
+  </data>
+  <data name="Gate.Snapshots" xml:space="preserve">
+    <value>O volume "{0}" tem instantâneos (por exemplo, do Time Machine); não há suporte para gravação em discos assim.</value>
+  </data>
+  <data name="Gate.ReserveQuota" xml:space="preserve">
+    <value>O volume "{0}" tem uma cota ou um espaço reservado definido no macOS; não há suporte para gravação em discos assim.</value>
+  </data>
+  <data name="Gate.SystemVolume" xml:space="preserve">
+    <value>"{0}" é um volume do sistema, de backup ou interno do macOS; não é feita gravação neste disco.</value>
+  </data>
+  <data name="Gate.TooManyFiles" xml:space="preserve">
+    <value>O disco contém mais arquivos e pastas do que a memória deste computador permite verificar com segurança; a gravação não foi ativada. Feche os outros programas abertos e tente novamente; se ainda for recusado, a memória deste computador não é suficiente para este disco.</value>
+  </data>
+  <data name="Gate.UnknownContainerFeature" xml:space="preserve">
+    <value>O disco usa um recurso do APFS que esta versão não reconhece.</value>
+  </data>
+  <data name="Gate.UnknownVolumeFeature" xml:space="preserve">
+    <value>O volume "{0}" usa um recurso do APFS que esta versão não reconhece.</value>
+  </data>
+  <data name="Gate.Unresolvable" xml:space="preserve">
+    <value>O disco tem uma estrutura que esta versão não consegue interpretar; a gravação não foi ativada porque não foi possível confirmar para que serve cada parte do disco.</value>
+  </data>
+  <data name="Gate.UnsupportedEncryption" xml:space="preserve">
+    <value>O volume "{0}" usa um tipo de criptografia em que esta versão não consegue gravar (criptografia de hardware ou chaves por arquivo).</value>
+  </data>
+  <data name="Gate.UnsupportedVolumeSetting" xml:space="preserve">
+    <value>O volume "{0}" tem uma configuração sem suporte nesta versão.</value>
+  </data>
+  <data name="Gate.VolumeUnreadable" xml:space="preserve">
+    <value>Não foi possível ler um volume ({0}).</value>
+  </data>
+  <data name="Gate.WriteBlocker" xml:space="preserve">
+    <value>O disco tem um recurso que esta versão não consegue manter atualizado ({0}); a gravação não foi ativada.</value>
+  </data>
+  <data name="Image.Asif" xml:space="preserve">
+    <value>as imagens de disco ASIF, introduzidas no macOS 26, ainda não podem ser abertas</value>
+  </data>
+  <data name="Image.Encrypted" xml:space="preserve">
+    <value>a própria imagem de disco está protegida por senha</value>
+  </data>
+  <data name="Image.MultiPart" xml:space="preserve">
+    <value>esta imagem de disco está dividida em vários arquivos (.dmgpart); junte-os primeiro no Mac</value>
+  </data>
+  <data name="Image.NewBundle" xml:space="preserve">
+    <value>este pacote de imagem usa um formato mais recente do Mac que ainda não pode ser aberto</value>
+  </data>
+  <data name="Image.NoPassphrase" xml:space="preserve">
+    <value>esta imagem de disco é aberta com um certificado, não com uma senha</value>
+  </data>
+  <data name="Image.NotBundle" xml:space="preserve">
+    <value>esta pasta não é um pacote de imagem do Mac (.sparsebundle)</value>
+  </data>
+  <data name="Image.OldEncryption" xml:space="preserve">
+    <value>esta imagem de disco foi criptografada pelo método antigo do Mac OS X 10.4 e anteriores; converta-a primeiro em um Mac</value>
+  </data>
+  <data name="Image.OldFormat" xml:space="preserve">
+    <value>este é um tipo de DMG muito antigo; converta-o primeiro em um Mac</value>
+  </data>
+  <data name="Mount.WinFspMissing" xml:space="preserve">
+    <value>O WinFsp não está instalado. Para instalá-lo: winget install WinFsp.WinFsp</value>
+  </data>
+  <data name="Mount.WinFspNotLoaded" xml:space="preserve">
+    <value>O WinFsp não está instalado ou não pôde ser carregado ({0}). Para instalá-lo: winget install WinFsp.WinFsp</value>
+  </data>
+  <data name="Partition.Numbered" xml:space="preserve">
+    <value>partição {0}</value>
+  </data>
+  <data name="Partition.Unpartitioned" xml:space="preserve">
+    <value>contêiner APFS sem partições</value>
+  </data>
+  <data name="Volume.ContentNotOnDisk" xml:space="preserve">
+    <value>o conteúdo do arquivo não está neste disco, apenas na nuvem (por exemplo, iCloud Drive); baixe-o primeiro no Mac</value>
+  </data>
+  <data name="Volume.RoleBackup" xml:space="preserve">
+    <value>Backup</value>
+  </data>
+  <data name="Volume.RoleData" xml:space="preserve">
+    <value>Dados</value>
+  </data>
+  <data name="Volume.RoleInstaller" xml:space="preserve">
+    <value>Instalador</value>
+  </data>
+  <data name="Volume.RolePreboot" xml:space="preserve">
+    <value>Pré-inicialização</value>
+  </data>
+  <data name="Volume.RoleRecovery" xml:space="preserve">
+    <value>Recuperação</value>
+  </data>
+  <data name="Volume.RoleSystem" xml:space="preserve">
+    <value>Sistema</value>
+  </data>
+  <data name="Volume.RoleUpdate" xml:space="preserve">
+    <value>Atualização</value>
+  </data>
+  <data name="Volume.RoleUser" xml:space="preserve">
+    <value>Usuário</value>
+  </data>
+  <data name="Volume.RoleVm" xml:space="preserve">
+    <value>Memória virtual</value>
+  </data>
+  <data name="Recovery.LostFolder" xml:space="preserve">
+    <value>Arquivos perdidos</value>
+  </data>
+  <data name="Recovery.OldFolder" xml:space="preserve">
+    <value>Registros antigos</value>
+  </data>
+</root>
