@@ -16,7 +16,23 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # An empty HFS+ disk, made without Windows and without this app.
+  make-disk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update -q && sudo apt-get install -y -q hfsprogs gdisk qemu-utils
+      - run: tests/make-hfs-disk.sh empty.vhd
+      - uses: actions/upload-artifact@v7
+        with:
+          name: empty-hfs-disk
+          path: empty.vhd
+          if-no-files-found: error
+          retention-days: 1
+
   build:
+    needs: make-disk
     runs-on: windows-latest
     timeout-minutes: 45
     env:
@@ -124,6 +140,26 @@ jobs:
           # The APFS service writes this line if it cannot talk to HFSBridge; a later line says that it answers again.
           if ($service.LastIndexOf('HFSBridge does not answer') -gt $service.LastIndexOf('HFSBridge answers')) { throw 'The two services do not talk to each other' }
 
+      - name: Get the empty HFS+ disk
+        uses: actions/download-artifact@v8
+        with:
+          name: empty-hfs-disk
+          path: disk
+
+      - name: Write to the HFS+ disk through its drive letter
+        shell: pwsh
+        run: tests\write-hfs-disk.ps1 -Disk disk\empty.vhd -Expected expected
+
+      - name: Keep the written disk for the check
+        uses: actions/upload-artifact@v7
+        with:
+          name: written-hfs-disk
+          path: |
+            disk/empty.vhd
+            expected/
+          if-no-files-found: error
+          retention-days: 1
+
       - name: Upload the unsigned setup
         id: upload-unsigned
         uses: actions/upload-artifact@v7
@@ -133,3 +169,16 @@ jobs:
             hashido/publish/maxie-Setup-${{ steps.setup.outputs.version }}.exe
             hashido/publish/APFS for Windows/
           if-no-files-found: error
+
+  # Another file system checker and another reader look at what Windows wrote.
+  check-disk:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update -q && sudo apt-get install -y -q hfsprogs gdisk qemu-utils p7zip-full
+      - uses: actions/download-artifact@v8
+        with:
+          name: written-hfs-disk
+      - run: tests/check-hfs-disk.sh disk/empty.vhd expected
