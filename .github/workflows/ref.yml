@@ -10,9 +10,9 @@ jobs:
       fail-fast: false
       matrix:
         os: [macos-latest, macos-15-intel]
-        script: [snap.sh, enc.sh]
+        script: [snap.sh]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - run: bash ${{ matrix.script }}

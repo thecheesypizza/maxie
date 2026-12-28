@@ -1,61 +1,69 @@
 #!/bin/bash
-# How macOS records changes to an APFS volume that has snapshots.
-sw_vers; csrutil status; id -u
-T=/System/Library/Filesystems/apfs.fs/Contents/Resources; ls $T; $T/apfs_systemsnapshot 2>&1 | head -20
-make() { # name encrypted
-  rm -f $1.img; python3 -c "open('$1.img','wb').truncate(48*1048576)"
-  D=$(hdiutil attach -nomount -imagekey diskimage-class=CRawDiskImage $1.img | awk 'NR==1{print $1}')
-  sudo newfs_apfs -v Snap $D; sleep 3; diskutil list | tail -20
-  V=$(diskutil list | awk '/APFS Volume Snap/{print "/dev/"$NF}' | tail -1); M=/Volumes/Snap; echo "volume $V"; diskutil mount $V; mount | grep Snap || { echo "not mounted"; exit 1; }
-  if [ "$2" = yes ]; then diskutil apfs list | tail -20; fi
-  sudo mdutil -i off $M; sudo diskutil enableOwnership $V
-}
-snap() { # label
-  echo "--- snapshot $1"; sync
-  sudo $T/apfs_systemsnapshot -v $M -s $1 2>&1 | head -5
-  if ! diskutil apfs listSnapshots $V | grep -q "$1"; then
-    if [ -x ./mksnap ]; then sudo ./mksnap $M $1; fi
-    diskutil apfs listSnapshots $V | grep -q "$1" || sudo tmutil localsnapshot $M
-  fi
-  diskutil apfs listSnapshots $V
-}
+# How macOS records changes to an APFS volume that has snapshots. Uses only Apple's own commands to make them.
+sw_vers
 fill() { python3 - "$M/$1" $2 $3 <<'P'
 import sys
 open(sys.argv[1],'wb').write(bytes([int(sys.argv[3])])*int(sys.argv[2]))
 P
 }
-cat > mksnap.c <<'C'
-#include <sys/attr.h>
-#include <sys/snapshot.h>
-#include <fcntl.h>
-#include <stdio.h>
-int main(int c,char**v){int d=open(v[1],O_RDONLY);int r=fs_snapshot_create(d,v[2],0);perror("fs_snapshot_create");return r!=0;}
-C
-cat > ent.plist <<'P'
-<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>com.apple.developer.vfs.snapshot</key><true/><key>com.apple.private.vfs.snapshot</key><true/></dict></plist>
-P
-clang -o mksnap mksnap.c && codesign -s - --entitlements ent.plist -f mksnap
-stage() { # name: detach, check, dump, attach again
-  sync; diskutil unmount $M; sudo fsck_apfs -n $D 2>&1 | tail -25 || true
-  hdiutil detach $D || hdiutil detach -force $D
-  python3 dump.py mac.img $1
-  D=$(hdiutil attach -nomount -imagekey diskimage-class=CRawDiskImage mac.img | awk 'NR==1{print $1}'); sleep 2
-  V=$(diskutil list | awk '/APFS Volume Snap/{print "/dev/"$NF}' | tail -1); diskutil mount $V; mount | grep Snap
+dev() { diskutil list | awk -v n="$1" '$0 ~ "APFS Volume "n" "{print "/dev/"$NF}' | tail -1; }
+count() { diskutil apfs listSnapshots $1 | grep -c 'Name:'; }
+last() { diskutil apfs listSnapshots $1 | awk '/Name:/{print $NF}' | tail -1; }
+own() { sudo diskutil enableOwnership $1; sudo chown $(id -u):$(id -g) $2; sudo mdutil -i off $2 >/dev/null 2>&1; }
+tm() { # device, mount point: a snapshot by Time Machine; true if there is one more afterwards
+  local n=$(count $1); sync; sleep 1; sudo tmutil isexcluded $2; sudo tmutil removeexclusion -v $2 2>&1
+  sudo tmutil localsnapshot $2; sleep 1; diskutil apfs listSnapshots $1
+  [ "$(count $1)" -gt "$n" ] && return 0
+  sudo log show --last 1m --style compact --predicate 'process == "backupd" OR process == "tmutil" OR (process == "kernel" AND eventMessage CONTAINS "snapshot")' 2>/dev/null | tail -25 | cut -c1-220
+  return 1
 }
-make mac no
-mkdir $M/dir $M/many; fill keep 200000 65; fill change 400000 66; fill gone 100000 67; fill shared 120000 68; cp -c $M/shared $M/clone; fill shrink 300000 69
-for i in $(seq 1 600); do echo "file $i" > "$M/many/a-rather-long-file-name-to-fill-the-tree-$i"; done
-ln $M/keep $M/dir/hard; ln -s keep $M/link; xattr -w user.test value $M/keep
-snap first; stage snap1
-python3 - $M <<'P'
+first_files() {
+  mkdir $M/dir $M/many; fill keep 200000 65; fill change 400000 66; fill gone 100000 67; fill shared 120000 68; cp -c $M/shared $M/clone; fill shrink 300000 69
+  for i in $(seq 1 600); do echo "file $i" > "$M/many/a-rather-long-file-name-to-fill-the-tree-$i"; done
+  ln $M/keep $M/dir/hard; ln -s keep $M/link; xattr -w user.test value $M/keep
+}
+first_changes() {
+  python3 - $M <<'P'
 import sys,os
 m=sys.argv[1]
 f=open(m+'/change','r+b'); f.seek(100000); f.write(b'x'*50000); f.close()
 os.truncate(m+'/shrink',100000)
 P
-rm $M/gone $M/clone; cp -c $M/keep $M/keepclone; fill new 150000 70; mv $M/dir/hard $M/dir/renamed
-find $M/many -name '*[02468]' -delete
-stage changed1
-snap second; rm $M/keepclone $M/new; rm -r $M/many; fill last 90000 71; fill change 10000 72
-stage changed2
+  rm $M/gone $M/clone; cp -c $M/keep $M/keepclone; fill new 150000 70; mv $M/dir/hard $M/dir/renamed
+  find $M/many -name '*[02468]' -delete
+}
+second_changes() { rm $M/keepclone $M/new; rm -r $M/many; fill last 90000 71; fill change 10000 72; }
+attach() { D=$(hdiutil attach -nomount -imagekey diskimage-class=CRawDiskImage mac.img | awk 'NR==1{print $1}'); sleep 2; }
+stage() { # name: unmount, check, print, attach again
+  sync; diskutil unmount $V; sudo fsck_apfs -n $D 2>&1 | tail -25
+  hdiutil detach $D || hdiutil detach -force $D
+  python3 dump.py mac.img $1; attach; V=$(dev Snap); diskutil mount $V; M=$(diskutil info $V | sed -n 's/.*Mount Point: *//p'); echo "$V on $M"
+}
+python3 -c "open('mac.img','wb').truncate(48*1048576)"; attach
+sudo newfs_apfs -v Snap $D; sleep 3; V=$(dev Snap); diskutil mount $V; M=/Volumes/Snap; own $V $M
+echo "=== route 1: Time Machine's command on the image itself"
+if tm $V $M; then
+  echo "ROUTE 1 WORKS"; first_files; tm $V $M; stage snap1
+  first_changes; stage changed1
+  tm $V $M; second_changes; stage changed2
+else
+  echo "=== route 2: snapshots on a volume beside the system's, copied to the image with asr"
+  C=$(diskutil info -plist / | plutil -extract APFSContainerReference raw -); IMG=$V
+  sudo diskutil apfs addVolume $C APFS SnapSource; V=$(dev SnapSource); M=/Volumes/SnapSource; own $V $M; SRC=$V
+  first_files
+  if tm $V $M; then
+    A=$(last $SRC); echo "ROUTE 2 HAS A SNAPSHOT: $A"
+    sudo asr restore --source $SRC --target $IMG --toSnapshot "$A" --erase --noprompt
+    first_changes; tm $SRC $M; B=$(last $SRC); echo "second snapshot: $B"
+    diskutil list | tail -12; V=$(diskutil list $D | awk '/APFS Container Scheme|Physical/{next}1' >/dev/null; diskutil list | awk '/APFS Volume SnapSource/{print "/dev/"$NF}' | grep -v "^$SRC$" | tail -1); echo "copy: $V"
+    if [ -n "$V" ]; then
+      sudo diskutil rename $V Snap; diskutil apfs listSnapshots $V
+      stage snap1
+      diskutil unmount $V; sudo asr restore --source $SRC --target $V --fromSnapshot "$A" --toSnapshot "$B" --erase --noprompt; sleep 2
+      V=$(diskutil list | awk '/APFS Volume (Snap|SnapSource) /{print "/dev/"$NF}' | grep -v "^$SRC$" | tail -1); sudo diskutil rename $V Snap; diskutil apfs listSnapshots $V
+      stage snap2; own $V $M; second_changes; stage changed2
+    fi
+  else echo "ROUTE 2 HAS NO SNAPSHOT"; fi
+  sudo diskutil apfs deleteVolume $SRC
+fi
 diskutil apfs listSnapshots $V; hdiutil detach $D || hdiutil detach -force $D
