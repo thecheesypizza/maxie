@@ -2,6 +2,7 @@
 # The files that must be on the disk afterwards are put in the folder -Expected.
 param([Parameter(Mandatory)][string]$Disk, [Parameter(Mandatory)][string]$Expected)
 $ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $false
 $bridge = "$env:ProgramFiles\maxie\hfsbridge\hfsbridge.exe"
 $Disk = (Resolve-Path $Disk).Path
 $Expected = (New-Item -ItemType Directory -Force $Expected).FullName
@@ -21,6 +22,19 @@ function Wait-Volume([string]$State) {
         Start-Sleep 1
     }
     throw "The volume did not reach the state '$State' in 90 seconds"
+}
+
+# Right after copying, Windows itself can hold files open for a while, for example to scan them for viruses.
+# The eject is refused then, and a person would press the button again.
+function Invoke-Eject([string]$Letter) {
+    $begun = Get-Date
+    while ($true) {
+        $answer = & $bridge ask HFSBridge eject $Letter 2>&1 | Out-String
+        $seconds = [int]((Get-Date) - $begun).TotalSeconds
+        if ($LASTEXITCODE -eq 0) { "Ejected after $seconds seconds"; return }
+        if ($answer -notmatch 'still open' -or $seconds -gt 90) { throw "Eject failed after $seconds seconds: $answer" }
+        Start-Sleep 2
+    }
 }
 
 try {
@@ -43,8 +57,7 @@ try {
         $s = [IO.File]::Open($file, 'Open', 'ReadWrite'); $s.Position = 5000000; $s.Write([byte[]](1..200), 0, 200); $s.Close()
     }
 
-    & $bridge ask HFSBridge eject $volume[2]
-    if ($LASTEXITCODE -ne 0) { throw 'Eject failed' }
+    Invoke-Eject $volume[2]
     Dismount-DiskImage -ImagePath $Disk -ErrorAction SilentlyContinue | Out-Null
 
     # Attach it again: everything must still be there
@@ -62,8 +75,7 @@ try {
     $mine = Get-Content "$env:ProgramData\maxie\log.txt" | Select-String "PhysicalDrive$($volume[1])\b"
     "APFS service on this drive: $(if ($mine) { $mine -join '; ' } else { 'nothing' })"
 
-    & $bridge ask HFSBridge eject $volume[2]
-    if ($LASTEXITCODE -ne 0) { throw 'Second eject failed' }
+    Invoke-Eject $volume[2]
     Dismount-DiskImage -ImagePath $Disk -ErrorAction SilentlyContinue | Out-Null
 }
 catch { Show-Logs; throw }
