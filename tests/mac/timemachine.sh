@@ -28,11 +28,14 @@ for d in backupd backupd-helper; do
     sudo launchctl enable system/com.apple.$d
     sudo launchctl bootstrap system /System/Library/LaunchDaemons/com.apple.$d.plist
 done 2>/dev/null
+sleep 2
 
 mkfile -n 96m "$image"; attach || exit 1
 sudo newfs_apfs -v 'Time Machine' "$disk" || exit 1; sleep 3; find_volume || exit 1
 diskutil mount "$volume" || exit 1; v=$(diskutil info -plist "$volume" | plutil -extract MountPoint raw -)
 sudo diskutil enableOwnership "$volume"; sudo chown "$(id -u):$(id -g)" "$v"; sudo mdutil -i off "$v" > /dev/null
+# an external disk starts out excluded, and Time Machine then makes its snapshots elsewhere
+sudo tmutil removeexclusion -v "$v" || exit 1; sudo tmutil isexcluded "$v"
 snapshot
 mkdir "$v/dir" "$v/many"
 for i in $(seq 1 400); do echo "file $i" > "$v/many/a-rather-long-file-name-to-fill-the-tree-$i"; done

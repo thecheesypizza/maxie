@@ -66,6 +66,7 @@ public sealed partial class VolumeWriter
         BinaryPrimitives.WriteUInt64LittleEndian(record.AsSpan(8), super);
         BinaryPrimitives.WriteInt64LittleEndian(record.AsSpan(16), NowNs());
         BinaryPrimitives.WriteInt64LittleEndian(record.AsSpan(24), NowNs());
+        BinaryPrimitives.WriteUInt64LittleEndian(record.AsSpan(32), NextObjId()); // Apple's check refuses a snapshot without a number of its own
         BinaryPrimitives.WriteUInt32LittleEndian(record.AsSpan(40), ApfsConstants.ObjPhysical | ApfsConstants.TypeBTree);
         BinaryPrimitives.WriteUInt16LittleEndian(record.AsSpan(48), (ushort)text.Length);
         text.CopyTo(record, 50);
