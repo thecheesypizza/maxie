@@ -83,9 +83,9 @@ public sealed record RaidMember(IBlockDevice Device, Guid Set, Guid Member, stri
     {
         if (reader.NodeType != XmlNodeType.Element || depth > 8) throw Bad("content");
         string name = reader.Name;
-        if (name == "reference")
+        if (reader.GetAttribute("IDREF") is { } same)
         {
-            var target = known.GetValueOrDefault(reader.GetAttribute("IDREF") ?? "") ?? throw Bad("reference");
+            var target = known.GetValueOrDefault(same) ?? throw Bad("reference");
             reader.Skip();
             return target;
         }

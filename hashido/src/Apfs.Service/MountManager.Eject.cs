@@ -28,6 +28,7 @@ internal sealed partial class MountManager
             recovered = _recovery is { Running: true } r ? r.Disk : null; // listede olmayan disk de olabilir (tablosu bozuk)
         }
         if (disk is null) return new UnlockResponse(false, WinText.U("Disk.Gone"));
+        if (disk.Device is RaidDisk) return EjectRaid(disk, force);
         // Aygıt aranırken bütün diskler gezilir: kilit dışında
         DiskEjector.Target? target = EjectTargetOf(diskKey);
         bool SameBox(string key) => string.Equals(key, diskKey, StringComparison.OrdinalIgnoreCase)

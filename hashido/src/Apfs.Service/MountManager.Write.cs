@@ -40,6 +40,7 @@ internal sealed partial class MountManager
                 // HFS+ bölümü yazmaya açılmaz (1.9.7): hiçbir şey ayrılmadan. Düğmeyi yalnız biçimi tanımayan eski tepsi gösterir
                 if (disk.Hfs.Any(h => h.Container == container))
                     return enable ? new UnlockResponse(false, WinText.U("Write.HfsReadOnly")) : new UnlockResponse(true, WinText.U("Write.AlreadyReadOnly"));
+                if (disk.Device is RaidDisk) return enable ? new UnlockResponse(false, RaidReadOnly) : new UnlockResponse(true, WinText.U("Write.AlreadyReadOnly"));
                 if (!disk.Containers.ContainsKey(container) && !disk.Writes.ContainsKey(container))
                     return new UnlockResponse(false, WinText.U("Write.NoSuchPartition"));
                 // Yazmak, okunmakta olan eski kayıtların üstüne yazardı (1.9.8)

@@ -35,8 +35,12 @@ internal sealed partial class MountManager
             external = [.. external.Where(e => e.Number != number)];
         }
         foreach (var e in external)
+        {
+            List<string> set;
+            lock (_gate) set = [.. RaidOn($"PhysicalDrive{e.Number}")?.Volumes.Select(v => $"\"{v.Name}\" (Apple RAID)") ?? []];
             if (EjectTargetOf($"PhysicalDrive{e.Number}")?.DiskInstanceId is { } instance)
-                list.Add(new FormatDisk($"PhysicalDrive{e.Number}", PipeProtocol.ClampDiskDescription(DescribeDisk($"PhysicalDrive{e.Number}", e.Length, e.Model)), [.. e.Volumes.Take(8)], instance));
+                list.Add(new FormatDisk($"PhysicalDrive{e.Number}", PipeProtocol.ClampDiskDescription(DescribeDisk($"PhysicalDrive{e.Number}", e.Length, e.Model)), [.. set.Concat(e.Volumes).Take(8)], instance));
+        }
         return new FormatDisksResponse(list);
     }
 
@@ -71,8 +75,10 @@ internal sealed partial class MountManager
         // A disk that is not a Mac disk: Windows must count it as external right now
         var external = chosen is null || bridge is not null ? null : MacFormatter.Find(TimeSpan.FromMinutes(1))?.FirstOrDefault(e => e.Number == number);
         bool listed;
+        TrackedDisk? raid;
         lock (_gate)
         {
+            raid = RaidOn(key);
             listed = bridge is not null ? _bridge?.Volumes.Any(v => v.Disk == number) == true : _disks.TryGetValue(key, out disk);
             if (!listed && (external is null || _bridge?.Volumes.Any(v => v.Disk == number) == true)) return new UnlockResponse(false, WinText.U("Disk.Gone"));
             if (IsRecovering(key)) return new UnlockResponse(false, "Files are being recovered from this disk. Stop that first.");
@@ -110,6 +116,13 @@ internal sealed partial class MountManager
                     return new UnlockResponse(false, $"Files are open or being copied: {string.Join(", ", busy)}. Nothing was erased.", Busy: true);
                 if (!ReleaseDisk(key, "", rememberReleased: true, notify: false, closeKind: "eject", expected: disk))
                     return new UnlockResponse(false, WinText.U("Disk.Gone"));
+            }
+            else if (raid is not null)
+            {
+                if (!force && BusyAfterSecondLook(raid) is { Count: > 0 } busy)
+                    return new UnlockResponse(false, $"This disk is part of {raid.Description}. Files are open or being copied there: {string.Join(", ", busy)}. Nothing was erased.", Busy: true);
+                lock (_gate) _released.Add(key); // no scan may open the drive for the set again until this is over
+                ReleaseDisk(raid.Key, "", rememberReleased: false, notify: false, closeKind: "eject", expected: raid);
             }
             released = true;
 

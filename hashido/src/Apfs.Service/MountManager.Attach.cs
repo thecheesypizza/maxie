@@ -26,7 +26,7 @@ internal sealed partial class MountManager
         if (count == 0) RequireReadableHfs(device, survey.Hfs); // yalnız HFS+: aygıt henüz hazır değilse APFS diski gibi sessizce yeniden denenir
         var disk = new TrackedDisk(key, device) { Fingerprint = fingerprint, Model = ModelOf(device), ApfsCount = count, NextHfsContainer = count };
         lock (_gate) disk.NameClash = ClashesWithTracked(disk.Model, disk.Length); // bağlanırken çıkan bildirimler için
-        disk.Facts = new DiskFacts(device is RawDiskDevice r ? ReportEvents.BusToken(r.QueryBusType() ?? -1) : "image", device.SectorSize,
+        disk.Facts = new DiskFacts(device is RawDiskDevice r ? ReportEvents.BusToken(r.QueryBusType() ?? -1) : device is RaidDisk ? "raid" : "image", device.SectorSize,
             survey.Scheme switch { null => "none", "gpt" => "gpt", _ => null }, count); // MBR ve Apple haritası şemada yok: alan yazılmaz
         try
         {
@@ -37,6 +37,11 @@ internal sealed partial class MountManager
             DevPause("APFS_DEV_ATTACH_DELAY_MS", endsOnStop: true);
             if (device is RawDiskDevice raw)
                 disk.RemovalWatch = DeviceNotifications.WatchHandle(raw.Handle, a => OnHandleEvent(disk, a));
+            else if (device is RaidDisk set)
+                foreach (var (_, drive) in set.Drives)
+                {
+                    if (drive is RawDiskDevice h && DeviceNotifications.WatchHandle(h.Handle, a => OnRaidDriveEvent(disk, a)) is { } watch) disk.DriveWatches.Add(watch);
+                }
             else if (_imageSources is not null)
                 disk.RemovalWatch = DevWatch(key, a => OnHandleEvent(disk, a));
         }
