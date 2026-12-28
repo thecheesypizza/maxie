@@ -16,9 +16,10 @@ attach() {
 }
 fsck() {
     if [ "$kind" = hfs ]; then sudo fsck_hfs -fn "${part/disk/rdisk}" || fail "fsck_hfs $1"; return; fi
-    sudo fsck_apfs -n "${part/disk/rdisk}" || fail "fsck_apfs $1"
-    # With the password the check also reads what is encrypted
-    if [ "$kind" = secret ]; then
+    # GitHub's Macs cannot check an encrypted container by its partition ("failed to enable crypto I/O mode").
+    # Unlocked and by its volume they can, and that check covers the container as well.
+    if [ "$kind" = apfs ]; then sudo fsck_apfs -n "${part/disk/rdisk}" || fail "fsck_apfs $1"
+    else
         printf %s "$DISK_PASSWORD" | diskutil apfs unlockVolume "$volume" -nomount -stdinpassphrase || fail "unlock $1"
         diskutil verifyVolume "$volume" || fail "verifyVolume $1"
     fi
