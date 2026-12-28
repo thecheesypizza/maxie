@@ -985,13 +985,23 @@ public sealed partial class AppController : IDisposable
         await InformAsync(owner, d.Description, text, r is { Ok: true } ? InformIcon.Info : InformIcon.Warning);
     }
 
-    /// <summary>Looks for damage on the HFS+ volumes of the disk; nothing is changed.</summary>
+    /// <summary>Looks for damage on the HFS+ volumes of the disk; nothing is changed unless the person then asks for the repair.</summary>
     public async Task CheckDiskAsync(DiskStatus d, object? owner)
     {
         var (reached, r) = await RequestAsync<UnlockResponse>(new Request("check-disk", Disk: d.Id), TimeSpan.FromHours(2));
         string text = reached && r is not null ? r.Message : WinText.U("Error.ServiceUnreachable");
         await PollAsync();
-        await InformAsync(owner, d.Description, text, r is { Ok: true } ? InformIcon.Info : InformIcon.Warning);
+        if (r is not { Ok: true, Code: UnlockResponse.Repairable })
+        {
+            await InformAsync(owner, d.Description, text, r is { Ok: true } ? InformIcon.Info : InformIcon.Warning);
+            return;
+        }
+        if (!await ConfirmAsync(owner, "Repair this drive?", $"{d.Description}\n\n{text}\n\nmaxie can repair all of this. "
+            + "The repair corrects the drive's own lists and does not touch what is inside your files. Do not unplug the drive meanwhile.", "Repair", ConfirmTone.Caution)) return;
+        _ui.Notify($"Repairing {d.Description}. Do not unplug it.", NoticeLevel.Info);
+        (reached, r) = await RequestAsync<UnlockResponse>(new Request("repair-disk", Disk: d.Id), TimeSpan.FromHours(2));
+        await PollAsync();
+        await InformAsync(owner, d.Description, reached && r is not null ? r.Message : WinText.U("Error.ServiceUnreachable"), r is { Ok: true } ? InformIcon.Info : InformIcon.Warning);
     }
 
     /// <summary>The setting "Open all Mac drives read-only"; the reason if it could not be changed.</summary>

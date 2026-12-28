@@ -91,7 +91,12 @@ It's a good choice if you only want to copy files off old drives.
 
 **Check for problems** compares the drive's internal lists with each other and reports what doesn't fit. It changes nothing. The drive is closed during the check and opened again afterwards.
 
-It doesn't check whether the contents of your files are intact, and it can't repair yet. If it finds problems, copy your files first, then repair the drive with Disk Utility on a Mac.
+It doesn't check whether the contents of your files are intact.
+
+If it finds problems, copy your files to another drive first. Then:
+
+- **If maxie can repair everything it found**, it offers **Repair**. It corrects wrong counts, the maps of used space and the spare copy of the drive's header, because their right values follow from the rest of the drive. It tries the repair in memory first, and checks the drive again afterwards. If the drive is unplugged or the power fails in between, run the check and the repair again.
+- **If anything else is damaged**, maxie changes nothing, because it would have to guess which files are right. Use Disk Utility on a Mac.
 
 APFS drives are checked when you press **Allow writing**.
 

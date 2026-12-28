@@ -63,6 +63,18 @@ internal sealed class HfsFork : IDataReader
         return toRead;
     }
 
+    /// <summary>Where a byte of the fork is on the volume, and how many follow it there without a gap.</summary>
+    public (long Place, long Length) Locate(ulong offset)
+    {
+        if (offset >= Length) throw ApfsException.Corrupt(CoreText.T("Hfs.ForkSize", offset, Length));
+        int i = Array.BinarySearch(_starts, (long)offset);
+        if (i < 0) i = ~i - 1;
+        var e = _extents[i];
+        if (e.StartBlock == MissingBlock) throw ApfsException.Corrupt(CoreText.T("Hfs.ExtentOutsideVolume", e.StartBlock, e.BlockCount));
+        long within = (long)offset - _starts[i];
+        return ((long)e.StartBlock * _blockSize + within, (long)e.BlockCount * _blockSize - within);
+    }
+
     /// <summary>Yeri bilinmeyen parçaların çatal içindeki yerleri (kurtarma).</summary>
     public List<(ulong Start, ulong End)> Missing()
     {

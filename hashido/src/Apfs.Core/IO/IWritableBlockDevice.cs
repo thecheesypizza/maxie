@@ -32,6 +32,9 @@ public sealed class WriteGrant
     /// <summary>For erasing a disk (<see cref="Apfs.Format"/>): nothing on it is kept, so there is no container to check.</summary>
     public static WriteGrant ForErasing() => new(Guid.Empty, 0);
 
+    /// <summary>For <see cref="Apfs.Hfs.HfsRepair"/>, which checks the HFS+ volume itself before and after it writes.</summary>
+    public static WriteGrant ForRepair() => new(Guid.Empty, 0);
+
     public Guid ContainerUuid { get; }
     public ulong Xid { get; }
 }

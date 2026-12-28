@@ -118,6 +118,7 @@ internal sealed class PipeServer(MountManager manager, ReportRecorder reports, S
                         Task.Run(() => manager.SetWritable(req.Disk, req.Container, req.Enable, req.Force, req.RecycleBin), ct)),
                     "disk-details" when req.Disk is not null => await Task.Run(() => manager.Details(req.Disk), ct),
                     "check-disk" when req.Disk is not null => await WithOperation(() => Task.Run(() => manager.Check(req.Disk, ct), ct)),
+                    "repair-disk" when req.Disk is not null => await WithOperation(() => Task.Run(() => manager.Repair(req.Disk, ct), ct)),
                     "set-read-only" => await WithOperation(() => Task.Run(() => manager.SetReadOnly(req.Enable), ct)),
                     // Sessiz güncelleme (1.9.5): istemciden yol/adres/sürüm alınmaz; istek yalnız işaret verir, iş hizmetin kendi döngüsünde
                     "update-nudge" when updater is not null => Nudge(updater),

@@ -41,9 +41,12 @@ internal sealed partial class MountManager
             if (partitions.Count == 0) return new UnlockResponse(false, "This disk has no HFS+ volume to check.");
             var text = new List<string>();
             int errors = 0;
+            string? obstacle = null;
             foreach (var p in partitions)
             {
-                var r = HfsCheck.Run(new OffsetDevice(device, p.Offset, p.Length), cancel: cancel);
+                var plan = HfsRepair.Plan(new OffsetDevice(device, p.Offset, p.Length), cancel: cancel);
+                var r = plan.Report;
+                obstacle ??= plan.Obstacle;
                 int found = r.Errors.Count + r.SuppressedErrors;
                 errors += found;
                 ServiceLog.Write($"{key}: check of partition {p.Index}: {found} errors, {r.Warnings.Count} warnings. {string.Join(" ", r.Info)} {string.Join(" ", r.Errors.Take(20))}");
@@ -56,7 +59,8 @@ internal sealed partial class MountManager
             text.Insert(0, errors == 0
                 ? "No problems found. The check covers the drive's structure, not what is inside the files.\n"
                 : "This drive has problems. Copy your files to another drive before you do anything else with it. Nothing was changed.\n");
-            return new UnlockResponse(true, string.Join('\n', text));
+            if (obstacle is not null) text.Add($"\nmaxie can't repair this drive. {obstacle} Disk Utility on a Mac may be able to.");
+            return new UnlockResponse(true, string.Join('\n', text), Code: errors > 0 && obstacle is null ? UnlockResponse.Repairable : null);
         }
         catch (Exception e) when (e is ApfsException or IOException or System.ComponentModel.Win32Exception)
         {
