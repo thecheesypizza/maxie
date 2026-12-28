@@ -25,6 +25,7 @@ internal sealed partial class MountManager
     /// Bağlama Yöneticisi'ne kayıtlı). Eski tepsi göndermez → false = bugünkü doğrudan silme.</param>
     public UnlockResponse SetWritable(string diskKey, int container, bool enable, bool force, bool recycleBin = false)
     {
+        if (enable && _readOnly) return new UnlockResponse(false, ReadOnlyRefusal);
         if (BridgeDisk(diskKey) is { } number) return SetWritableBridge(number, container, enable);
         TrackedDisk? disk;
         long epoch;
@@ -43,6 +44,7 @@ internal sealed partial class MountManager
                     return new UnlockResponse(false, WinText.U("Write.NoSuchPartition"));
                 // Yazmak, okunmakta olan eski kayıtların üstüne yazardı (1.9.8)
                 if (enable && IsRecovering(diskKey)) return new UnlockResponse(false, WinText.U("Recovery.WriteBlocked"));
+                if (enable && _readOnly) return new UnlockResponse(false, ReadOnlyRefusal); // turned on since the first look
                 bool writable = disk.Writes.ContainsKey(container);
                 if (enable == writable)
                     return new UnlockResponse(true, enable ? WinText.U("Write.AlreadyWritable") : WinText.U("Write.AlreadyReadOnly"));

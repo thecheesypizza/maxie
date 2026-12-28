@@ -160,6 +160,12 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
+      - name: Open all Mac drives read-only
+        shell: pwsh
+        run: |
+          Copy-Item disk\empty.vhd read-only.vhd
+          tests\read-only-setting.ps1 -Disk read-only.vhd
+
       - name: Format a Mac disk for Windows
         shell: pwsh
         run: |

@@ -977,6 +977,15 @@ public sealed partial class AppController : IDisposable
         }
     }
 
+    /// <summary>The setting "Open all Mac drives read-only"; the reason if it could not be changed.</summary>
+    public async Task<string?> SetReadOnlyAsync(bool enable)
+    {
+        var (reached, r) = await RequestAsync<UnlockResponse>(new Request("set-read-only", Enable: enable), TimeSpan.FromMinutes(5));
+        await PollAsync();
+        RaiseIfChanged();
+        return !reached || r is null ? WinText.U("Error.ServiceUnreachable") : r.Ok ? null : r.Message;
+    }
+
     private async Task<UnlockResponse?> SendSetWritableAsync(string disk, int container, bool enable, bool force)
     {
         // Kapı tam denetim yapar; büyük diskte birkaç saniye sürebilir

@@ -17,9 +17,10 @@ public sealed record HfsBridgeVolume(int Disk, char? Letter, string State, bool 
 /// <summary>What the HFSBridge service knows at one moment.</summary>
 /// <param name="Disks">Drive number → served by HFSBridge. Drives it has not looked at yet are missing.</param>
 /// <param name="Left">Plain HFS+ drives that HFSBridge leaves to this program, with the reason: they can only be read.</param>
+/// <param name="Protected">All drives are kept read-only.</param>
 /// <param name="Lost">Drives that were unplugged while open for writing: letter and the time in ms, which identifies the event.</param>
 public sealed record HfsBridgeState(IReadOnlyDictionary<int, bool> Disks, IReadOnlyList<HfsBridgeVolume> Volumes, IReadOnlyList<(char Letter, string Id)> Lost,
-    IReadOnlyDictionary<int, string> Left)
+    IReadOnlyDictionary<int, string> Left, bool? Protected = null)
 {
     /// <summary>Reads the answer to "status". Unknown lines are skipped; a malformed known line is an error, never a guess.</summary>
     public static HfsBridgeState Parse(string text)
@@ -28,6 +29,7 @@ public sealed record HfsBridgeState(IReadOnlyDictionary<int, bool> Disks, IReadO
         var volumes = new List<HfsBridgeVolume>();
         var lost = new List<(char, string)>();
         var left = new Dictionary<int, string>();
+        bool? guarded = null;
         foreach (var line in text.Split('\n', StringSplitOptions.RemoveEmptyEntries))
         {
             var f = line.Split('\t');
@@ -37,6 +39,9 @@ public sealed record HfsBridgeState(IReadOnlyDictionary<int, bool> Disks, IReadO
                     disks[Number(f[1])] = f[2] == "1";
                     if (f[3].Length > 0) left[Number(f[1])] = f[3];
                     break;
+                case "protect" when f.Length == 2:
+                    guarded = f[1] == "1";
+                    break;
                 case "lost" when f.Length == 3 && f[1].Length == 1:
                     lost.Add((f[1][0], f[2]));
                     break;
@@ -44,11 +49,11 @@ public sealed record HfsBridgeState(IReadOnlyDictionary<int, bool> Disks, IReadO
                     char? letter = f[2] is [>= 'A' and <= 'Z' and var c] ? c : null;
                     volumes.Add(new HfsBridgeVolume(Number(f[1]), letter, f[3], f[4] == "1", Long(f[5]), Long(f[6]), f[7]));
                     break;
-                case "disk" or "lost" or "volume":
+                case "disk" or "protect" or "lost" or "volume":
                     throw new InvalidDataException($"HFSBridge: {line}");
             }
         }
-        return new HfsBridgeState(disks, volumes, lost, left);
+        return new HfsBridgeState(disks, volumes, lost, left, guarded);
 
         static int Number(string s) => int.TryParse(s, NumberStyles.None, CultureInfo.InvariantCulture, out int n) ? n : throw new InvalidDataException($"HFSBridge: {s}");
         static long Long(string s) => long.TryParse(s, NumberStyles.None, CultureInfo.InvariantCulture, out long n) ? n : throw new InvalidDataException($"HFSBridge: {s}");

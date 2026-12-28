@@ -198,13 +198,17 @@ struct Mount {
     /// The drive is gone after sleep, and its process was asked what it still has.
     asked: bool,
 }
+/// All volumes are kept read-only. Stored as a file beside the vaults, so that it also
+/// holds for drives that are there when the PC starts.
+static PROTECT: AtomicBool = AtomicBool::new(false);
+const PROTECT_MARK: &str = "read.only";
 impl Mount {
     fn has(&self, mark: &str) -> bool {
         self.vault.as_ref().is_some_and(|v| v.join(mark).exists())
     }
     /// Volumes are writable unless someone has made them read-only.
     fn enabled(&self) -> bool {
-        self.vault.is_some() && !self.has("read.only")
+        self.vault.is_some() && !self.has("read.only") && !PROTECT.load(Ordering::SeqCst)
     }
     fn unfinished(&self) -> bool {
         self.has("pending.bin")
@@ -844,6 +848,57 @@ impl Service {
             }
         }
     }
+    /// Keep all volumes read-only, or stop doing so. Turning it on succeeds only if no
+    /// volume is open for writing afterwards; otherwise nothing changes. Turning it off
+    /// leaves volumes with open files as they are until they are opened again.
+    fn protect(&self, on: bool) -> Result<()> {
+        let mark = self.data.join(PROTECT_MARK);
+        if on {
+            File::create(&mark).and_then(|f| f.sync_all())?;
+        } else if let Err(e) = std::fs::remove_file(&mark) {
+            if e.kind() != std::io::ErrorKind::NotFound {
+                return Err(e);
+            }
+        }
+        let before = PROTECT.swap(on, Ordering::SeqCst);
+        let undo = |e| {
+            if on && !before {
+                PROTECT.store(false, Ordering::SeqCst);
+                let _ = std::fs::remove_file(&mark);
+            }
+            Err(e)
+        };
+        // Whatever starts from here on follows the new setting.
+        let affected: HashSet<(String, u64)> = self
+            .lock()
+            .mounts
+            .iter()
+            .filter(|m| {
+                let mode = m.running.as_ref().map(|r| r.mode).or(m.next);
+                match mode {
+                    Some(Mode::Read) => !on && m.enabled() && m.running.is_some(),
+                    Some(_) => on,
+                    None => false,
+                }
+            })
+            .map(|m| (m.key.clone(), m.start))
+            .collect();
+        if affected.is_empty() {
+            return Ok(());
+        }
+        let which = |m: &Mount| affected.contains(&(m.key.clone(), m.start));
+        if let Err(e) = self.claim(which) {
+            return if on { undo(e) } else { Ok(()) };
+        }
+        let done = self.release(which);
+        let result = match done {
+            Err(e) if on => undo(e),
+            _ => Ok(()),
+        };
+        self.resume(which, |m| Some(m.wanted()));
+        self.log(&format!("Read-only for all: {on}, ok {}", result.is_ok()));
+        result
+    }
     /// Save everything before the PC goes to sleep, and look at the drives after it.
     fn power(&self, awake: bool) {
         let mut state = self.lock();
@@ -917,6 +972,7 @@ impl Service {
             state
                 .lost
                 .retain(|l| l.2.elapsed() < Duration::from_secs(10));
+            out += &format!("protect\t{}\n", u8::from(PROTECT.load(Ordering::SeqCst)));
             for (key, (number, mine)) in &state.owned {
                 let why = state.left.get(key).filter(|_| !mine).map_or("", |s| s);
                 let why = why.replace(['\t', '\r', '\n'], " ");
@@ -938,6 +994,17 @@ impl Service {
                 );
             }
             return Ok(out);
+        }
+        if verb == "protect" {
+            if !admin {
+                return Err(Error::other("Administrator approval is needed"));
+            }
+            return match words.next() {
+                Some("on") => self.protect(true),
+                Some("off") => self.protect(false),
+                _ => Err(Error::other("On or off?")),
+            }
+            .map(|()| String::new());
         }
         // For erasing a drive: "close" saves and unmounts all its volumes but leaves the drive
         // connected, "forget" looks at the drive again as if it had just been plugged in.
@@ -1139,6 +1206,7 @@ unsafe extern "C" fn answer(line: *const u8, len: i32, admin: i32, out: *mut u8,
 }
 fn begin(data: PathBuf, pipe: &str, global: bool, images: Vec<PathBuf>) -> Result<()> {
     std::fs::create_dir_all(&data)?;
+    PROTECT.store(data.join(PROTECT_MARK).exists(), Ordering::SeqCst);
     SERVICE
         .set(Service {
             state: Default::default(),

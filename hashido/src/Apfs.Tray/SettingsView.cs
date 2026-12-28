@@ -28,9 +28,9 @@ internal sealed class SettingsView
     private readonly TaskCompletionSource _open = new();
     private readonly List<CultureInfo?> _cultures = [];
     private readonly ComboBox _language, _design, _theme;
-    private readonly CheckBox _reports, _updates, _autoInstall, _recycleBin;
+    private readonly CheckBox _reports, _updates, _autoInstall, _recycleBin, _readOnly;
     private readonly RadioButton[] _notify;
-    private readonly bool _reportsAtOpen;
+    private readonly bool _reportsAtOpen, _readOnlyAtOpen;
     private readonly ActionButton _back;
     private readonly ScrollViewer _scroll;
     private UpdateInfo? _found;       // Güncellemeler kartında "Kur"un kuracağı sürüm (bilinen ya da son denetimin bulduğu)
@@ -124,7 +124,11 @@ internal sealed class SettingsView
         // Yazılabilir diskler (1.9.4): silinenler Windows'un Geri Dönüşüm Kutusu'na; sonraki "Yazmaya izin ver"de geçerli
         body.Children.Add(Section(WinText.U("Settings.WritingHeading")));
         _recycleBin = Check(WinText.U("Settings.RecycleBin"), UserSettings.RecycleBin);
-        body.Children.Add(Card(_recycleBin));
+        _readOnlyAtOpen = main.Controller.Status?.ReadOnly == true;
+        _readOnly = Check("Open all Mac drives read-only", _readOnlyAtOpen);
+        body.Children.Add(Card(_readOnly));
+        body.Children.Add(Note($"{Branding.ProductName} then changes nothing on Mac drives. The only exceptions are finishing a save that was cut short, and \"Format for Windows\"."));
+        body.Children.Add(UiKit.Margin(Card(_recycleBin), 0, 10, 0, 0));
         body.Children.Add(Note(WinText.U("Settings.RecycleBinNote")));
 
         // Bozuk disk (1.9.8): kurtarma penceresinin her zaman bulunan girişi (disk listede hiç görünmüyor olabilir)
@@ -404,6 +408,10 @@ internal sealed class SettingsView
         // Kayıt defteri yazılamadı (1.9.1): seçim uygulanmış gibi görünmesin, bir kez söylenir
         if (result.SaveFailed)
             await AppController.ModalAsync(() => MessageWindow.InformAsync(_main, null, WinText.U("Settings.SaveFailed"), InformIcon.Warning));
+        bool readOnly = _readOnly.IsChecked == true;
+        if (readOnly != _readOnlyAtOpen && await _main.Controller.SetReadOnlyAsync(readOnly) is { } why)
+            await AppController.ModalAsync(() => MessageWindow.InformAsync(_main, null,
+                (readOnly ? "Your drives could not all be made read-only, so the setting is still off. " : "The read-only setting could not be turned off completely. ") + why, InformIcon.Warning));
         if (result.Restart) _main.RequestRestart();
     }
 

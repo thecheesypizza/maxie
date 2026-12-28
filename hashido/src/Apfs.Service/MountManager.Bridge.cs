@@ -53,6 +53,9 @@ internal sealed partial class MountManager
             try
             {
                 await PollBridge(ct);
+                HfsBridgeState? now;
+                lock (_gate) now = _bridge;
+                KeepBridgeReadOnly(now);
                 await Task.Delay(BridgeInterval, ct);
             }
             catch (OperationCanceledException) { return; }
