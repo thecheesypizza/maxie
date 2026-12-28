@@ -108,6 +108,14 @@ jobs:
           Copy-Item disks\apfs.vhd disks\apfsnew.vhd
           tests\format-for-mac.ps1 -Disk disks\apfsnew.vhd -Name 'New APFS Disk' -Format apfs
           tests\mac\write.ps1 -Disk disks\apfsnew.vhd -Expected disks\apfsnew
+      - name: Format a disk as encrypted APFS and write to it
+        id: secretnew
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: |
+          Copy-Item disks\apfs.vhd disks\secretnew.vhd
+          tests\format-for-mac.ps1 -Disk disks\secretnew.vhd -Name 'New Secret Disk' -Format apfs-encrypted -Password $env:DISK_PASSWORD
+          tests\mac\write.ps1 -Disk disks\secretnew.vhd -Expected disks\secretnew -Password $env:DISK_PASSWORD
       - name: Divide disks into partitions
         id: parts
         if: ${{ !cancelled() }}
@@ -128,7 +136,7 @@ jobs:
           compression-level: 1
           retention-days: 2
     outputs:
-      kinds: ${{ steps.apfs.outcome == 'success' && 'apfs' || '' }} ${{ steps.secret.outcome == 'success' && 'secret' || '' }} ${{ steps.hfs.outcome == 'success' && 'hfs' || '' }} ${{ steps.hfscase.outcome == 'success' && 'hfscase' || '' }} ${{ steps.hfsnew.outcome == 'success' && 'hfsnew' || '' }} ${{ steps.apfsnew.outcome == 'success' && 'apfsnew' || '' }} ${{ steps.parts.outcome == 'success' && 'parts-hfsplus parts-apfs' || '' }}
+      kinds: ${{ steps.apfs.outcome == 'success' && 'apfs' || '' }} ${{ steps.secret.outcome == 'success' && 'secret' || '' }} ${{ steps.hfs.outcome == 'success' && 'hfs' || '' }} ${{ steps.hfscase.outcome == 'success' && 'hfscase' || '' }} ${{ steps.hfsnew.outcome == 'success' && 'hfsnew' || '' }} ${{ steps.apfsnew.outcome == 'success' && 'apfsnew' || '' }} ${{ steps.secretnew.outcome == 'success' && 'secretnew' || '' }} ${{ steps.parts.outcome == 'success' && 'parts-hfsplus parts-apfs' || '' }}
 
   # Checks the disks that Windows could finish, also if another one failed
   check:

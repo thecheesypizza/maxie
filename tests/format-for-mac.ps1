@@ -1,6 +1,7 @@
 # Erases a virtual disk (empty, used by Windows, or a Mac disk) with maxie's "Format a disk for Mac". maxie must be installed. Needs
 # administrator rights. The disk image is changed. Afterwards maxie must open the new volume, and write to it (APFS: when asked to).
-param([Parameter(Mandatory)][string]$Disk, [Parameter(Mandatory)][string]$Name, [string]$Format = 'hfsplus')
+# -Password is for -Format apfs-encrypted.
+param([Parameter(Mandatory)][string]$Disk, [Parameter(Mandatory)][string]$Name, [string]$Format = 'hfsplus', [string]$Password)
 $ErrorActionPreference = 'Stop'
 $Disk = (Resolve-Path $Disk).Path
 
@@ -31,7 +32,12 @@ try {
 
     # What must not work
     $good = @{ op = 'format-mac'; disk = $chosen.id; instance = $chosen.instance; format = $Format; name = $Name }
-    foreach ($bad in @{ disk = "PhysicalDrive$(@($system)[0])" }, @{ instance = 'another device' }, @{ instance = '' }, @{ format = 'exFAT' }, @{ name = ' ' }) {
+    $secrets = @(@{ password = 'x' })
+    if ($Password) {
+        $good.password = $Password; $good.hint = 'a hint'
+        $secrets = @{ password = '' }, @{ hint = "It is $Password" }, @{ hint = 'x' * 256 }, @{ format = 'apfs' }
+    }
+    foreach ($bad in $secrets + @{ disk = "PhysicalDrive$(@($system)[0])" }, @{ instance = 'another device' }, @{ instance = '' }, @{ format = 'exFAT' }, @{ name = ' ' }) {
         $request = $good.Clone(); foreach ($k in $bad.Keys) { $request[$k] = $bad[$k] }
         $r = Send-Request $request
         "Refused as it should be ($($bad.Keys) = '$($bad.Values)'): $($r.message)"
@@ -50,9 +56,19 @@ try {
 
     foreach ($i in 1..60) {
         $d = (Send-Request @{ op = 'status' }).disks | Where-Object { $_.device -match "PhysicalDrive$number$" }
+        if ($Password -and -not $opened -and $d.volumes.Count -eq 1 -and $d.volumes[0].state -eq 'parola-gerekli') {
+            $unlock = @{ op = 'unlock'; disk = $d.id; container = $d.volumes[0].container; volume = $d.volumes[0].index }
+            if ($d.volumes[0].hint -ne 'a hint') { throw "The hint is '$($d.volumes[0].hint)'" }
+            $wrong = Send-Request ($unlock + @{ password = "$Password " })
+            "With a wrong password: $($wrong.message)"
+            if ($wrong.ok) { throw 'A wrong password opened the volume' }
+            $opened = Send-Request ($unlock + @{ password = $Password })
+            "Unlock: $($opened.message)"
+            if (-not $opened.ok) { throw 'The password does not open the new volume' }
+        }
         if ($d.volumes.Count -eq 1 -and $d.volumes[0].mountPoint) {
             if ($d.volumes[0].writable) { break }
-            if ($Format -eq 'apfs' -and -not $allowed) {
+            if ($Format -like 'apfs*' -and -not $allowed) {
                 $allowed = Send-Request @{ op = 'set-writable'; disk = $d.id; container = $d.volumes[0].container; enable = $true }
                 "Allow writing: $($allowed.message)"
                 if (-not $allowed.ok) { throw 'Writing was refused' }
@@ -60,6 +76,7 @@ try {
         }
         Start-Sleep 1
     }
+    if ($Password -and -not $opened) { throw 'The new volume did not ask for its password' }
     $v = $d.volumes[0]
     if (-not $v.mountPoint) { throw 'maxie does not open the new volume' }
     "The new volume `"$($v.name)`" is $($v.mountPoint), writable: $($v.writable)"

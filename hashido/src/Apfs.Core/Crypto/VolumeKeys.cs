@@ -19,8 +19,8 @@ public static class VolumeKeys
     public const ushort TagVolumeUnlockRecords = 3;
     public const ushort TagPassphraseHint = 4;
 
-    private const uint ContainerKeybagType = 0x6B657973; // 'keys'
-    private const uint VolumeKeybagType = 0x72656373;    // 'recs'
+    internal const uint ContainerKeybagType = 0x6B657973; // 'keys'
+    internal const uint VolumeKeybagType = 0x72656373;    // 'recs'
     private const ulong MaxKeybagBlocks = 16;
 
     /// <summary>Birimin parola ipucu; yoksa veya okunamazsa null.</summary>

@@ -243,6 +243,9 @@ jobs:
             tests\format-for-mac.ps1 -Disk blank-apfs.vhd -Name 'Mac Disk ü' -Format apfs
           }
           tests\mac\write.ps1 -Disk blank-apfs.vhd -Expected new-apfs
+          # And encrypted, with a password for this test only
+          tests\format-for-mac.ps1 -Disk blank-apfs.vhd -Name 'Secret Disk' -Format apfs-encrypted -Password 'only for this tést'
+          tests\mac\write.ps1 -Disk blank-apfs.vhd -Expected new-secret -Password 'only for this tést'
           New-Item -ItemType Directory formatted | Out-Null
           tests\write-hfs-disk.ps1 -Disk erase-NTFS.vhd -Expected formatted\expected
           Copy-Item erase-NTFS.vhd, blank.vhd formatted

@@ -20,6 +20,9 @@ internal sealed class FormatWindow : DialogWindow
     private readonly ComboBox _count = new() { MinWidth = 200, HorizontalAlignment = HorizontalAlignment.Left };
     private readonly List<(FrameworkElement Row, TextBox Name, TextBox Size, TextBlock Unit)> _parts = [];
     private readonly TextBlock _sizes = UiKit.Text("1 GB is 1,000,000,000 bytes, as on the disk's label. The last partition gets what is left.", 12, Role.InkSoft);
+    private readonly StackPanel _secret = new() { Margin = new Thickness(28, 8, 0, 0) };
+    private readonly PasswordBox _password = new(), _again = new();
+    private readonly TextBox _hint = new() { MaxLength = 100 };
     private readonly TextBlock _error = UiKit.Text("", role: Role.Alert);
     private FormatAnswer? _answer;
 
@@ -58,6 +61,7 @@ internal sealed class FormatWindow : DialogWindow
         {
             (MacFormat.HfsPlus, "Works with every Mac, and is best for hard disks. maxie writes to it right away."),
             (MacFormat.Apfs, "The current format, best for SSDs. Needs macOS 10.13 or later. Press Allow writing in maxie before you copy files to it."),
+            (MacFormat.EncryptedApfs, "Like APFS, but nobody can read the files without the password. maxie and the Mac ask for it."),
         })
         {
             string title = MacFormat.DisplayName(format)!;
@@ -66,9 +70,17 @@ internal sealed class FormatWindow : DialogWindow
             content.Children.Add(UiKit.Margin(UiKit.Text(note, 12, Role.InkSoft), 0, 2, 0, 0));
             var b = new RadioButton { Content = content, GroupName = "MacFormat", Margin = new Thickness(0, 6, 0, 0), IsChecked = _formats.Count == 0 };
             AutomationProperties.SetName(b, $"{title}. {note}");
+            b.Checked += (_, _) => ShowSecret();
             _formats.Add((format, b));
             body.Children.Add(b);
         }
+        Field("Password", _password);
+        Field("Password again", _again);
+        Field("Hint (optional; anyone who has the disk can read it)", _hint);
+        _secret.Children.Add(UiKit.Margin(UiKit.Text("Keep the password safe. If you forget it, nobody can open the disk again, and maxie can't either. All partitions get this password.",
+            12, Role.InkSoft), 0, 8, 0, 0));
+        body.Children.Add(_secret);
+        _secret.Visibility = Visibility.Collapsed;
         _error.Margin = new Thickness(0, 12, 0, 0);
         _error.Visibility = Visibility.Collapsed;
         AutomationProperties.SetLiveSetting(_error, AutomationLiveSetting.Assertive);
@@ -93,6 +105,21 @@ internal sealed class FormatWindow : DialogWindow
         row.Children.Add(name);
         _parts.Add((row, name, size, rest));
         return row;
+    }
+
+    private void Field(string label, Control box)
+    {
+        _secret.Children.Add(UiKit.Margin(UiKit.Text(label, 12), 0, _secret.Children.Count == 0 ? 0 : 8, 0, 4));
+        AutomationProperties.SetName(box, label);
+        _secret.Children.Add(box);
+    }
+
+    private string Format => _formats.First(f => f.Button.IsChecked == true).Format;
+
+    private void ShowSecret()
+    {
+        _secret.Visibility = UiKit.Vis(Format == MacFormat.EncryptedApfs);
+        Refit();
     }
 
     private int Count => _count.SelectedIndex + 1;
@@ -133,10 +160,14 @@ internal sealed class FormatWindow : DialogWindow
     private void Submit()
     {
         var disk = _disks.FirstOrDefault(d => d.Button.IsChecked == true).Disk;
-        string format = _formats.First(f => f.Button.IsChecked == true).Format;
+        string format = Format;
+        bool encrypted = format == MacFormat.EncryptedApfs;
+        string? password = encrypted ? _password.Password : null, hint = encrypted ? _hint.Text.Trim() : null;
         var parts = new List<MacPartition>();
         string? error = disk is null ? "Choose the disk first." : null;
         error ??= ReadParts(format, parts);
+        error ??= MacFormat.SecretObstacle(format, password, hint);
+        if (encrypted) error ??= password != _again.Password ? "The two passwords are different. Type them again." : null;
         if (error is not null)
         {
             _error.Text = error;
@@ -144,7 +175,7 @@ internal sealed class FormatWindow : DialogWindow
             Refit();
             return;
         }
-        _answer = new FormatAnswer(disk!, format, parts);
+        _answer = new FormatAnswer(disk!, format, parts, password, string.IsNullOrEmpty(hint) ? null : hint);
         Close();
     }
 

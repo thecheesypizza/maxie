@@ -92,11 +92,15 @@ Makes an external drive an empty Mac drive that maxie can also write to.
 5. Choose the format, which is the same for all of them:
    - **Mac OS Extended (Journaled)**, also called HFS+, works with every Mac and is best for hard disks. Newer Macs can't start from it. maxie writes to it right away.
    - **APFS** is the current format and best for SSDs. It needs macOS 10.13 or later. Press **Allow writing** under the drive before you copy files to it.
+   - **APFS (Encrypted)** is the same, but nobody can read the files without the password you type here. A Mac and maxie ask for it when you connect the drive. All partitions get the same password. The hint is optional, and anyone who has the drive can read it.
 6. Press **Continue…** and confirm once more.
 
-Each partition appears as a drive of its own. Drives with 4096-byte sectors can't be formatted yet, nor can drives over 16 TB (HFS+) or 20 TB (APFS). HFS+ needs at least 32 MB per partition and APFS 200 MB, plus 2 MB for the drive. APFS is made without a password.
+Each partition appears as a drive of its own. Drives with 4096-byte sectors can't be formatted yet, nor can drives over 16 TB (HFS+) or 20 TB (APFS). HFS+ needs at least 32 MB per partition and APFS 200 MB, plus 2 MB for the drive.
 
-This is a quick format too: the old data isn't overwritten.
+> [!IMPORTANT]
+> Keep the password of an encrypted drive safe. If you forget it, nobody can open the drive again, and maxie can't either.
+
+This is a quick format too: the old data isn't overwritten. That is also true for an encrypted drive: only what you copy to it afterwards is encrypted, and special software may still find old files.
 
 ## Open all drives read-only
 

@@ -851,7 +851,7 @@ public sealed partial class AppController : IDisposable
     private async Task<UnlockResponse?> SendFormatAsync(FormatAnswer a, bool force)
     {
         var (reached, r) = await RequestAsync<UnlockResponse>(
-            new Request("format-mac", Disk: a.Disk.Id, Format: a.Format, Partitions: [.. a.Partitions], Instance: a.Disk.Instance, Force: force), TimeSpan.FromMinutes(20));
+            new Request("format-mac", Disk: a.Disk.Id, Format: a.Format, Partitions: [.. a.Partitions], Password: a.Password, Hint: a.Hint, Instance: a.Disk.Instance, Force: force), TimeSpan.FromMinutes(20));
         return reached ? r : new UnlockResponse(false, WinText.U("Error.ServiceUnreachable"));
     }
 
