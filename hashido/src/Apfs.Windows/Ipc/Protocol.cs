@@ -101,6 +101,13 @@ public sealed record UnlockResponse(bool Ok, string Message, bool Busy = false, 
 /// <param name="Writable">Bir bölümü yazmaya açık: önce salt okunura dönülmeli.</param>
 public sealed record RecoverableDisk(string Id, string Device, string Description, bool Recognized, bool Writable);
 
+/// <summary>A disk that can be formatted for a Mac ("format-disks").</summary>
+/// <param name="Instance">Which device it is; goes back with "format-mac", so that no other disk is erased.</param>
+public sealed record FormatDisk(string Id, string Description, List<string> Volumes, string Instance);
+
+/// <param name="Disks">Null: Windows gave no list.</param>
+public sealed record FormatDisksResponse(List<FormatDisk>? Disks);
+
 /// <param name="Disks">Eski hizmet isteği tanımaz: null.</param>
 public sealed record RecoveryListResponse(List<RecoverableDisk>? Disks);
 
@@ -161,7 +168,8 @@ public sealed record ReportsResponse(List<QueuedReport>? Reports, bool More = fa
 /// </summary>
 public sealed record Request(string Op, long Since = 0, string? Disk = null, int Volume = 0, string? Password = null, bool Force = false, bool Enable = false,
     int Container = 0, string? Lang = null, long ReportAfter = 0, string? Culture = null, string? ReportLease = null, bool RecycleBin = false,
-    bool UiActive = false, string? Recovery = null, string? Format = null);
+    bool UiActive = false, string? Recovery = null, string? Format = null,
+    string? Name = null, string? Instance = null);
 
 /// <summary>
 /// Adlandırılmış kanal: her bağlantıda tek satır JSON istek, tek satır JSON yanıt. Erişim listesi yalnızca SYSTEM, Yöneticiler ve

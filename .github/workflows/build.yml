@@ -194,6 +194,37 @@ jobs:
             tests\format-for-windows.ps1 -Disk "erase-$format.vhd" -Format $format
           }
 
+      - name: Format disks for a Mac
+        shell: pwsh
+        run: |
+          'create vdisk file="{0}" maximum=300 type=expandable' -f "$PWD\blank.vhd" | Set-Content make.txt
+          diskpart /s make.txt
+          if ($LASTEXITCODE -ne 0) { throw 'diskpart failed' }
+          # Never used, used by Windows, and a Mac disk
+          foreach ($disk in 'blank.vhd', 'erase-NTFS.vhd', 'read-only.vhd') {
+            "=== $disk"
+            tests\format-for-mac.ps1 -Disk $disk -Name 'Mac Disk'
+          }
+          New-Item -ItemType Directory formatted | Out-Null
+          tests\write-hfs-disk.ps1 -Disk erase-NTFS.vhd -Expected formatted\expected
+          Copy-Item erase-NTFS.vhd, blank.vhd formatted
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: formatted-disks
+          path: formatted/
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Picture of the window
+        shell: pwsh
+        run: |
+          foreach ($view in 'format', 'main') {
+            $p = Start-Process "$env:ProgramFiles\maxie\apfs-tray.exe" -ArgumentList '--pipe', 'shot', '--shot', "$PWD\$view.png", '--view', $view, '--lang', 'en' -PassThru
+            if (-not $p.WaitForExit(60000)) { $p.Kill() }
+            if (Test-Path "$view.png") { "PICTURE $view $([Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD\$view.png")))" }
+          }
+
       - name: Upload the unsigned setup
         id: upload-unsigned
         uses: actions/upload-artifact@v7
@@ -248,6 +279,27 @@ jobs:
           dotnet-version: "10.0.404"
       - run: dotnet build tests/check -c Release --artifacts-path checker
       - run: tests/check-hfs-disk.sh disk/empty.vhd expected "$PWD/checker/bin/CheckHfs/release/CheckHfs"
+      - uses: actions/download-artifact@v8
+        with:
+          name: formatted-disks
+          path: formatted
+      - name: Check the disks that maxie has formatted for a Mac
+        run: |
+          mkdir nothing
+          tests/check-hfs-disk.sh formatted/erase-NTFS.vhd formatted/expected "$PWD/checker/bin/CheckHfs/release/CheckHfs"
+          tests/check-hfs-disk.sh formatted/blank.vhd nothing "$PWD/checker/bin/CheckHfs/release/CheckHfs"
+      - name: Format disk images of several sizes for a Mac
+        run: |
+          dotnet build tests/format -c Release --artifacts-path formatter
+          for size in 40M 1G 100G 3T; do
+            truncate -s $size image
+            formatter/bin/FormatDisk/release/FormatDisk image hfsplus "Größe $size"
+            sgdisk -v image | grep 'No problems found'
+            loop=$(sudo losetup --find --show --partscan image)
+            sudo fsck.hfsplus -fn "${loop}p1"
+            sudo losetup --detach "$loop"
+            rm image
+          done
       - name: Find and repair damage on HFS+ volumes
         run: |
           truncate -s 128M sound

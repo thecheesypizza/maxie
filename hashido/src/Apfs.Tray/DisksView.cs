@@ -24,6 +24,7 @@ internal sealed class DisksView
     private readonly MainWindow _main;
     private readonly DiskList _list;
     private readonly ActionButton _rescan;
+    private readonly ActionButton _format;
     private readonly ActionButton _install;
     private readonly FrameworkElement _status;
     private readonly TextBlock _statusIcon;
@@ -62,9 +63,12 @@ internal sealed class DisksView
         imageMenu.Items.Add(ImageItem(WinText.U("Image.MenuFile"), () => ImagePicker.OpenFilesAsync(app, _main)));
         imageMenu.Items.Add(ImageItem(WinText.U("Image.MenuFolder"), () => ImagePicker.OpenFoldersAsync(app, _main)));
         image.Invoked += () => imageMenu.IsOpen = true;
+        _format = new ActionButton("Format a disk for Mac…", ButtonKind.Quiet, "\uEDA2", iconOnly: true, iconSize: 17) { BusyText = "Formatting a disk for Mac…" };
+        _format.Invoked += async () => await app.FormatForMacAsync(_main);
         var settings = new ActionButton(WinText.U("Action.Settings"), ButtonKind.Quiet, "", iconOnly: true, iconSize: 17);
         settings.Invoked += main.OpenSettings;
         buttons.Children.Add(image);
+        buttons.Children.Add(_format);
         buttons.Children.Add(_rescan);
         buttons.Children.Add(settings);
         Grid.SetColumn(buttons, 1);
@@ -156,6 +160,7 @@ internal sealed class DisksView
     private void OnChanged()
     {
         _rescan.Busy = _main.Controller.Rescanning;
+        _format.Busy = _main.Controller.FormattingForMac;
         _list.Rebuild();
         RefreshSupport();
     }

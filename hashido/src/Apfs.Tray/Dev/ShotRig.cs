@@ -452,6 +452,10 @@ internal static class ShotRig
         "recover-close" => host.ChooseAsync(null, WinText.U("Recovery.RunningHeading"), WinText.U("Recovery.CloseText", WinText.U("Action.RecoverFiles")), WinText.U("Action.ContinueInBackground"), WinText.U("Action.StopRecovery"), ConfirmTone.Caution),
         // 1.9.4: Mac'in çipiyle şifrelenmiş birimin Ayrıntı'sı
         "details-chip" => app.ShowDetailsAsync(null, FakeChannel.ChipVolume()),
+        "format" => FormatWindow.AskAsync(null, [
+            new("PhysicalDrive2", "Disk 2 (2 TB, WD Elements)", ["E: \"Photos\" (exFAT)"], "a"),
+            new("HFSBridge:3", "Disk 3 (500 GB, Samsung T7)", ["\"Backup\"", "\"Archive\""], "b"),
+            new("PhysicalDrive4", "Disk 4 (64 GB)", [], "c")]),
         "about" => MessageWindow.AboutAsync(null, "1.8.0"),
         "unlock" => host.AskPasswordAsync(new PasswordRequest(locked?.Name ?? "Archive", locked?.Hint ?? "first holiday", null, false, true)),
         // 1.9.0: Mac'te yazılmış çok uzun ipucu: kutu ekrana sığar, üst alan kaydırılır, düğmeler görünür
@@ -557,6 +561,7 @@ internal sealed class NoPrompts(IUiHost inner) : IUiHost
 {
     public Task<bool> ConfirmAsync(object? owner, string heading, string text, string proceed, ConfirmTone tone) => inner.ConfirmAsync(owner, heading, text, proceed, tone);
     public Task<int?> ChooseAsync(object? owner, string heading, string text, string first, string second, ConfirmTone tone) => inner.ChooseAsync(owner, heading, text, first, second, tone);
+    public Task<FormatAnswer?> AskFormatAsync(object? owner, IReadOnlyList<FormatDisk> disks) => inner.AskFormatAsync(owner, disks);
     public Task InformAsync(object? owner, string? heading, string text, InformIcon icon) => inner.InformAsync(owner, heading, text, icon);
     public Task<bool> InformWithActionAsync(object? owner, string? heading, string text, string action) => inner.InformWithActionAsync(owner, heading, text, action);
     public Task<bool> AskProblemAsync(object? owner, ProblemPrompt prompt, bool unattended) => inner.AskProblemAsync(owner, prompt, unattended);

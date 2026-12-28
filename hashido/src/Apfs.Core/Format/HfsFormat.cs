@@ -99,7 +99,7 @@ public static class HfsFormat
     }
 
     /// <summary>A name as HFS+ stores it: decomposed, at most 255 units. A slash is stored as the Mac does, as a colon.</summary>
-    internal static string VolumeName(string name)
+    public static string VolumeName(string name)
     {
         string s = name.Trim().Normalize(NormalizationForm.FormD).Replace(':', '-').Replace('/', ':');
         if (s.Length is 0 or > 255 || s.Any(char.IsControl)) throw new ArgumentException("This name is not possible");
