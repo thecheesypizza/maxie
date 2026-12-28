@@ -5,8 +5,8 @@ T=/System/Library/Filesystems/apfs.fs/Contents/Resources; ls $T; $T/apfs_systems
 make() { # name encrypted
   rm -f $1.img; python3 -c "open('$1.img','wb').truncate(48*1048576)"
   D=$(hdiutil attach -nomount -imagekey diskimage-class=CRawDiskImage $1.img | awk 'NR==1{print $1}')
-  sudo newfs_apfs -v Snap $D; diskutil mount ${D}s1 2>/dev/null; sleep 1; diskutil list | tail -20
-  V=$(mount | awk '/\/Volumes\/Snap/{print $1;exit}'); M=/Volumes/Snap; echo "volume $V"
+  sudo newfs_apfs -v Snap $D; sleep 3; diskutil list | tail -20
+  V=$(diskutil list | awk '/APFS Volume Snap/{print "/dev/"$NF}' | tail -1); M=/Volumes/Snap; echo "volume $V"; diskutil mount $V; mount | grep Snap || { echo "not mounted"; exit 1; }
   if [ "$2" = yes ]; then diskutil apfs list | tail -20; fi
   sudo mdutil -i off $M; sudo diskutil enableOwnership $V
 }
@@ -36,7 +36,7 @@ cat > ent.plist <<'P'
 P
 clang -o mksnap mksnap.c && codesign -s - --entitlements ent.plist -f mksnap
 stage() { # name: detach, check, dump, attach again
-  sync; diskutil unmount $M; sudo fsck_apfs -n $(echo $D)s1 2>&1 | tail -25 || true
+  sync; diskutil unmount $M; sudo fsck_apfs -n $D 2>&1 | tail -25 || true
   hdiutil detach $D || hdiutil detach -force $D
   python3 dump.py mac.img $1
   D=$(hdiutil attach -nomount -imagekey diskimage-class=CRawDiskImage mac.img | awk 'NR==1{print $1}'); sleep 2
