@@ -150,10 +150,21 @@ internal sealed class DiskList
             toggle.Context = m.Title; // çok bölümlüde düğme metni bölümün adını zaten taşır
             actions.Children.Add(toggle);
         }
+        // Only in the main window: too easy to press by mistake in the small panel
+        if (!Compact && SourceIsDrive(d))
+        {
+            var erase = new ActionButton("Format for Windows…", ButtonKind.Quiet) { Context = m.Title, IsEnabled = !m.Ejecting && !m.Checking };
+            erase.Invoked += async () => await _app.EraseAsync(d, Owner());
+            actions.Children.Insert(0, erase);
+        }
         if (m.Checking) actions.Children.Add(new ActionButton(m.CheckingText, ButtonKind.Quiet) { BusyText = m.CheckingText, Busy = true }); // en sağda
         if (actions.Children.Count > 0) block.Children.Add(Right(actions));
         return block;
     }
+
+    /// <summary>A real drive, not an opened disk image.</summary>
+    private static bool SourceIsDrive(DiskStatus d) => d.Id.StartsWith(DiskStatus.HfsBridgePrefix, StringComparison.Ordinal)
+        || Apfs.Windows.SourceOpener.ParsePhysicalDrive(d.Id) is not null;
 
     /// <summary>Hiçbir birimi açılamayan disk: birim satırının düzeninde sorun işareti, "Açılamadı" ve "Dosyaları kurtar…" düğmesi.</summary>
     private FrameworkElement UnopenedRow(DiskStatus d, DiskModel m, string recover)

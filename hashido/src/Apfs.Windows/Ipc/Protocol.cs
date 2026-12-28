@@ -157,7 +157,7 @@ public sealed record ReportsResponse(List<QueuedReport>? Reports, bool More = fa
 /// </summary>
 public sealed record Request(string Op, long Since = 0, string? Disk = null, int Volume = 0, string? Password = null, bool Force = false, bool Enable = false,
     int Container = 0, string? Lang = null, long ReportAfter = 0, string? Culture = null, string? ReportLease = null, bool RecycleBin = false,
-    bool UiActive = false, string? Recovery = null);
+    bool UiActive = false, string? Recovery = null, string? Format = null);
 
 /// <summary>
 /// Adlandırılmış kanal: her bağlantıda tek satır JSON istek, tek satır JSON yanıt. Erişim listesi yalnızca SYSTEM, Yöneticiler ve

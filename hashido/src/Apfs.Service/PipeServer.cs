@@ -110,6 +110,10 @@ internal sealed class PipeServer(MountManager manager, ReportRecorder reports, S
                         manager.UnlockAsync(req.Disk, req.Container, req.Volume, req.Password, CallerOf(server))),
                     "rescan" => await RescanAsync(ct),
                     "eject" when req.Disk is not null => await WithOperation(() => Task.Run(() => manager.Eject(req.Disk, req.Force), ct)),
+                    // Erases the whole disk and formats it for Windows: administrators only
+                    "erase" when req.Disk is not null => CallerAdmin(server).Admin
+                        ? await WithOperation(() => Task.Run(() => manager.Erase(req.Disk, req.Format, req.Force), ct))
+                        : new UnlockResponse(false, "Only an administrator of this PC can erase a disk."),
                     "set-writable" when req.Disk is not null => await WithOperation(() =>
                         Task.Run(() => manager.SetWritable(req.Disk, req.Container, req.Enable, req.Force, req.RecycleBin), ct)),
                     // Sessiz güncelleme (1.9.5): istemciden yol/adres/sürüm alınmaz; istek yalnız işaret verir, iş hizmetin kendi döngüsünde

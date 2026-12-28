@@ -160,6 +160,14 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
+      - name: Format a Mac disk for Windows
+        shell: pwsh
+        run: |
+          foreach ($format in 'exFAT', 'NTFS') {
+            Copy-Item disk\empty.vhd "erase-$format.vhd"
+            tests\format-for-windows.ps1 -Disk "erase-$format.vhd" -Format $format
+          }
+
       - name: Upload the unsigned setup
         id: upload-unsigned
         uses: actions/upload-artifact@v7

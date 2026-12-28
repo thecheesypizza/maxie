@@ -881,6 +881,42 @@ impl Service {
             }
             return Ok(out);
         }
+        // For erasing a drive: "close" saves and unmounts all its volumes but leaves the drive
+        // connected, "forget" looks at the drive again as if it had just been plugged in.
+        if matches!(verb, "close" | "forget") {
+            if !admin {
+                return Err(Error::other("Administrator approval is needed"));
+            }
+            let number: u32 = words
+                .next()
+                .and_then(|w| w.parse().ok())
+                .ok_or_else(|| Error::other("Which drive?"))?;
+            let disk = |m: &Mount| m.source.number() == number;
+            if verb == "close" {
+                self.claim(disk)?;
+                let done = self.release(disk);
+                let ok = done.is_ok();
+                self.resume(disk, |m| (!ok).then(|| m.wanted()));
+                return done.map(|()| String::new());
+            }
+            let mut state = self.lock();
+            if state.mounts.iter().any(|m| disk(m) && m.running.is_some()) {
+                return Err(Error::other("The drive is still open"));
+            }
+            state.mounts.retain(|m| !disk(m));
+            let keys: Vec<String> = state
+                .owned
+                .iter()
+                .filter(|(_, (n, _))| *n == number)
+                .map(|(k, _)| k.clone())
+                .collect();
+            for key in keys {
+                state.owned.remove(&key);
+                state.seen.remove(&key);
+                state.failed.remove(&key);
+            }
+            return Ok(String::new());
+        }
         // Lets the tests go through sleep without putting the PC to sleep.
         if !self.global && matches!(verb, "sleep" | "wake") {
             self.power(verb == "wake");

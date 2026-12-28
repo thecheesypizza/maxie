@@ -71,6 +71,12 @@ jobs:
         if: ${{ !cancelled() }}
         shell: pwsh
         run: tests\mac\write.ps1 -Disk disks\hfs.vhd -Expected disks\hfs
+      - name: Format an APFS disk for Windows
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: |
+          Copy-Item disks\apfs.vhd erase.vhd
+          tests\format-for-windows.ps1 -Disk erase.vhd -Format exFAT
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
