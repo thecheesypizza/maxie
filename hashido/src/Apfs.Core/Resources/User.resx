@@ -87,9 +87,6 @@
   <data name="Gate.Sealed" xml:space="preserve">
     <value>"{0}" is a sealed system volume.</value>
   </data>
-  <data name="Gate.Snapshots" xml:space="preserve">
-    <value>Volume "{0}" has snapshots (e.g. Time Machine); writing to such disks is not supported.</value>
-  </data>
   <data name="Gate.ReserveQuota" xml:space="preserve">
     <value>Volume "{0}" has a quota or reserved space set in macOS; writing to such disks is not supported.</value>
   </data>

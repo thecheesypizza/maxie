@@ -434,7 +434,7 @@ public static partial class FullCheck
 
     /// <summary>omap nesnesini ve ağacının bütün düğümlerini işaretler; kayıtları döndürür. OBJ_ENCRYPTED taşıyan düğümler <paramref name="flagged"/>'e eklenir.</summary>
     private static List<ObjectMap.Record> MarkObjectMap(ObjectMap omap, ulong omapPaddr, Action<ulong, ulong, string> mark, string what, out ulong nodeCount,
-        CheckReport r, List<ulong>? flagged = null)
+        CheckReport r, List<ulong>? flagged = null, bool snapshots = false)
     {
         mark(omapPaddr, 1, what);
         nodeCount = 0;
@@ -446,7 +446,7 @@ public static partial class FullCheck
             nodeCount++;
         }
         OrderErrors(r, what, order);
-        if (Bin.U32(omap.Raw, 36) != 0 || Bin.U64(omap.Raw, 56) != 0)
+        if (!snapshots && (Bin.U32(omap.Raw, 36) != 0 || Bin.U64(omap.Raw, 56) != 0))
             throw new ApfsException(ApfsErrorCode.Unsupported, CoreText.T("Check.OmapHasSnapshots", what));
         // Bayraklar bilinenler (apfsck check_omap_flags); şifreleme/anahtar değiştirme sürüyor bitleri yazmayı engeller (şifreli
         // birimde kapı zaten reddeder; şifresiz birimde de macOS işlemi sürdürmeye kalkardı) (1.9.1)
@@ -468,12 +468,11 @@ public static partial class FullCheck
         ulong allocCount = Bin.U64(apsb, 88);
         // Bu yapıların blokları çözümlenmiyor: sahiplik denetimi o birim için eksik kalır (yazma kapısı bu birimleri zaten reddeder)
         bool unsupported = false;
-        if (Bin.U64(apsb, 216) != 0) { unsupported = true; r.Warnings.Add(CoreText.T("Check.VolumeHasSnapshots", label)); }
         // Anlık görüntüye / eski süper bloğa geri dönüş ya da anlık görüntüden kök (apfs_revert_to_xid, revert_to_sblock_oid,
         // root_to_xid): macOS birimi o hâle döndürür, yazılanlar kaybolur (1.9.1; apfsck "not supported")
         if (Bin.U64(apsb, 160) != 0 || Bin.U64(apsb, 168) != 0 || Bin.U64(apsb, 968) != 0)
             r.Blocker($"{label}: {CoreText.T("Check.LabelRevert")}", "Check.LabelRevert");
-        foreach (var (off, name) in new[] { (976, CoreText.T("Check.LabelEncryptionInProgress")), (1024, CoreText.T("Check.LabelIntegrityMeta")), (1032, CoreText.T("Check.LabelFextTree")), (1000, CoreText.T("Check.LabelSnapshotExtension")) })
+        foreach (var (off, name) in new[] { (976, CoreText.T("Check.LabelEncryptionInProgress")), (1024, CoreText.T("Check.LabelIntegrityMeta")), (1032, CoreText.T("Check.LabelFextTree")) })
             if (Bin.U64(apsb, off) != 0) { unsupported = true; r.Warnings.Add(CoreText.T("Check.UnsupportedStructure", label, name)); }
         if (unsupported) r.OwnershipIncomplete = true;
 
@@ -483,7 +482,11 @@ public static partial class FullCheck
         // Birim nesne haritası ve kayıtları (fs ağacı düğümleri)
         var omap = vol?.Omap ?? new ObjectMap(reader, volOmapPaddr);
         var flaggedOmap = new List<ulong>();
-        var records = MarkObjectMap(omap, volOmapPaddr, MarkVol, "omap", out _, r, flaggedOmap);
+        var records = MarkObjectMap(omap, volOmapPaddr, MarkVol, "omap", out _, r, flaggedOmap, snapshots: true);
+        var omapXids = MarkOmapSnapshots(reader, omap, MarkVol, $"{label}: omap", r);
+        var snapshots = ReadSnapshots(c, apsb, omapXids, label, mark, r);
+        // Without snapshots every object has one record; with them the live tree uses the newest one
+        var live = snapshots.Count == 0 ? records : LiveRecords(records, snapshots, reader, c.Xid, label, r);
         FlagErrors(r, label, CoreText.T("Check.FlagOmapNode"), flaggedOmap);
         var recordOids = new HashSet<ulong>();
         bool encrypted = (Bin.U64(apsb, 264) & 3) != ApfsConstants.ApfsFsUnencrypted;
@@ -492,24 +495,28 @@ public static partial class FullCheck
         foreach (var rec in records)
         {
             if (rec.Xid > c.Xid) { r.Error(CoreText.T("Check.VolOmapFutureXid", label, rec.Oid)); continue; }
-            if (!recordOids.Add(rec.Oid)) r.Error(CoreText.T("Check.VolOmapMultipleRecords", label, rec.Oid));
-            if ((rec.Flags & ApfsConstants.OmapValDeleted) != 0) r.Error(CoreText.T("Check.VolOmapDeleted", label, rec.Oid));
+            bool deleted = (rec.Flags & ApfsConstants.OmapValDeleted) != 0;
+            if (snapshots.Count == 0 && !recordOids.Add(rec.Oid)) r.Error(CoreText.T("Check.VolOmapMultipleRecords", label, rec.Oid));
+            if (deleted && snapshots.Count == 0) r.Error(CoreText.T("Check.VolOmapDeleted", label, rec.Oid));
             if (rec.Size != blockSize) r.Error(CoreText.T("Check.VolOmapRecordSize", label, rec.Oid, rec.Size));
             if ((rec.Flags & ~OmapValValidMask) != 0) r.Error(CoreText.T("Check.OmapRecordFlags", $"{label}: omap", rec.Oid, rec.Flags));
             if (!encrypted && (rec.Flags & ApfsConstants.OmapValEncrypted) != 0)
                 r.Error(CoreText.T("Check.EncryptedFlagOnPlain", label, rec.Oid));
             if (encrypted && !cryptoInProgress && (rec.Flags & ApfsConstants.OmapValEncrypted) == 0 && unflagged++ < 5)
                 r.Error(CoreText.T("Check.MissingEncryptedFlag", label, rec.Oid));
-            MarkVol(rec.Paddr, 1, CoreText.T("Check.LabelFsNode", rec.Oid));
+            if (!deleted || snapshots.Count == 0) MarkVol(rec.Paddr, 1, CoreText.T("Check.LabelFsNode", rec.Oid));
         }
+        if (snapshots.Count > 0) foreach (var rec in live) recordOids.Add(rec.Oid);
 
         OidsBelowNext(r, $"{label}: omap", records.Select(x => x.Oid), c.Superblock.NextOid);
 
         // Fiziksel ağaçlar
-        var phys = new List<(ulong Paddr, ulong Len, int Refcnt)>();
-        if (extentRefOid != 0)
+        var phys = new List<PhysRec>();
+        foreach (ulong treeOid in snapshots.Select(s => s.ExtentRefOid).Append(extentRefOid))
         {
-            var tree = new BTree.BTree(reader, extentRefOid, ApfsConstants.TypeBlockRefTree, null);
+            if (treeOid == 0) continue;
+            int first = phys.Count;
+            var tree = new BTree.BTree(reader, treeOid, ApfsConstants.TypeBlockRefTree, null);
             var flagged = new List<ulong>();
             var order = new BTree.BTree.KeyOrderCheck(Write.KeyOrder.ExtentRef);
             foreach (var n in tree.EnumerateNodes(order))
@@ -525,10 +532,12 @@ public static partial class FullCheck
                 ulong paddr = Bin.U64(e.Key, 0) & 0x0FFFFFFFFFFFFFFF;
                 ulong len = Bin.U64(e.Value, 0) & 0x0FFFFFFFFFFFFFFF;
                 int refcnt = Bin.I32(e.Value, 16);
+                bool update = snapshots.Count > 0 && Bin.U64(e.Value, 0) >> 60 == Write.Records.PeKindUpdate;
                 if (len == 0) r.Error(CoreText.T("Check.PhysExtentZeroLength", label, paddr));
-                if (refcnt <= 0) r.Error(CoreText.T("Check.PhysExtentRefcnt", label, paddr, refcnt));
-                phys.Add((paddr, len, refcnt));
-                MarkVol(paddr, len, CoreText.T("Check.LabelFileData", paddr));
+                if (update ? refcnt == 0 : refcnt <= 0) r.Error(CoreText.T("Check.PhysExtentRefcnt", label, paddr, refcnt));
+                if (snapshots.Count > 0 && phys.Count > first && paddr < phys[^1].Paddr + phys[^1].Len) r.Error(CoreText.T("Check.PhysExtentsOverlap", label, paddr));
+                phys.Add(new PhysRec(paddr, len, refcnt, update));
+                if (!update) MarkVol(paddr, len, CoreText.T("Check.LabelFileData", paddr));
             }
         }
         if (snapMetaOid != 0)
@@ -593,13 +602,14 @@ public static partial class FullCheck
             FlagErrors(r, label, encrypted ? CoreText.T("Check.FsNodeMissingFlag") : CoreText.T("Check.FsNodeWrongFlag"), wrongFlag);
         foreach (ulong oid in recordOids)
         {
-            if (nodeOids.Contains(oid)) continue;
+            if (nodeOids.Contains(oid) || oid == Bin.U64(apsb, 1000)) continue; // apfs_snap_meta_ext_oid: not a node
             // Tür metinden ÖNCE okunur: okuma hatasının metni son metnin yerini alır, anahtar kaybolurdu. Rapora yalnız ilk hatanınki girer
             string? kind = r.Errors.Count == 0 ? UnusedRecordKind(reader, records.First(x => x.Oid == oid), c.Xid) : null;
             r.Error(CoreText.T("Check.OmapRecordUnused", label, oid), kind);
         }
 
-        CheckFsTree(c, vol, label, phys, r);
+        if (snapshots.Count > 0) CheckSnapshotTrees(vol, records, snapshots, label, r);
+        CheckFsTree(c, vol, label, phys, snapshots.Count > 0, r);
     }
 
     /// <summary>
@@ -664,7 +674,7 @@ public static partial class FullCheck
     /// Dosya sistemi ağacının kayıtları (inode, dizin girdisi, kardeş, dstream, extent, öznitelik). 1.9.5: kayıtlar
     /// <see cref="FsTables"/>'ın düz dizilerinde tutulur (1 milyon dolu dosyada nesne başına ~320 B; önce ~1 100 B); kurallar ve raporun metni/sırası aynı.
     /// </summary>
-    private static void CheckFsTree(ApfsContainer c, ApfsVolume v, string label, List<(ulong Paddr, ulong Len, int Refcnt)> phys, CheckReport r)
+    private static void CheckFsTree(ApfsContainer c, ApfsVolume v, string label, List<PhysRec> phys, bool snapshots, CheckReport r)
     {
         int badCrypto = 0, cryptoStates = 0;
         bool tweakRules = v.IsEncrypted && (v.IncompatibleFeatures & ApfsConstants.ApfsIncompatEncRolled) == 0;
@@ -873,7 +883,8 @@ public static partial class FullCheck
         }
         t.ReleaseCounts();
 
-        CheckPhysicalExtents(label, t, phys, blockSize, r);
+        if (snapshots) CheckPhysicalTotals(label, t, phys, blockSize, r);
+        else CheckPhysicalExtents(label, t, phys, blockSize, r);
 
         if (files != (long)v.NumFiles || dirs != (long)v.NumDirectories || symlinks != (long)v.NumSymlinks || others != (long)v.NumOtherFsObjects)
             r.Error(CoreText.T("Check.Counters", label, v.NumFiles, v.NumDirectories, v.NumSymlinks, v.NumOtherFsObjects, files, dirs, symlinks, others));
@@ -1102,7 +1113,7 @@ public static partial class FullCheck
     /// Her dosya extent'i bir fiziksel extent kaydının içinde olmalı ve her fiziksel extent'in her bloğunu tam olarak başvuru
     /// sayısı kadar dosya extent'i göstermeli (klonlarda 2+).
     /// </summary>
-    private static void CheckPhysicalExtents(string label, FsTables t, List<(ulong Paddr, ulong Len, int Refcnt)> phys, ulong blockSize, CheckReport r)
+    private static void CheckPhysicalExtents(string label, FsTables t, List<PhysRec> phys, ulong blockSize, CheckReport r)
     {
         // Dosya extent'lerinin kapsama sayısı: süpürme çizgisi (olayların sırası önemsiz: sıralama tam anahtarla, eşitler özdeş)
         int placed = 0;

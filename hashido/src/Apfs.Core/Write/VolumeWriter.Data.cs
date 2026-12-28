@@ -129,18 +129,28 @@ public sealed partial class VolumeWriter
         public ulong End => Start + Blocks;
     }
 
-    /// <summary>[start, start+n) ile kesişen fiziksel extent kayıtları, adres sırasıyla.</summary>
+    /// <summary>
+    /// [start, start+n) ile kesişen fiziksel extent kayıtları, adres sırasıyla. When the volume has snapshots, the live tree only
+    /// describes what happened since the newest one: blocks from before it have no record until their count changes. Such a gap is
+    /// returned as an UPDATE piece with a count of 0 (nothing on disk yet), so callers see every block of the range.
+    /// </summary>
     private List<Phys> PhysOverlapping(ulong start, ulong n)
     {
         var list = new List<Phys>();
+        ulong next = start;
+        void Gap(ulong to) { if (HasSnapshots && next < to) list.Add(new Phys(next, to - next, Records.PeNoOwner, 0, Records.PeKindUpdate)); }
         var floor = _extRef.Floor(Records.PhysExtKey(start));
         ulong from = floor is { } f ? JKey.ObjId(f.Key) : start;
         foreach (var e in _extRef.Scan(k => JKey.ObjId(k) < from ? -1 : JKey.ObjId(k) >= start + n ? 1 : 0))
         {
             ulong lk = Bin.U64(e.Value, 0);
             var p = new Phys(JKey.ObjId(e.Key), lk & 0x0FFFFFFFFFFFFFFF, Bin.U64(e.Value, 8), Bin.I32(e.Value, 16), (byte)(lk >> 60));
-            if (p.End > start) list.Add(p);
+            if (p.End <= start) continue;
+            Gap(p.Start);
+            list.Add(p);
+            next = p.End;
         }
+        Gap(start + n);
         return list;
     }
 
@@ -167,16 +177,25 @@ public sealed partial class VolumeWriter
         var overlapping = PhysOverlapping(start, n);
         ulong covered = 0;
         foreach (var p in overlapping)
-        {
-            _extRef.Delete(Records.PhysExtKey(p.Start));
-            ulong a = Math.Max(p.Start, start), b = Math.Min(p.End, end);
-            covered += b - a;
-            if (p.Start < a) PutPhys(p with { Blocks = a - p.Start });
-            if (b < p.End) PutPhys(p with { Start = b, Blocks = p.End - b });
-            if (p.Refcnt > 1) PutPhys(p with { Start = a, Blocks = b - a, Refcnt = p.Refcnt - 1 });
-            else FreeData(a, b - a);
-        }
+            covered += Math.Min(p.End, end) - Math.Max(p.Start, start);
         if (covered != n) throw ApfsException.Corrupt(CoreText.T("VolWriter.PhysExtentMissing", start, n));
+        foreach (var p in overlapping) ChangeRef(p, start, end, -1);
+    }
+
+    /// <summary>
+    /// Changes the count of the part of <paramref name="p"/> inside [start, end) by one and puts the rest back. At 0 the record goes:
+    /// the blocks of a NEW record are then free, those of an UPDATE record belong to a snapshot and stay. An UPDATE count is the
+    /// difference from the newest snapshot, so it can be negative.
+    /// </summary>
+    private void ChangeRef(Phys p, ulong start, ulong end, int delta)
+    {
+        if (p.Refcnt != 0) _extRef.Delete(Records.PhysExtKey(p.Start));
+        ulong a = Math.Max(p.Start, start), b = Math.Min(p.End, end);
+        if (p.Start < a) PutPhys(p with { Blocks = a - p.Start });
+        if (b < p.End) PutPhys(p with { Start = b, Blocks = p.End - b });
+        int count = p.Refcnt + delta;
+        if (count != 0) PutPhys(p with { Start = a, Blocks = b - a, Refcnt = count });
+        else if (p.Kind != Records.PeKindUpdate) FreeData(a, b - a);
     }
 
     private (ulong Start, ulong Count) AllocData(ulong maxBlocks)
@@ -604,7 +623,9 @@ public sealed partial class VolumeWriter
         var cur = RequireRegularFile(id);
         bool shared = (cur.BsdFlags & Inode.BsdFlagCompressed) != 0 || IsCloned(cur);
         if (shared && newSize == GetSize(id) && !IsContentReadOnly(id)) return;
-        var ino = RequireWritableFile(id, keep: newSize);
+        // A clone keeps all its content here if its new last block has to be rewritten: that can fail on a full disk, and the clone
+        // must then be as long as before
+        var ino = RequireWritableFile(id, keep: newSize % Bs != 0 && IsCloned(cur) ? ulong.MaxValue : newSize);
         ulong size = ino.Dstream?.Size ?? 0;
         if (newSize == size && ino.Dstream is not null && !shared) return;
         var exts = LoadExtents(ino.PrivateId);

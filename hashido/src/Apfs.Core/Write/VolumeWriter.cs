@@ -24,7 +24,8 @@ public sealed partial class VolumeWriter
     private ulong _apsbPaddr;
     private byte[] _omapObj;
     private ulong _omapObjPaddr;
-    private readonly MutableBTree _omap, _fs, _extRef;
+    private readonly MutableBTree _omap, _fs;
+    private MutableBTree _extRef;
     private bool _dirty, _modifiedByStamped;
 
     internal VolumeWriter(WriteSession s, ulong oid, ulong apsbPaddr, byte[] apsb, Crypto.VolumeKey? key = null)
@@ -50,6 +51,7 @@ public sealed partial class VolumeWriter
 
         _omapObjPaddr = Bin.U64(_apsb, 128);
         _omapObj = (byte[])s.LoadPhysical(_omapObjPaddr, ApfsConstants.TypeOmap).Clone();
+        _lastSnapshot = Bin.U64(_omapObj, 64);
         _omap = new MutableBTree(new TreeShape(ApfsConstants.TypeOmap, ApfsConstants.ObjPhysical, 16, 16, KeyOrder.Omap, bs),
             Bin.U64(_omapObj, 48), (paddr, _) => s.LoadPhysical(paddr, 0), null);
         // Şifreli birimin fs ağacı düğümleri OBJ_ENCRYPTED taşır (apfsck object.c; Mac İlk Yardım işaretsiz kökü "bozuk" sayar)
@@ -84,11 +86,27 @@ public sealed partial class VolumeWriter
     // ---------------------------------------------------------------------------------------------------------------
     // Nesne haritası
 
+    // Snapshots: a snapshot reads the volume's object map as of its transaction, so a record that the newest snapshot can see
+    // (its transaction is not after _lastSnapshot) and the block it names are never touched. The live tree gets a newer record
+    // beside it, and a node that leaves the live tree gets a newer record marked as deleted.
+
+    /// <summary>Transaction of the newest snapshot (om_most_recent_snap); 0 without snapshots.</summary>
+    private ulong _lastSnapshot;
+
+    private bool HasSnapshots => _lastSnapshot != 0;
+
+    private bool InSnapshot(byte[] omapKey) => Bin.U64(omapKey, 8) <= _lastSnapshot;
+
     private ulong ResolveOmap(ulong oid)
     {
         ulong? found = null;
-        foreach (var e in _omap.Scan(k => Bin.U64(k, 0).CompareTo(oid)))
+        foreach (var e in _omap.Scan(k => Bin.U64(k, 0).CompareTo(oid))) // oldest first
         {
+            if (HasSnapshots)
+            {
+                found = (Bin.U32(e.Value, 0) & ApfsConstants.OmapValDeleted) != 0 ? null : Bin.U64(e.Value, 8);
+                continue;
+            }
             if (found is not null) throw ApfsException.Corrupt(CoreText.T("VolWriter.MultipleOmapRecords", oid));
             if ((Bin.U32(e.Value, 0) & ApfsConstants.OmapValDeleted) != 0) throw ApfsException.Corrupt(CoreText.T("VolWriter.OmapDeleted", oid));
             found = Bin.U64(e.Value, 8);
@@ -101,16 +119,30 @@ public sealed partial class VolumeWriter
 
     private void Relocate(ulong oid, ulong paddr)
     {
+        DropLiveRecords(oid);
+        PutOmap(oid, paddr, NodeFlags);
+    }
+
+    /// <summary>Removes the records of an object that no snapshot can see and frees their blocks; returns the newest record left.</summary>
+    private BTree.BTreeEntry? DropLiveRecords(ulong oid)
+    {
+        BTree.BTreeEntry? kept = null;
         foreach (var e in _omap.Scan(k => Bin.U64(k, 0).CompareTo(oid)).ToList())
         {
+            if (InSnapshot(e.Key)) { kept = e; continue; }
             _omap.Delete(e.Key);
-            FreeMeta(Bin.U64(e.Value, 8));
+            if ((Bin.U32(e.Value, 0) & ApfsConstants.OmapValDeleted) == 0) FreeMeta(Bin.U64(e.Value, 8));
         }
+        return kept;
+    }
+
+    private void PutOmap(ulong oid, ulong paddr, uint flags)
+    {
         var key = new byte[16];
         BinaryPrimitives.WriteUInt64LittleEndian(key, oid);
         BinaryPrimitives.WriteUInt64LittleEndian(key.AsSpan(8), _s.TransactionXid);
         var val = new byte[16];
-        BinaryPrimitives.WriteUInt32LittleEndian(val, NodeFlags);
+        BinaryPrimitives.WriteUInt32LittleEndian(val, flags);
         BinaryPrimitives.WriteUInt32LittleEndian(val.AsSpan(4), _s.Reader.BlockSize);
         BinaryPrimitives.WriteUInt64LittleEndian(val.AsSpan(8), paddr);
         _omap.Put(key, val);
@@ -132,11 +164,9 @@ public sealed partial class VolumeWriter
 
     private void RemoveVirtual(ulong oid)
     {
-        foreach (var e in _omap.Scan(k => Bin.U64(k, 0).CompareTo(oid)).ToList())
-        {
-            _omap.Delete(e.Key);
-            FreeMeta(Bin.U64(e.Value, 8));
-        }
+        // Still part of a snapshot: the live tree's end of it is a record marked as deleted
+        if (DropLiveRecords(oid) is { } kept && (Bin.U32(kept.Value, 0) & ApfsConstants.OmapValDeleted) == 0)
+            PutOmap(oid, 0, NodeFlags | ApfsConstants.OmapValDeleted);
     }
 
     // ---------------------------------------------------------------------------------------------------------------
@@ -413,8 +443,11 @@ public sealed partial class VolumeWriter
         // 2) fs ağacı (sanal): değişen düğümler yeni bloklara, omap kayıtları güncellenir
         _fs.FlushVirtual(xid, AllocMeta, Relocate, RemoveVirtual, WriteFsNode);
 
+        bool snapshot = _snapshotName is not null;
+        if (snapshot) WriteSnapshot(xid);
+
         // 3) omap ağacı (fiziksel) ve omap nesnesi (kopyala-yaz)
-        if (_omap.IsDirty)
+        if (_omap.IsDirty || snapshot)
         {
             ulong root = _omap.FlushPhysical(xid, AllocMeta, FreeMeta, _s.QueueWrite);
             ulong newObj = AllocMeta();

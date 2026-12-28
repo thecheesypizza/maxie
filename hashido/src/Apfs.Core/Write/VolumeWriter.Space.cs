@@ -138,6 +138,7 @@ public sealed partial class VolumeWriter
         ulong records = fs + (clean ? 0 : (ulong)_fs.DeletedOids.Count);
         ulong rerouted = Math.Min(records, _omap.NodeCount);
         ulong inserts = (clean ? 0 : _fs.CreatedCount) + fsCreated + rerouted;
+        if (HasSnapshots) inserts += records; // the old record stays for the snapshot, so each one can be an addition
         var (omapTouched, omapCreated) = _omap.Growth(2 * records, 1 + rerouted, 0, inserts * OmapRecordBytes, clean);
         ulong omap = (clean ? 0 : _omap.DirtyCount) + omapTouched + omapCreated + 1; // + omap nesnesi
         return ext + fs + omap + 1; // + birim süper bloğu
@@ -225,7 +226,7 @@ public sealed partial class VolumeWriter
             foreach (var p in PhysOverlapping(start, end - start))
             {
                 extKeys.Add(Records.PhysExtKey(p.Start));
-                if (p.Refcnt > 1) shared++;
+                if (p.Refcnt != 1) shared++;
                 if (p.Start < start || p.End > end) partial++;
             }
         }
@@ -253,7 +254,7 @@ public sealed partial class VolumeWriter
             foreach (var p in PhysOverlapping(start, b - a))
             {
                 phys++;
-                if (p.Refcnt > 1) shared++;
+                if (p.Refcnt != 1) shared++;
                 if (p.Start < start || p.End > end) partial++;
             }
         }
@@ -395,7 +396,7 @@ public sealed partial class VolumeWriter
         {
             if (x.Phys == 0) continue;
             foreach (var p in PhysOverlapping(x.Phys, x.Blocks))
-                if (p.Refcnt == 1) n += Math.Min(p.End, x.Phys + x.Blocks) - Math.Max(p.Start, x.Phys);
+                if (p.Refcnt == 1 && p.Kind != Records.PeKindUpdate) n += Math.Min(p.End, x.Phys + x.Blocks) - Math.Max(p.Start, x.Phys);
         }
         return n;
     }

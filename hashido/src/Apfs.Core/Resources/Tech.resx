@@ -381,8 +381,8 @@
   <data name="Check.LabelSnapMetaTree" xml:space="preserve">
     <value>snap_meta tree</value>
   </data>
-  <data name="Check.LabelSnapshotExtension" xml:space="preserve">
-    <value>snapshot extension</value>
+  <data name="Check.LabelSnapshotSuperblock" xml:space="preserve">
+    <value>{0}: snapshot superblock</value>
   </data>
   <data name="Check.LabelTier2" xml:space="preserve">
     <value>tier 2</value>
@@ -582,6 +582,18 @@
   <data name="Check.SmStructSize" xml:space="preserve">
     <value>space manager: struct size {0}, expected 2520</value>
   </data>
+  <data name="Check.SnapshotBlockOwner" xml:space="preserve">
+    <value>{0}: file block {1} is not owned by exactly one physical extent record</value>
+  </data>
+  <data name="Check.SnapshotBusy" xml:space="preserve">
+    <value>{0}: macOS has not finished changing or deleting a snapshot</value>
+  </data>
+  <data name="Check.SnapshotLists" xml:space="preserve">
+    <value>{0}: the lists of snapshots do not agree</value>
+  </data>
+  <data name="Check.SnapshotTree" xml:space="preserve">
+    <value>{0}: snapshot {1}: file system node {2} does not match the object map</value>
+  </data>
   <data name="Check.SpacemanBlockCount" xml:space="preserve">
     <value>space manager: block count differs from the container</value>
   </data>
@@ -638,9 +650,6 @@
   </data>
   <data name="Check.VolOmapRecordSize" xml:space="preserve">
     <value>{0}: omap record {1} has size {2}</value>
-  </data>
-  <data name="Check.VolumeHasSnapshots" xml:space="preserve">
-    <value>{0}: has snapshots; snapshot blocks were not checked</value>
   </data>
   <data name="Check.VolumeKeybagRecordShort" xml:space="preserve">
     <value>container keybag: volume keybag record is short</value>

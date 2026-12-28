@@ -296,14 +296,7 @@ public sealed partial class VolumeWriter
     private void IncRef(ulong start, ulong n)
     {
         ulong end = start + n;
-        foreach (var p in PhysOverlapping(start, n))
-        {
-            _extRef.Delete(Records.PhysExtKey(p.Start));
-            ulong a = Math.Max(p.Start, start), b = Math.Min(p.End, end);
-            if (p.Start < a) PutPhys(p with { Blocks = a - p.Start });
-            if (b < p.End) PutPhys(p with { Start = b, Blocks = p.End - b });
-            PutPhys(p with { Start = a, Blocks = b - a, Refcnt = p.Refcnt + 1 });
-        }
+        foreach (var p in PhysOverlapping(start, n)) ChangeRef(p, start, end, +1);
     }
 
     // ---------------------------------------------------------------------------------------------------------------

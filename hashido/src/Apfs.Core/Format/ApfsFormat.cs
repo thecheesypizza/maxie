@@ -389,7 +389,7 @@ public static class ApfsFormat
     }
 
     /// <summary>A tree of one node.</summary>
-    private static byte[] Tree(TreeShape shape, ulong oid, ulong xid, uint flags, IReadOnlyList<(byte[] Key, byte[] Value)> records)
+    internal static byte[] Tree(TreeShape shape, ulong oid, ulong xid, uint flags, IReadOnlyList<(byte[] Key, byte[] Value)> records)
     {
         var info = new byte[TreeShape.FooterSize];
         U32(info, 0, flags); U32(info, 4, Block); U32(info, 8, (uint)shape.FixedKeySize); U32(info, 12, (uint)shape.FixedValSize);

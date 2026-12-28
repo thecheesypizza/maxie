@@ -32,7 +32,8 @@ Plug in a drive that was formatted on a Mac, and maxie gives it a drive letter l
 | --- | --- | --- |
 | APFS | yes | after **Allow writing** (experimental) |
 | APFS with a password | yes | after **Allow writing** (experimental) |
-| APFS with Time Machine backups or other snapshots | yes | no |
+| APFS with snapshots | yes | after **Allow writing** (experimental); the snapshots stay as they are |
+| Time Machine backup drive (APFS) | yes | no |
 | HFS+ (Mac OS Extended, Journaled) | yes | yes, right away |
 | HFS+ without a journal, or not ejected properly on the Mac | yes | no |
 | HFS+ with hard links or files compressed by macOS | yes | no |
@@ -83,6 +84,7 @@ These tests run on GitHub's machines with virtual disks:
 - **HFS+ with hard links and compressed files:** all 530 files were there and correct, read-only.
 - **Format for Windows:** exFAT and NTFS. Windows found no errors, and no other disk changed.
 - **Format for Mac:** HFS+ and APFS. Windows could write to the new disks, and Apple's repair tool found no errors before or after a Mac used them. For APFS, this was also done with eight empty disk images from 202 MB to 12 TB, formatted on the Mac.
+- **APFS with snapshots:** thousands of random changes on disks made by maxie's own test code, also on nearly full ones and with the power cut during a save. All files and all snapshots were right each time.
 - **HFS+ check:** found all 15 kinds of damage made on purpose, and reported none on sound volumes.
 - **HFS+ repair:** brought back the original bytes for the 10 repairable kinds of these, also after being cut off between any two writes, and changed nothing for the other 5.
 - **Portable version:** started, wrote to a Mac disk and quit on a PC without maxie. Nothing was left running or installed, even after it was cut off in the middle.
@@ -96,10 +98,9 @@ The goal is to do everything the commercial MacDrive does, except SoftRAID. Stil
 1. Repairing HFS+ drives with heavier damage, such as damaged file lists (wrong counts and space maps can be repaired)
 2. Dividing a drive into partitions, and formatting as encrypted APFS
 3. Apple RAID
-4. Writing to APFS drives with snapshots
-5. Writing to case-sensitive HFS+ drives and to those with 4096-byte sectors
-6. Telling Time Machine about files changed in Windows
-7. HFS+ defragmentation, and Mac CDs and DVDs
+4. Writing to case-sensitive HFS+ drives and to those with 4096-byte sectors
+5. Telling Time Machine about files changed in Windows
+6. HFS+ defragmentation, and Mac CDs and DVDs
 
 ## Privacy
 

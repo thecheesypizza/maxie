@@ -84,6 +84,7 @@ dotnet build portable -p:EnableWindowsTargeting=true
 | `tests/read-only-setting.ps1` | Makes sure that a disk doesn't change by a single byte with the read-only setting |
 | `tests/format-for-windows.ps1` | Formats a Mac disk as exFAT and NTFS, and makes sure that no other disk changes |
 | `tests/format-for-mac.ps1` | Formats an empty disk, a Windows disk and a Mac disk as HFS+ or APFS, and makes sure that wrong requests are refused and no other disk changes |
+| `tests/snapshots/` | Changes files at random on an APFS disk in memory that has snapshots, also nearly full and with the power cut, and compares every file and snapshot |
 | `tests/format/` | Formats disk images of any size without Windows |
 | `tests/check/damage.py` | Damages HFS+ volumes in 15 ways, and expects the check to find each one and the repair to restore it exactly or to change nothing |
 | `tests/drive-icon.ps1` | Compares the icon that Windows shows for a Mac drive with maxie's, and checks that its entry goes away |
