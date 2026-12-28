@@ -8,7 +8,7 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>apfs-tray</AssemblyName>
     <!-- Dosya açıklaması (FileDescription): Windows bildirimlerinde gönderen uygulamanın adı olarak görünür -->
-    <AssemblyTitle>Hashido</AssemblyTitle>
+    <AssemblyTitle>maxie</AssemblyTitle>
     <RootNamespace>Apfs.Tray</RootNamespace>
     <ApplicationIcon>app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>

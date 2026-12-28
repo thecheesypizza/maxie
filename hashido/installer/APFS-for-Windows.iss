@@ -7,14 +7,14 @@
   #define AppVersion "1.9.9"
 #endif
 ; Görünen ad: src/Apfs.Windows/Branding.cs ProductName ile aynı olmalı (BrandingTests). Metinler adı {#AppName} ile alır.
-#define AppName "Hashido"
+#define AppName "maxie"
 ; Teknik kimlikler: ad değişse de DEĞİŞMEZ (yükseltmede eski değerler bulunsun).
 #define ServiceName "APFSforWindows"
 #define RunValueName "APFS for Windows"
 ; Veri klasörleri (ProgramData, LOCALAPPDATA) ve HKCU ayar anahtarı 1.9.2'den beri yeni adla; 1.9.1 ve öncesinin adı LegacyName.
 ; Taşımayı programın kendisi yapar (hizmet ProgramData'yı, tepsi kendi LOCALAPPDATA'sını ve HKCU'sunu; Apfs.Windows/DataPaths.cs);
 ; kaldırma İKİ adı da temizler. HKLM'deki tepsi oturumları anahtarı (TrayRestart.cs) eski adla kalır.
-#define DataDirName "Hashido"
+#define DataDirName "maxie"
 #define LegacyName "APFS for Windows"
 #define SrcDir "..\publish\APFS for Windows"
 #define WinFspVersion "2.2.26323"
@@ -22,15 +22,15 @@
 ; Bildirimlerin (toast) gönderen kimliği (AUMID, 1.9.4; WindowsToast.AppId, WindowsToastTests denetler). YALNIZ bildirimlerde: ad ve
 ; simgeyi tepsi kullanıcının HKCU'suna yazar (Classes\AppUserModelId); Başlat kısayolu ve tepsi pencereleri kimlik TAŞIMAZ (taşırsa eski
 ; sürümde görev çubuğuna sabitlenmiş Hashido'nun yanında ikinci düğme açılıyordu). Kaldırma, kaldıranın kaydını siler ([Registry]).
-#define ToastAppId "Hashido.Tray"
+#define ToastAppId "maxie.Tray"
 ; Disk görüntülerinin dosya türü kimliği (1.9.8): .dmg ve .sparseimage "Birlikte aç" listesinde.
-#define DiskImageProgId "Hashido.DiskImage"
+#define DiskImageProgId "maxie.DiskImage"
 ; Bildirime tıklayınca açılan adres (1.9.4; WindowsToast.LaunchScheme): bildirim MERKEZİNDEN tıklama da ana pencereyi açar (paketsiz
 ; uygulamada COM etkinleştiricisi yokken tek yol). Komut adresin içeriğini almaz, yalnız --show.
 #define ToastScheme "hashido-tray"
 
 [Setup]
-AppId={{8C1B6E2F-4A57-4F0E-9D3B-6A2E5C7F1A90}
+AppId={{5E0D7C34-91B2-4C6A-8F27-3D4B1A9E60C8}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
@@ -46,7 +46,7 @@ DisableProgramGroupPage=yes
 ; GPL kullanım için kabul şartı koymaz (madde 9): "kabul ediyorum" sayfası yerine kısa bilgi sayfası (dile göre, [Languages]).
 ; GPL'in tam metni program klasöründeki LICENSE dosyasıdır (build-release.ps1 kopyalar).
 OutputDir=..\publish
-OutputBaseFilename=Hashido-Setup-{#AppVersion}
+OutputBaseFilename=maxie-Setup-{#AppVersion}
 SetupIconFile=..\src\Apfs.Tray\app.ico
 UninstallDisplayIcon={app}\apfs-tray.exe
 UninstallDisplayName={#AppName}

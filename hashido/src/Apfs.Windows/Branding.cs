@@ -10,5 +10,11 @@ namespace Apfs.Windows;
 /// </summary>
 public static class Branding
 {
-    public const string ProductName = "Hashido";
+    public const string ProductName = "maxie";
+
+    /// <summary>
+    /// False in this personal build: it never asks a server for updates and never collects or sends reports. An official
+    /// update would replace this build with the original program.
+    /// </summary>
+    public static bool Online => false;
 }

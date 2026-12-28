@@ -230,6 +230,7 @@ internal sealed class ApfsService(IReadOnlyList<string>? images, ReportRecorder 
     private ServiceUpdater? CreateUpdater(MountManager manager)
     {
         bool dev = ServiceLog.EchoToConsole;
+        if (!dev && !Branding.Online) return null;
         string? devKey = dev ? Environment.GetEnvironmentVariable("APFS_DEV_RELEASE_KEY") : null;
         if (dev ? devKey is null || Environment.GetEnvironmentVariable("APFS_UPDATE_URL") is null : images is not null || !updatesTrusted) return null;
         string dir = dev ? ServiceUpdatePolicy.DevUpdatesDirectory(Apfs.Windows.Ipc.PipeProtocol.PipeName)

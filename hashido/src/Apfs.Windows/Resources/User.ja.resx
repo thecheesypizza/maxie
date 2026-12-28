@@ -222,7 +222,7 @@
     <value>はい、送信する</value>
   </data>
   <data name="Design.Brand" xml:space="preserve">
-    <value>Hashido</value>
+    <value>maxie</value>
   </data>
   <data name="Design.Windows" xml:space="preserve">
     <value>Windows 11</value>
@@ -357,7 +357,7 @@
     <value>{0} を開けませんでした。{1}</value>
   </data>
   <data name="Notice.Detached" xml:space="preserve">
-    <value>{0} を解放しました。Hashido はこのディスクを使用しなくなりました。再度マウントするには "再スキャン" を使用してください。</value>
+    <value>{0} を解放しました。maxie はこのディスクを使用しなくなりました。再度マウントするには "再スキャン" を使用してください。</value>
   </data>
   <data name="Notice.DiskMounted" xml:space="preserve">
     <value>{0}：ドライブ {1} をマウントしました（読み取り専用）。</value>
@@ -504,16 +504,16 @@
     <value>ディスクが取り外されたか、接続が切れました。</value>
   </data>
   <data name="Recovery.EndedService" xml:space="preserve">
-    <value>Hashido サービスが復旧を終了しました。もう一度開始できます。</value>
+    <value>maxie サービスが復旧を終了しました。もう一度開始できます。</value>
   </data>
   <data name="Recovery.EndedSleep" xml:space="preserve">
     <value>コンピューターがスリープ状態になりました。</value>
   </data>
   <data name="Recovery.ExitText" xml:space="preserve">
-    <value>今 Hashido を終了すると、復旧は途中で止まります。それまでにコピーしたファイルはそのまま残ります。</value>
+    <value>今 maxie を終了すると、復旧は途中で止まります。それまでにコピーしたファイルはそのまま残ります。</value>
   </data>
   <data name="Recovery.Intro" xml:space="preserve">
-    <value>Hashido は読み取れるファイルを別のディスクにコピーし、破損したディスクには何も書き込みません。削除されたファイルは戻せません。ディスクからカチカチ音がする場合や接続が何度も切れる場合は、中止して専門業者に相談してください。</value>
+    <value>maxie は読み取れるファイルを別のディスクにコピーし、破損したディスクには何も書き込みません。削除されたファイルは戻せません。ディスクからカチカチ音がする場合や接続が何度も切れる場合は、中止して専門業者に相談してください。</value>
   </data>
   <data name="Recovery.NoDisks" xml:space="preserve">
     <value>Mac のディスクもリムーバブルディスクも接続されていません。ディスクを接続すると、数秒以内にここに表示されます。</value>
@@ -630,7 +630,7 @@
     <value>破損したディスク</value>
   </data>
   <data name="Settings.DamagedText" xml:space="preserve">
-    <value>Mac のディスクが開かない場合や一部のファイルを読み取れない場合、Hashido は読み取れるファイルを別のディスクにコピーできます。</value>
+    <value>Mac のディスクが開かない場合や一部のファイルを読み取れない場合、maxie は読み取れるファイルを別のディスクにコピーできます。</value>
   </data>
   <data name="Settings.Design" xml:space="preserve">
     <value>デザイン</value>
@@ -877,10 +877,10 @@
     <value>ディスクを読み取り専用で再マウントしました。</value>
   </data>
   <data name="Recovery.Folder" xml:space="preserve">
-    <value>Hashido 復旧 {0}</value>
+    <value>maxie 復旧 {0}</value>
   </data>
   <data name="Recovery.ReportFile" xml:space="preserve">
-    <value>Hashido 復旧レポート.txt</value>
+    <value>maxie 復旧レポート.txt</value>
   </data>
   <data name="Recovery.IncompleteMark" xml:space="preserve">
     <value> (不完全)</value>
@@ -895,7 +895,7 @@
     <value>{0}: {2} のうち {1} が欠けています</value>
   </data>
   <data name="Recovery.ReportTitle" xml:space="preserve">
-    <value>Hashido 復旧レポート、{0}</value>
+    <value>maxie 復旧レポート、{0}</value>
   </data>
   <data name="Recovery.ReportStopped" xml:space="preserve">
     <value>復旧は途中で中止されました。以下のファイルはその時点までにコピーされたものです。</value>

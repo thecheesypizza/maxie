@@ -14,7 +14,7 @@ namespace Apfs.Windows;
 /// </summary>
 public static class DataPaths
 {
-    public const string DirName = "Hashido";
+    public const string DirName = "maxie";
 
     /// <summary>1.9.1 ve öncesinin klasör ve anahtar adı.</summary>
     public const string LegacyDirName = "APFS for Windows";

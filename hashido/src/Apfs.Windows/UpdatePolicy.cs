@@ -211,7 +211,7 @@ public static class UpdatePolicy
 
     /// <summary><see cref="AnySetupRunning"/>'in saf kararı: mutex varsa ya da bu oturumda setup adlı süreç varsa.</summary>
     internal static bool SetupRunning(bool mutexExists, IEnumerable<(string Name, int Session)> processes, int session) =>
-        mutexExists || processes.Any(p => p.Session == session && p.Name.StartsWith("Hashido-Setup", StringComparison.OrdinalIgnoreCase));
+        mutexExists || processes.Any(p => p.Session == session && p.Name.StartsWith("maxie-Setup", StringComparison.OrdinalIgnoreCase));
 
     /// <summary>Setup'ın tek uçuş mutex'i (<c>.iss</c> <c>SetupMutex=HashidoSetup,Global\HashidoSetup</c>).</summary>
     internal const string SetupMutexName = @"Global\HashidoSetup";

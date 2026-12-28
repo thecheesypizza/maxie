@@ -222,7 +222,7 @@
     <value>Evet, gönder</value>
   </data>
   <data name="Design.Brand" xml:space="preserve">
-    <value>Hashido</value>
+    <value>maxie</value>
   </data>
   <data name="Design.Windows" xml:space="preserve">
     <value>Windows 11</value>
@@ -357,7 +357,7 @@
     <value>{0} açılamadı. {1}</value>
   </data>
   <data name="Notice.Detached" xml:space="preserve">
-    <value>{0} bırakıldı; Hashido artık bu diski kullanmıyor. Yeniden bağlamak için "Yeniden tara".</value>
+    <value>{0} bırakıldı; maxie artık bu diski kullanmıyor. Yeniden bağlamak için "Yeniden tara".</value>
   </data>
   <data name="Notice.DiskMounted" xml:space="preserve">
     <value>{0}: {1} sürücüleri bağlandı (salt okunur).</value>
@@ -504,16 +504,16 @@
     <value>Disk çıkarıldı ya da bağlantısı koptu.</value>
   </data>
   <data name="Recovery.EndedService" xml:space="preserve">
-    <value>Hashido hizmeti kurtarmayı sonlandırdı. Yeniden başlatabilirsiniz.</value>
+    <value>maxie hizmeti kurtarmayı sonlandırdı. Yeniden başlatabilirsiniz.</value>
   </data>
   <data name="Recovery.EndedSleep" xml:space="preserve">
     <value>Bilgisayar uykuya geçti.</value>
   </data>
   <data name="Recovery.ExitText" xml:space="preserve">
-    <value>Hashido şimdi kapanırsa kurtarma yarıda kalır. O ana dek kopyalanan dosyalar yerinde durur.</value>
+    <value>maxie şimdi kapanırsa kurtarma yarıda kalır. O ana dek kopyalanan dosyalar yerinde durur.</value>
   </data>
   <data name="Recovery.Intro" xml:space="preserve">
-    <value>Hashido okuyabildiği dosyaları başka bir diske kopyalar, bozuk diske hiçbir şey yazmaz. Silinmiş dosyaları geri getirmez. Disk tıkırdıyor ya da sık sık kopuyorsa durun ve bir uzmana götürün.</value>
+    <value>maxie okuyabildiği dosyaları başka bir diske kopyalar, bozuk diske hiçbir şey yazmaz. Silinmiş dosyaları geri getirmez. Disk tıkırdıyor ya da sık sık kopuyorsa durun ve bir uzmana götürün.</value>
   </data>
   <data name="Recovery.NoDisks" xml:space="preserve">
     <value>Takılı bir Mac diski ya da çıkarılabilir disk yok. Diski takın; birkaç saniye içinde burada görünür.</value>
@@ -630,7 +630,7 @@
     <value>Bozuk disk</value>
   </data>
   <data name="Settings.DamagedText" xml:space="preserve">
-    <value>Bir Mac diski açılmıyorsa ya da bazı dosyaları okunamıyorsa Hashido okunabilen dosyaları başka bir diske kopyalayabilir.</value>
+    <value>Bir Mac diski açılmıyorsa ya da bazı dosyaları okunamıyorsa maxie okunabilen dosyaları başka bir diske kopyalayabilir.</value>
   </data>
   <data name="Settings.Design" xml:space="preserve">
     <value>Tasarım</value>
@@ -877,10 +877,10 @@ Yazma özelliği DENEYSELDİR. Önemli dosyalarınızın bir yedeği olsun.
     <value>Disk salt okunur olarak yeniden bağlandı.</value>
   </data>
   <data name="Recovery.Folder" xml:space="preserve">
-    <value>Hashido kurtarma {0}</value>
+    <value>maxie kurtarma {0}</value>
   </data>
   <data name="Recovery.ReportFile" xml:space="preserve">
-    <value>Hashido kurtarma raporu.txt</value>
+    <value>maxie kurtarma raporu.txt</value>
   </data>
   <data name="Recovery.IncompleteMark" xml:space="preserve">
     <value> (eksik)</value>
@@ -895,7 +895,7 @@ Yazma özelliği DENEYSELDİR. Önemli dosyalarınızın bir yedeği olsun.
     <value>{0}: {2} içinde {1} eksik</value>
   </data>
   <data name="Recovery.ReportTitle" xml:space="preserve">
-    <value>Hashido kurtarma raporu, {0}</value>
+    <value>maxie kurtarma raporu, {0}</value>
   </data>
   <data name="Recovery.ReportStopped" xml:space="preserve">
     <value>Kurtarma bitmeden durduruldu; aşağıdaki dosyalar o ana dek kopyalandı.</value>

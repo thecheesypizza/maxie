@@ -24,7 +24,7 @@ public sealed record RememberedVolume(string Uuid, string Name);
 public sealed class CredentialStore(string prefix)
 {
     /// <summary>Ürünün kayıt öneki (kaldırıcı <c>--forget-passwords</c> ile yalnız bunları siler).</summary>
-    public const string Prefix = "Hashido/volume/";
+    public const string Prefix = "maxie/volume/";
 
     public static CredentialStore Default { get; } = new(Prefix);
 

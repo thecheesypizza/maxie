@@ -134,14 +134,14 @@ internal sealed class SettingsView
         body.Children.Add(Card(UiKit.Text(WinText.U("Settings.DamagedText"), 14), recover));
 
         // Raporlar (onay "evet" ise işaretli; Tamam yalnız açılıştaki hâlinden farklıysa yazar: N11)
-        body.Children.Add(Section(WinText.U("Settings.ReportsHeading")));
+        if (Branding.Online) body.Children.Add(Section(WinText.U("Settings.ReportsHeading")));
         _reports = Check(WinText.U("Settings.Reports"), UserSettings.ReportsConsent == true);
         _reportsAtOpen = _reports.IsChecked == true;
         var links = new WrapPanel();
         links.Children.Add(UiKit.Margin(ConsentWindow.PrivacyLink(WinText.U("Settings.WhatIsSent")), 0, 0, 16, 0));
         var sent = features?.Sent ?? new SentLog(System.IO.Path.Combine(ReportRecorder.DefaultUserDirectory, "sent.jsonl"));
         links.Children.Add(UiKit.Link(WinText.U("Settings.ShowSent"), () => UiKit.Later(async () => await SentWindow.ShowAsync(_main, sent))));
-        body.Children.Add(Card(_reports, links));
+        if (Branding.Online) body.Children.Add(Card(_reports, links));
 
         // Hatırlanan parolalar (yalnız kayıt varsa; parola gösterilmez): "Unut" kaydı HEMEN siler (Vazgeç geri almaz), satır
         // kalkar; son satırla bölüm de kalkar. Kayıt bu arada Windows'tan silinmişse de satır kalkar (N6).
@@ -174,7 +174,7 @@ internal sealed class SettingsView
         // Güncellemeler: bildirim; kendiliğinden indir ve kur (yalnız bildirim işaretliyken etkin; kayıtlı seçim korunur);
         // "Şimdi denetle" (meşgul "Denetleniyor…") → sonuç düz metin (N7). Yeni sürüm biliniyorsa ya da denetim bulursa "X sürümü çıktı"
         // + "Kur" (1.9.0): ana penceredeki bağlantıyla AYNI akış (UpdateNowAsync); indirme yüzdesi ve meşgulluk UpdateChanged'den
-        body.Children.Add(Section(WinText.U("Settings.UpdatesHeading")));
+        if (Branding.Online) body.Children.Add(Section(WinText.U("Settings.UpdatesHeading")));
         _updates = Check(WinText.U("Settings.UpdateNotify"), UserSettings.UpdateNotify);
         _autoInstall = Check(WinText.U("Settings.UpdateAutoInstall"), UserSettings.UpdateAutoInstall);
         // 1.9.5 (P3.6): kendiliğinden kurulumu hizmet makine düzeyinde yapar (sormadan); seçimi yalnız yönetici değiştirir
@@ -242,9 +242,9 @@ internal sealed class SettingsView
         Grid.SetColumn(install, 2);
         checkRow.Children.Add(install);
         ShowFound();
-        body.Children.Add(Card(_updates, _autoInstall, checkRow));
-        body.Children.Add(Note(WinText.U("Settings.UpdateAutoNote")));
-        if (!admin) body.Children.Add(Note(WinText.U("Settings.AdminOnly")));
+        if (Branding.Online) body.Children.Add(Card(_updates, _autoInstall, checkRow));
+        if (Branding.Online) body.Children.Add(Note(WinText.U("Settings.UpdateAutoNote")));
+        if (Branding.Online && !admin) body.Children.Add(Note(WinText.U("Settings.AdminOnly")));
 
         // Geliştiriciyi destekle (1.9.5, P2.3): tek cümle + "Sponsor ol" (tarayıcıda GitHub Sponsors; uygulama istek yapmaz). Buradan
         // destek olan kişiye ana penceredeki destek satırı bir daha gösterilmez
