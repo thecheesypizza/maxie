@@ -20,7 +20,7 @@
 
 ## The window
 
-Open maxie from the Start menu or by clicking its icon beside the clock. Every Mac drive is listed with its volumes, their drive letters and their free space. Closing the window doesn't close maxie: your drives stay open. The gear leads to the settings, and the language button at the bottom changes the language.
+Open maxie from the Start menu or by clicking its icon beside the clock. Every Mac drive is listed with its volumes, their drive letters and their free space. Closing the window doesn't close maxie: your drives stay open. In File Explorer, Mac drives have an icon with a blue M. The gear leads to the settings, and the language button at the bottom changes the language.
 
 ## Copy files from a Mac drive
 

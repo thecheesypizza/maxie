@@ -81,11 +81,15 @@ try {
     }
     if (Test-Path "$($root)gone.txt") { throw 'A deleted file is back' }
 
+    pwsh -NoProfile -File "$PSScriptRoot\drive-icon.ps1" -Letter $volume[2] -Program $Program
+    if ($LASTEXITCODE -ne 0) { throw 'The drive does not have its icon' }
+
     # The APFS service must have left this drive alone, or two programs would use it at once
     $mine = Get-Content "$env:ProgramData\maxie\log.txt" | Select-String "PhysicalDrive$($volume[1])\b"
     "APFS service on this drive: $(if ($mine) { $mine -join '; ' } else { 'nothing' })"
 
     Invoke-Eject $volume[2]
     Dismount-DiskImage -ImagePath $Disk -ErrorAction SilentlyContinue | Out-Null
+    & "$PSScriptRoot\drive-icon.ps1" -Letter $volume[2] -Gone
 }
 catch { Show-Logs; throw }

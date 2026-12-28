@@ -46,6 +46,7 @@ The window talks only to `APFSforWindows`, through a named pipe, with one line o
 - **Read-only** means that the drive is opened without the right to write, not just that a button is hidden.
 - **Format for Windows** notes the exact device before it starts, and stops if anything is different or in use before the first change.
 - **Check for problems** closes the drive first and reads it without the right to write.
+- **Drive icons** (`DriveIcons.cs`) are entries under `DriveIcons` in the Windows registry, one per drive letter, made by the APFS service for the drives of both services. They carry a mark, so maxie never touches an icon that something else has set. They are removed when a drive goes or the service stops. The window then tells File Explorer to look again.
 - **Repair** (`HfsRepair.cs`) works out its changes in memory, runs the whole check on the result, and only then writes. The drive is marked as inconsistent while it writes. If a write fails, the old contents are put back.
 
 None of this replaces a backup.

@@ -219,6 +219,11 @@ public sealed partial class AppController : IDisposable
             _startable = _startFailed = false;
             Status = s;
             _failedPolls = 0;
+            if ((s.IconLetters ?? "") != _iconLetters)
+            {
+                _iconLetters = s.IconLetters ?? "";
+                ExplorerIcons.Refresh();
+            }
             // Kutulu sürücü gidince Gezgin'in o birim için bıraktığı kayıtlar (1.9.4); beklenmedik hata yoklamayı (ve zamanlayıcının
             // async void'i üzerinden tepsiyi) düşürmesin
             try { _recycleKeys.Sweep(s); }
@@ -297,6 +302,8 @@ public sealed partial class AppController : IDisposable
     /// </summary>
     private bool ServiceRestarted(StatusResponse s) =>
         _lastNotice >= 0 && ((s.Instance is not null && s.Instance != _serviceInstance) || s.LastNoticeId < _lastNotice);
+
+    private string _iconLetters = ""; // drives that Explorer was told about
 
     private void RaiseIfChanged()
     {

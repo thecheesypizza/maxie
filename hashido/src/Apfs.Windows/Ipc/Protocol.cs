@@ -66,7 +66,7 @@ public sealed record Notice(long Id, string Level, string Text, DateTime Time, b
 /// <param name="Update">Hizmetin sessiz güncelleme durumu (1.9.5, surum195Plan P3.2); eski hizmette null (tepsi kendi UAC'li yolunu kullanır).</param>
 /// <param name="Problem">Kullanıcıya sorulmayı bekleyen sorunların en büyük kimliği (1.9.9; "problems" isteği verir); yoksa ve eski hizmette 0.</param>
 public sealed record StatusResponse(List<DiskStatus> Disks, List<Notice> Notices, long LastNoticeId, string? Instance = null,
-    ServiceUpdateStatus? Update = null, long Problem = 0, bool ReadOnly = false);
+    ServiceUpdateStatus? Update = null, long Problem = 0, bool ReadOnly = false, string? IconLetters = null);
 
 /// <summary>"problems" yanıtı (1.9.9): otomatik rapor izni yokken oluşmuş, sorulmayı bekleyen sorunlar. Eski hizmet isteği tanımaz: null.</summary>
 public sealed record ProblemsResponse(List<HeldProblem>? Problems);
