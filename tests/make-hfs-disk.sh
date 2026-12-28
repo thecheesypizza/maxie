@@ -4,7 +4,8 @@
 set -eu
 work=$(mktemp -d)
 truncate -s 256M "$work/disk"
-sgdisk -n 1:2048:0 -t 1:AF00 -c 1:Spare "$work/disk" > "$work/log"
+# HFSBridge writes only to volumes whose number of 4 KB blocks is a multiple of 8, so whole megabytes
+sgdisk -n 1:2048:+254M -t 1:AF00 -c 1:Spare "$work/disk" > "$work/log"
 first=$(sgdisk -i 1 "$work/disk" | awk '/First sector/{print $3}')
 last=$(sgdisk -i 1 "$work/disk" | awk '/Last sector/{print $3}')
 truncate -s $(((last - first + 1) * 512)) "$work/part"
