@@ -957,6 +957,9 @@ impl Session {
             thread.extend(&k[2..]);
             tree.add_pair(row, thread)?;
         }
+        if h[1] == b'X' {
+            tree.count_folders();
+        }
         // Allocate replacements before freeing old data. Never reuse a live block.
         let extra = overflow.render_tree()?;
         // Write a part of a metadata file, which may lie in several pieces.

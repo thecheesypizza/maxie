@@ -376,4 +376,9 @@ jobs:
           mkfs.hfsplus -J -v Sound sound
           cp sound mounted
           python3 -I tests/first-mount.py mounted
-          for volume in sound mounted; do python3 -I tests/check/damage.py $volume checker/bin/CheckHfs/release/CheckHfs; done
+          truncate -s 128M exact
+          mkfs.hfsplus -s -J -v Exact exact
+          python3 -I tests/first-mount.py exact
+          # Linux does not mark the root folder of a case-sensitive volume as macOS does
+          checker/bin/CheckHfs/release/CheckHfs exact repair
+          for volume in sound mounted exact; do python3 -I tests/check/damage.py $volume checker/bin/CheckHfs/release/CheckHfs; done

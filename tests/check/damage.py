@@ -38,6 +38,10 @@ tests={
 }
 # Everything else can only be repaired by guessing
 repairable = ['free count', 'file count', 'folder count', 'leaked block', 'used block marked free', 'root valence', 'leaf records', 'free nodes', 'node map', 'alt header']
+if raw[V + 1] == ord('X'): # only these volumes count the folders in each folder
+    tests['folders in the root'] = [W(v0 + 84, 5)]
+    tests['folders not counted'] = [(v0 + 3, bytes([raw[v0 + 3] & ~0x10]))]
+    repairable += ['folders in the root', 'folders not counted']
 tests['marked as inconsistent'] = [W(V + 4, u(V + 4) | 1 << 11)]
 repairable.append('marked as inconsistent')
 tests['all of these at once'] = [c for name in repairable for c in tests[name] if name != 'marked as inconsistent'] + tests['marked as inconsistent']
