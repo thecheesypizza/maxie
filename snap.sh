@@ -41,6 +41,9 @@ stage() { # name: unmount, check, print, attach again
 }
 python3 -c "open('mac.img','wb').truncate(48*1048576)"; attach
 sudo newfs_apfs -v Snap $D; sleep 3; V=$(dev Snap); diskutil mount $V; M=/Volumes/Snap; own $V $M
+B=system/com.apple.backupd; sudo launchctl print $B 2>&1 | grep -E 'state|path|not find' | head -4; sudo launchctl print-disabled system | grep -i backup
+ls /System/Library/LaunchDaemons | grep -i backup
+for d in com.apple.backupd com.apple.backupd-helper; do sudo launchctl enable system/$d; sudo launchctl bootstrap system /System/Library/LaunchDaemons/$d.plist; done; sleep 2; sudo launchctl print $B 2>&1 | grep -E 'state|not find' | head -3
 echo "=== route 1: Time Machine's command on the image itself"
 if tm $V $M; then
   echo "ROUTE 1 WORKS"; first_files; tm $V $M; stage snap1
