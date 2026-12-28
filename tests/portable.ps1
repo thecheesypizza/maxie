@@ -7,7 +7,8 @@ $target = "$env:ProgramFiles\maxie portable"
 
 function Get-Left {
     Get-Service APFSforWindows, HFSBridge, 'WinFsp*' -ErrorAction SilentlyContinue | ForEach-Object { "service $($_.Name)" }
-    if (Test-Path $target) { "folder: $((Get-ChildItem $target -Recurse -File | Select-Object -First 10).FullName -join ', ')" }
+    # maxie can be deleting the folder right now: a file that can't be listed is no error, the folder still counts
+    if (Test-Path $target) { "folder: $((Get-ChildItem $target -Recurse -File -ErrorAction SilentlyContinue | Select-Object -First 10).FullName -join ', ')" }
     if (Test-Path "${env:ProgramFiles(x86)}\WinFsp\bin\winfsp-x64.dll") { 'WinFsp' }
     Get-Process maxie, apfs-tray, apfs-service, hfsbridge -ErrorAction SilentlyContinue | ForEach-Object { "process $($_.Name)" }
     Get-ChildItem 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\DriveIcons' -ErrorAction SilentlyContinue |
