@@ -138,8 +138,9 @@ internal sealed partial class MountManager
         }
         finally
         {
-            // Look at the disk again: it is no Mac disk any more, or it was left alone and is opened again
-            if (released && bridge is not null)
+            // Look at the disk again: it is no Mac disk any more, or it was left alone and is opened again. HFSBridge looks at a disk only
+            // once, so it must forget one that was not its own before as well, or the new HFS+ volume would be opened here, read-only.
+            if (released)
                 try { AskBridge($"forget {number}"); }
                 catch (Exception e) when (e is IOException or HfsBridgeException or UnauthorizedAccessException or OperationCanceledException) { ServiceLog.Write($"HFSBridge forget {number}: {e.Message}"); }
             lock (_gate)

@@ -50,12 +50,13 @@ try {
 
     foreach ($i in 1..60) {
         $d = (Send-Request @{ op = 'status' }).disks | Where-Object { $_.device -match "PhysicalDrive$number$" }
-        if ($d.volumes.Count -eq 1 -and $d.volumes[0].mountPoint) { break }
+        if ($d.volumes.Count -eq 1 -and $d.volumes[0].mountPoint -and $d.volumes[0].writable) { break }
         Start-Sleep 1
     }
     $v = $d.volumes[0]
     if (-not $v.mountPoint) { throw 'maxie does not open the new volume' }
     "The new volume `"$($v.name)`" is $($v.mountPoint), writable: $($v.writable)"
+    if (-not $v.writable) { throw 'The new volume is read-only' }
     if ($v.name -ne $Name) { throw 'The name is different' }
     $root = $v.mountPoint.TrimEnd('\') + '\'
     if ($left = Get-ChildItem $root -Force | Where-Object Name -notlike '.*') { throw "The volume is not empty: $($left.Name)" }
