@@ -46,6 +46,7 @@ The window talks only to `APFSforWindows`, through a named pipe, with one line o
 - **Read-only** means that the drive is opened without the right to write, not just that a button is hidden.
 - **Format for Windows** notes the exact device before it starts, and stops if anything is different or in use before the first change.
 - **Check for problems** closes the drive first and reads it without the right to write.
+- **Repair** (`HfsRepair.cs`) works out its changes in memory, runs the whole check on the result, and only then writes. The drive is marked as inconsistent while it writes. If a write fails, the old contents are put back.
 
 None of this replaces a backup.
 

@@ -180,6 +180,12 @@ jobs:
           Copy-Item disk\empty.vhd read-only.vhd
           tests\read-only-setting.ps1 -Disk read-only.vhd
 
+      - name: Repair a damaged HFS+ disk
+        shell: pwsh
+        run: |
+          Copy-Item disk\empty.vhd damaged.vhd
+          tests\repair-hfs-disk.ps1 -Disk damaged.vhd -Expected expected
+
       - name: Format a Mac disk for Windows
         shell: pwsh
         run: |
@@ -242,8 +248,10 @@ jobs:
           dotnet-version: "10.0.404"
       - run: dotnet build tests/check -c Release --artifacts-path checker
       - run: tests/check-hfs-disk.sh disk/empty.vhd expected "$PWD/checker/bin/CheckHfs/release/CheckHfs"
-      - name: Find damage on HFS+ volumes
+      - name: Find and repair damage on HFS+ volumes
         run: |
-          truncate -s 536829952 sound
+          truncate -s 128M sound
           mkfs.hfsplus -J -v Sound sound
-          python3 -I tests/check/damage.py sound checker/bin/CheckHfs/release/CheckHfs
+          cp sound mounted
+          python3 -I tests/first-mount.py mounted
+          for volume in sound mounted; do python3 -I tests/check/damage.py $volume checker/bin/CheckHfs/release/CheckHfs; done

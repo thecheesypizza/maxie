@@ -16,7 +16,7 @@ Plug in a drive that was formatted on a Mac, and maxie gives it a drive letter l
 - **Encrypted APFS.** Enter the password you set on the Mac. It is remembered only if you ask for that.
 - **Format for Windows.** Erases a Mac drive you no longer need and formats it as exFAT or NTFS.
 - **Read-only setting.** One switch that stops maxie from changing any Mac drive.
-- **Check for problems.** Looks for damage on an HFS+ drive without changing it.
+- **Check for problems, and repair.** Looks for damage on an HFS+ drive without changing it, and offers a repair if the right values follow from the rest of the drive.
 - **Details.** Free space, model, connection and health of a drive.
 - **Time Machine.** Backups on APFS drives appear as folders named by date.
 - **Mac disk images.** Opens `.dmg`, `.sparseimage` and `.sparsebundle` files, read-only.
@@ -81,6 +81,7 @@ These tests run on GitHub's machines with virtual disks:
 - **HFS+ with hard links and compressed files:** all 530 files were there and correct, read-only.
 - **Format for Windows:** exFAT and NTFS. Windows found no errors, and no other disk changed.
 - **HFS+ check:** found all 15 kinds of damage made on purpose, and reported none on sound volumes.
+- **HFS+ repair:** brought back the original bytes for the 10 repairable kinds of these, also after being cut off between any two writes, and changed nothing for the other 5.
 - **Portable version:** started, wrote to a Mac disk and quit on a PC without maxie. Nothing was left running or installed, even after it was cut off in the middle.
 
 **Not tested:** real drives, USB connections, unplugging during a save, sleep, and very large drives.
@@ -89,7 +90,7 @@ These tests run on GitHub's machines with virtual disks:
 
 The goal is to do everything the commercial MacDrive does, except SoftRAID. Still missing:
 
-1. Repairing HFS+ drives (checking works)
+1. Repairing HFS+ drives with heavier damage, such as damaged file lists (wrong counts and space maps can be repaired)
 2. Formatting and partitioning drives for Mac
 3. Apple RAID
 4. Writing to APFS drives with snapshots

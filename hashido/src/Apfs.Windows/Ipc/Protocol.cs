@@ -90,7 +90,11 @@ public sealed record ServiceUpdateStatus(string? Version, string Phase, int? Per
 /// <param name="Busy">Yalnızca "eject": diskte açık dosya/kopyalama var, hiçbir şey yapılmadı; kullanıcı onaylarsa Force ile tekrar.</param>
 /// <param name="Code">Yalnızca "unlock" hatası: <c>ApfsErrorCode</c> adı (ör. "WrongPassword"; tepsi kayıtlı parolayı buna göre siler).
 /// Hizmete ulaşılamadıysa ya da birim beklemiyorsa null.</param>
-public sealed record UnlockResponse(bool Ok, string Message, bool Busy = false, string? Code = null);
+public sealed record UnlockResponse(bool Ok, string Message, bool Busy = false, string? Code = null)
+{
+    /// <summary><see cref="Code"/> of "check-disk": "repair-disk" can repair everything that was found.</summary>
+    public const string Repairable = "repairable";
+}
 
 /// <summary>Dosyaları kurtarılabilecek disk (1.9.8, "recover-list"): listedeki diskler ve içinde Mac bölümü bulunamayan ÇIKARILABİLİR diskler.</summary>
 /// <param name="Recognized">Mac diski olarak tanındı; false: bölüm tablosu bozulmuş bir Mac diski ya da bambaşka bir disk olabilir.</param>

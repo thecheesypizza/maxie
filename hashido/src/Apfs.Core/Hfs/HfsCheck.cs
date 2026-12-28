@@ -19,10 +19,14 @@ public static class HfsCheck
 {
     /// <param name="partition">The partition with the volume; must not be written to while the check runs.</param>
     /// <param name="progress">Told what is being checked now.</param>
-    public static CheckReport Run(IBlockDevice partition, Action<string>? progress = null, CancellationToken cancel = default)
+    public static CheckReport Run(IBlockDevice partition, Action<string>? progress = null, CancellationToken cancel = default) =>
+        Run(partition, null, progress, cancel);
+
+    /// <param name="fixes">Collects the changes that would correct the errors (see <see cref="HfsRepair"/>); nothing is written here.</param>
+    internal static CheckReport Run(IBlockDevice partition, HfsFixes? fixes, Action<string>? progress, CancellationToken cancel)
     {
         var report = new CheckReport();
-        try { new Checker(partition, report, progress ?? (_ => { }), cancel).Run(); }
+        try { new Checker(partition, report, fixes, progress ?? (_ => { }), cancel).Run(); }
         catch (ApfsException e) { report.Error($"The check could not be finished: {e.Detail ?? e.Message}"); }
         return report;
     }
@@ -30,10 +34,44 @@ public static class HfsCheck
     private const uint RootParent = 1, Root = 2, ExtentsId = 3, CatalogId = 4, BadBlocksId = 5, AllocationId = 6, StartupId = 7, AttributesId = 8, FirstUserId = 16;
     private const byte Data = 0, Resource = 0xFF;
 
-    private readonly record struct Item(uint Parent, int NameHash, bool Folder, uint Valence);
+    private readonly record struct Item(uint Parent, int NameHash, bool Folder, uint Valence, ulong Record = 0);
 
-    private sealed class Checker(IBlockDevice partition, CheckReport r, Action<string> progress, CancellationToken cancel)
+    private sealed class Checker(IBlockDevice partition, CheckReport r, HfsFixes? fixes, Action<string> progress, CancellationToken cancel)
     {
+        private long _offset; // of the volume in the partition
+        private HfsFork? _catalogFile;
+        private ulong _recordAt; // place of the value of the record being read, in its tree file
+
+        /// <summary>An error whose right value follows from parts of the volume that are whole.</summary>
+        private void Mend(string error, Action<HfsFixes> fix)
+        {
+            r.Error(error);
+            if (fixes is null) return;
+            fixes.Errors++;
+            fix(fixes);
+        }
+
+        private void MendHeader(string error, int at, uint value) => Mend(error, f => f.Put(_offset + HfsVolumeHeader.Offset + at, value));
+
+        private void Put(HfsFixes f, HfsFork file, ulong at, ReadOnlySpan<byte> data)
+        {
+            while (!data.IsEmpty)
+            {
+                var (place, length) = file.Locate(at);
+                int n = (int)Math.Min(length, data.Length);
+                f.Put(_offset + place, data[..n]);
+                at += (ulong)n;
+                data = data[n..];
+            }
+        }
+
+        private void Put(HfsFixes f, HfsFork file, ulong at, uint value)
+        {
+            Span<byte> b = stackalloc byte[4];
+            System.Buffers.Binary.BinaryPrimitives.WriteUInt32BigEndian(b, value);
+            Put(f, file, at, b);
+        }
+
         private IBlockDevice _volume = null!;
         private HfsVolumeHeader _h = null!;
         private byte[] _used = [];
@@ -68,6 +106,7 @@ public static class HfsCheck
             progress("Files and folders");
             if (catalog is not null)
             {
+                _catalogFile = catalog;
                 Tree(catalog, "catalog", 6, CatalogRecord);
                 _catalogWhole = !r.OwnershipIncomplete;
                 Catalog(raw);
@@ -102,6 +141,8 @@ public static class HfsCheck
                 if (length < HfsVolumeHeader.Offset + raw.Length || offset > partition.Length - length) throw ApfsException.Corrupt("The HFS wrapper is damaged.");
                 partition.Read(offset + HfsVolumeHeader.Offset, raw);
             }
+            _offset = offset;
+            if (fixes is not null) fixes.VolumeOffset = offset;
             _h = HfsVolumeHeader.Parse(raw, length);
             var source = HfsJournal.Apply(partition, offset, _h, out string journal, out string? warning);
             if (warning is not null) r.Warnings.Add($"Journal: {warning}");
@@ -109,7 +150,7 @@ public static class HfsCheck
             _volume = offset == 0 && length == source.Length ? source : new OffsetDevice(source, offset, length, ownsInner: false);
             _volume.Read(HfsVolumeHeader.Offset, raw);
             _h = HfsVolumeHeader.Parse(raw, length);
-            if ((_h.Attributes & 1u << 11) != 0) r.Error("The volume is marked as inconsistent.");
+            if ((_h.Attributes & 1u << 11) != 0) Mend("The volume is marked as inconsistent.", _ => { }); // the repair removes the mark at its end
 
             if ((long)_h.TotalBlocks * _h.BlockSize > length) r.Error("The volume is larger than its partition.");
             else
@@ -117,8 +158,8 @@ public static class HfsCheck
                 var copy = new byte[raw.Length];
                 _volume.Read(length - 1024, copy);
                 // Only what never changes in use: macOS renews the copy rarely
-                if (!HfsVolumeHeader.IsSignature(copy)) r.Error("The copy of the volume header at the end of the volume is missing.");
-                else if (Be.U32(copy, 40) != _h.BlockSize || Be.U32(copy, 44) != _h.TotalBlocks) r.Error("The copy of the volume header does not match.");
+                if (!HfsVolumeHeader.IsSignature(copy)) Mend("The copy of the volume header at the end of the volume is missing.", f => f.CopyHeaderTo = offset + length - 1024);
+                else if (Be.U32(copy, 40) != _h.BlockSize || Be.U32(copy, 44) != _h.TotalBlocks) Mend("The copy of the volume header does not match.", f => f.CopyHeaderTo = offset + length - 1024);
             }
             return raw;
         }
@@ -181,27 +222,43 @@ public static class HfsCheck
         {
             if (file.Length < (ulong)_used.Length) { r.Error("The map of used blocks is too short."); return; }
             var buffer = new byte[1 << 20];
-            long leaked = 0, unmarked = 0, free = 0;
+            long leaked = 0, unmarked = 0, free = 0, reallyFree = _h.TotalBlocks;
+            foreach (byte b in _used) reallyFree -= BitOperations.PopCount(b);
+            bool map = fixes is not null && !r.OwnershipIncomplete; // correct the map where it is wrong
             for (int at = 0; at < _used.Length; at += buffer.Length)
             {
                 cancel.ThrowIfCancellationRequested();
                 var part = buffer.AsSpan(0, Math.Min(buffer.Length, _used.Length - at));
                 file.ReadExactly((ulong)at, part);
+                byte spare = part[^1]; // its last bits can lie beyond the volume
                 if (at + part.Length == _used.Length && (_h.TotalBlocks & 7) is > 0 and var rest) part[^1] &= (byte)(0xFF00 >> (int)rest);
                 for (int i = 0; i < part.Length; i++)
                 {
                     byte disk = part[i], real = _used[at + i];
                     free += 8 - BitOperations.PopCount(disk);
                     if (disk == real) continue;
+                    if (map)
+                    {
+                        bool end = at + i == _used.Length - 1 && (_h.TotalBlocks & 7) != 0;
+                        byte beyond = end ? (byte)(spare & 0xFF >> (int)(_h.TotalBlocks & 7)) : (byte)0;
+                        Put(fixes!, file, (ulong)(at + i), [(byte)(real | beyond)]);
+                    }
                     leaked += BitOperations.PopCount((uint)(disk & ~real));
                     unmarked += BitOperations.PopCount((uint)(real & ~disk));
                 }
             }
             if ((_h.TotalBlocks & 7) is > 0 and var over) free -= 8 - over;
-            if (unmarked > 0) r.Error($"{unmarked} blocks are in use but marked as free. New files could overwrite them.");
-            if (r.OwnershipIncomplete) return; // what the damaged part owns is not known
-            if (leaked > 0) r.Error($"{leaked} blocks are marked as used but belong to nothing.");
-            if (free != _h.FreeBlocks) r.Error($"Wrong number of free blocks: the header says {_h.FreeBlocks}, the map {free}.");
+            const string InUse = " blocks are in use but marked as free. New files could overwrite them.";
+            if (r.OwnershipIncomplete) // what the damaged part owns is not known
+            {
+                if (unmarked > 0) r.Error(unmarked + InUse);
+                return;
+            }
+            if (unmarked > 0) Mend(unmarked + InUse, FreeBlocks);
+            if (leaked > 0) Mend($"{leaked} blocks are marked as used but belong to nothing.", FreeBlocks);
+            if (free != _h.FreeBlocks) Mend($"Wrong number of free blocks: the header says {_h.FreeBlocks}, the map {free}.", FreeBlocks);
+
+            void FreeBlocks(HfsFixes f) => f.Put(_offset + HfsVolumeHeader.Offset + 48, (uint)reallyFree);
         }
 
         // ---- Trees ----
@@ -211,6 +268,8 @@ public static class HfsCheck
         private void Tree(HfsFork file, string name, int minKey, OnRecord record)
         {
             void Bad(string what) => r.Error($"Tree \"{name}\": {what}.");
+            void Wrong(string what, Action<HfsFixes> fix) => Mend($"Tree \"{name}\": {what}.", fix);
+            void Field(HfsFixes f, int at, uint value) => Put(f, file, (ulong)(HfsBTree.DescriptorSize + at), value);
             bool before = r.OwnershipIncomplete;
             r.OwnershipIncomplete = true; // until every node was seen
             if (file.Length < 512) { Bad("no header"); return; }
@@ -234,11 +293,13 @@ public static class HfsCheck
 
             // Map of used nodes: third record of the header node, then a chain of map nodes
             var map = new List<byte>();
+            var pieces = new List<(ulong At, int Length)>(); // where the map is in the file
             var node = new byte[size];
             file.ReadExactly(0, node);
             int mapStart = Be.U16(node, size - 6), mapEnd = Be.U16(node, size - 8);
             if (mapStart < HfsBTree.DescriptorSize || mapEnd > size - 8 || mapEnd <= mapStart) { Bad("the map of used nodes is damaged"); return; }
             map.AddRange(node.AsSpan(mapStart, mapEnd - mapStart));
+            pieces.Add(((ulong)mapStart, mapEnd - mapStart));
             for (uint next = Be.U32(node, 0); next != 0; next = Be.U32(node, 0))
             {
                 if (next >= total || seen[(int)next]) { Bad("the map of used nodes is damaged"); return; }
@@ -247,6 +308,7 @@ public static class HfsCheck
                 int from = Be.U16(node, size - 2), to = Be.U16(node, size - 4);
                 if ((sbyte)node[8] != 2 || from < HfsBTree.DescriptorSize || to > size - 4 || to <= from) { Bad("the map of used nodes is damaged"); return; }
                 map.AddRange(node.AsSpan(from, to - from));
+                pieces.Add(((ulong)next * (uint)size + (ulong)from, to - from));
             }
 
             long records = 0;
@@ -293,6 +355,7 @@ public static class HfsCheck
                     if (lastKey is not null && Compare(name, lastKey, rec.Key.Span, compareType) >= 0) Bad($"keys of node {number} are out of order");
                     lastKey = rec.Key.ToArray();
                     records++;
+                    _recordAt = (ulong)number * (uint)size + (ulong)(System.Runtime.InteropServices.MemoryMarshal.TryGetArray(rec.Value, out var place) ? place.Offset : 0);
                     record(rec.Key.Span, rec.Value.Span);
                 }
                 return ok;
@@ -308,18 +371,50 @@ public static class HfsCheck
             r.OwnershipIncomplete = before;
             for (int level = 1; level <= depth; level++)
                 if (link[level] != 0) Bad($"the last node of level {level} has a successor");
-            if (records != leafRecords) Bad($"the header says {leafRecords} records, there are {records}");
-            if (depth > 0 && (firstLeaf != leafFirst || lastLeaf != previous[1])) Bad("the header names the wrong first or last leaf");
+            if (records != leafRecords) Wrong($"the header says {leafRecords} records, there are {records}", f => Field(f, 6, (uint)records));
+            if (depth > 0 && (firstLeaf != leafFirst || lastLeaf != previous[1])) Wrong("the header names the wrong first or last leaf", f =>
+            {
+                Field(f, 10, leafFirst);
+                Field(f, 14, previous[1]);
+            });
             if ((long)map.Count * 8 < total) { Bad("the map of used nodes is too short"); return; }
-            uint inUse = 0, wrong = 0;
+            uint inUse = 0, wrong = 0, reached = 0;
+            bool lost = false;
             for (int i = 0; i < total; i++)
             {
                 bool marked = (map[i >> 3] & 0x80 >> (i & 7)) != 0;
                 if (marked) inUse++;
-                if (marked != seen[i]) wrong++;
+                if (seen[i]) reached++;
+                if (marked == seen[i]) continue;
+                wrong++;
+                // A node nothing leads to can hold records of lost files: only an empty one may be given up
+                if (marked && !lost)
+                {
+                    file.ReadExactly((ulong)i * (uint)size, node);
+                    lost = node.AsSpan().ContainsAnyExcept((byte)0);
+                }
             }
-            if (wrong > 0) Bad($"the map of used nodes is wrong for {wrong} nodes");
-            if (total - inUse != freeNodes) Bad($"the header says {freeNodes} free nodes, there are {total - inUse}");
+            string count = $"the header says {freeNodes} free nodes, there are {total - inUse}";
+            if (lost)
+            {
+                Bad($"the map of used nodes is wrong for {wrong} nodes, and some of them may hold lost files");
+                if (total - inUse != freeNodes) Bad(count);
+                return;
+            }
+            if (wrong > 0) Wrong($"the map of used nodes is wrong for {wrong} nodes", f =>
+            {
+                int i = 0;
+                foreach (var (at, length) in pieces)
+                    for (int n = 0; n < length && i < total; n++, i += 8)
+                    {
+                        byte old = map[i >> 3], right = old;
+                        for (int bit = 0; bit < 8 && i + bit < total; bit++)
+                            right = (byte)(seen[i + bit] ? right | 0x80 >> bit : right & ~(0x80 >> bit));
+                        if (right != old) Put(f, file, at + (ulong)n, [right]);
+                    }
+                Field(f, 26, total - reached);
+            });
+            if (total - inUse != freeNodes) Wrong(count, f => Field(f, 26, total - reached));
         }
 
         /// <summary>Order of two keys as far as it can be told: -1 for names whose order needs Apple's table.</summary>
@@ -392,7 +487,7 @@ public static class HfsCheck
             }
             uint id = Be.U32(value, 8);
             bool folder = type == 1;
-            if (!_items.TryAdd(id, new Item(parent, NameHash(key, 4), folder, folder ? Be.U32(value, 4) : 0))) r.Error($"Two items have the number {id}.");
+            if (!_items.TryAdd(id, new Item(parent, NameHash(key, 4), folder, folder ? Be.U32(value, 4) : 0, _recordAt))) r.Error($"Two items have the number {id}.");
             _children[parent] = _children.GetValueOrDefault(parent) + 1;
             if (folder) { if (id != Root) _folders++; return; }
             _files++;
@@ -412,11 +507,11 @@ public static class HfsCheck
                 if (id != Root && !(_items.TryGetValue(item.Parent, out var p) && p.Folder)) r.Error($"Item {id} is in folder {item.Parent}, which does not exist.");
                 if (!_threads.Remove(id, out var t)) r.Error($"Item {id} has no thread record.");
                 else if (t.Folder != item.Folder || t.Parent != item.Parent || t.NameHash != item.NameHash) r.Error($"The thread record of item {id} does not match.");
-                if (item.Folder && _children.GetValueOrDefault(id) is var n && n != item.Valence) r.Error($"Folder {id} says it has {item.Valence} items, it has {n}.");
+                if (item.Folder && _children.GetValueOrDefault(id) is var n && n != item.Valence) Mend($"Folder {id} says it has {item.Valence} items, it has {n}.", f => Put(f, _catalogFile!, item.Record + 4, n));
             }
             foreach (uint id in _threads.Keys) r.Error($"A thread record belongs to item {id}, which does not exist.");
-            if (_files != _h.FileCount) r.Error($"The header says {_h.FileCount} files, there are {_files}.");
-            if (_folders != _h.FolderCount) r.Error($"The header says {_h.FolderCount} folders, there are {_folders}.");
+            if (_files != _h.FileCount) MendHeader($"The header says {_h.FileCount} files, there are {_files}.", 32, _files);
+            if (_folders != _h.FolderCount) MendHeader($"The header says {_h.FolderCount} folders, there are {_folders}.", 36, _folders);
         }
 
         // Extents of the attribute being read; more of them follow in records with the same name
