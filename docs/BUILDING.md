@@ -80,7 +80,7 @@ dotnet build portable -p:EnableWindowsTargeting=true
 | --- | --- |
 | `cargo test` in `hfsbridge/` | Saves on volumes in memory, with simulated power failures |
 | `tests/write-hfs-disk.ps1` | Copies, changes, renames and deletes files on an HFS+ disk, ejects it, reads everything back |
-| `tests/large-sectors.ps1`, `tests/make-hfs-4k-disk.sh` | Put an HFS+ disk with 4096-byte sectors on a virtual disk, for the test above |
+| `tests/large-sectors.ps1`, `tests/make-hfs-4k-disk.sh` | Make virtual disks with 4096-byte sectors, empty or with an HFS+ volume, for the tests above |
 | `tests/check-hfs-disk.sh` | Checks that disk on Linux with `fsck.hfsplus` and a second reader |
 | `tests/read-only-setting.ps1` | Makes sure that a disk doesn't change by a single byte with the read-only setting |
 | `tests/format-for-windows.ps1` | Formats a Mac disk as exFAT and NTFS, and makes sure that no other disk changes |

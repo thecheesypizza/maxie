@@ -275,6 +275,24 @@ jobs:
           }
           Copy-Item parts-hfsplus.vhd formatted
 
+      - name: Format disks with 4096-byte sectors for a Mac
+        shell: pwsh
+        run: |
+          tests\large-sectors.ps1 -Empty 300MB -Disk large.vhdx
+          "=== HFS+"
+          tests\format-for-mac.ps1 -Disk large.vhdx -Name 'Large Sectors'
+          tests\write-hfs-disk.ps1 -Disk large.vhdx -Expected formatted\large
+          tests\large-sectors.ps1 -Image formatted\large.img -Disk large.vhdx -Back
+          "=== APFS, then encrypted"
+          tests\format-for-mac.ps1 -Disk large.vhdx -Name 'Large Sectors' -Format apfs
+          tests\mac\write.ps1 -Disk large.vhdx -Expected new-large
+          tests\format-for-mac.ps1 -Disk large.vhdx -Name 'Large Secret' -Format apfs-encrypted -Password 'only for this tést'
+          tests\mac\write.ps1 -Disk large.vhdx -Expected new-large-secret -Password 'only for this tést'
+          "=== Partitions"
+          tests\large-sectors.ps1 -Empty 700MB -Disk large-parts.vhdx
+          tests\partitions.ps1 -Disk large-parts.vhdx -Expected formatted\large-parts
+          tests\large-sectors.ps1 -Image formatted\large-parts.img -Disk large-parts.vhdx -Back
+
       - uses: actions/upload-artifact@v7
         with:
           name: formatted-disks
@@ -358,18 +376,21 @@ jobs:
           tests/check-hfs-disk.sh formatted/erase-NTFS.vhd formatted/expected "$PWD/checker/bin/CheckHfs/release/CheckHfs"
           tests/check-hfs-disk.sh formatted/blank.vhd nothing "$PWD/checker/bin/CheckHfs/release/CheckHfs"
           for i in 1 2 3; do tests/check-hfs-disk.sh formatted/parts-hfsplus.vhd formatted/parts-hfsplus/$i "$PWD/checker/bin/CheckHfs/release/CheckHfs" $i; done
+          tests/check-hfs-disk.sh formatted/large.img formatted/large "$PWD/checker/bin/CheckHfs/release/CheckHfs"
+          for i in 1 2 3; do tests/check-hfs-disk.sh formatted/large-parts.img formatted/large-parts/$i "$PWD/checker/bin/CheckHfs/release/CheckHfs" $i; done
       - name: Format disk images of several sizes for a Mac
         run: |
           dotnet build tests/format -c Release --artifacts-path formatter
-          for size in 40M 1G 100G 3T; do
+          for sector in 512 4096; do for size in 40M 1G 100G 3T; do
+            echo "=== $size, $sector-byte sectors"
             truncate -s $size image
-            formatter/bin/FormatDisk/release/FormatDisk image hfsplus "Größe $size"
-            sgdisk -v image | grep 'No problems found'
-            loop=$(sudo losetup --find --show --partscan image)
+            DISK_SECTOR=$sector formatter/bin/FormatDisk/release/FormatDisk image hfsplus "Größe $size"
+            loop=$(sudo losetup --find --show --partscan --sector-size $sector image)
+            sudo sgdisk -v "$loop" | grep 'No problems found'
             sudo fsck.hfsplus -fn "${loop}p1"
             sudo losetup --detach "$loop"
             rm image
-          done
+          done; done
       - name: Find and repair damage on HFS+ volumes
         run: |
           truncate -s 128M sound

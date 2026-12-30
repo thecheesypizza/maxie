@@ -8,10 +8,11 @@ here=$(cd "$(dirname "$0")" && pwd); bad=0
 fail() { echo "FAILED: $*"; bad=1; }
 
 attach() {
-    local out; out=$(hdiutil attach -nomount -imagekey diskimage-class=CRawDiskImage "$image") || { echo "Cannot attach"; exit 1; }
+    local out; out=$(hdiutil attach -nomount -imagekey diskimage-class=CRawDiskImage -blocksize "${DISK_SECTOR:-512}" "$image") || { echo "Cannot attach"; exit 1; }
     echo "$out"; disk=$(awk 'NR==1{print $1}' <<< "$out")
     if [[ $kind = hfs* ]]; then part=$(awk '/Apple_HFS/{print $1}' <<< "$out"); volume=$part
     else part=$(awk '/Apple_APFS/{print $1}' <<< "$out"); volume=$(awk '/41504653-/{print $1}' <<< "$out"); fi
+    diskutil info "$disk" | grep "Block Size" | grep -q " ${DISK_SECTOR:-512} " || { diskutil info "$disk"; fail "sector size"; }
     [ -n "$part" ] && [ -n "$volume" ] || { echo "No Mac volume found"; diskutil list; exit 1; }
 }
 fsck() {

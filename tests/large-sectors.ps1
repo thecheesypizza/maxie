@@ -1,9 +1,12 @@
 # Moves the content of a disk to and from a virtual disk with 4096-byte sectors. Needs administrator rights.
 # large-sectors.ps1 -Image x.img -Disk x.vhdx          makes the virtual disk
 # large-sectors.ps1 -Image x.img -Disk x.vhdx -Back    reads it into the image
-param([Parameter(Mandatory)][string]$Image, [Parameter(Mandatory)][string]$Disk, [switch]$Back)
+# large-sectors.ps1 -Empty 300MB -Disk x.vhdx          makes an empty virtual disk
+param([string]$Image, [Parameter(Mandatory)][string]$Disk, [switch]$Back, [long]$Empty)
 $ErrorActionPreference = 'Stop'
-$Image = [IO.Path]::GetFullPath($Image, $PWD.Path); $Disk = [IO.Path]::GetFullPath($Disk, $PWD.Path)
+if (-not $Image -eq -not $Empty) { throw 'Either -Image or -Empty' }
+if ($Image) { $Image = [IO.Path]::GetFullPath($Image, $PWD.Path) }
+$Disk = [IO.Path]::GetFullPath($Disk, $PWD.Path)
 $step = 1MB
 
 if (-not $Back) {
@@ -18,11 +21,13 @@ public static extern bool CloseHandle(IntPtr handle);
     # CREATE_VIRTUAL_DISK_PARAMETERS, version 2: size at 24, block size at 32, logical and physical sector size at 36 and 40
     $p = [byte[]]::new(256)
     foreach ($x in @(0, 2), @(32, 2MB), @(36, 4096), @(40, 4096)) { [BitConverter]::GetBytes([int]$x[1]).CopyTo($p, $x[0]) }
-    [BitConverter]::GetBytes([long](Get-Item $Image).Length).CopyTo($p, 24)
+    $size = if ($Empty) { $Empty } else { (Get-Item $Image).Length }
+    [BitConverter]::GetBytes([long]$size).CopyTo($p, 24)
     $handle = [IntPtr]::Zero
     $result = [Maxie.VirtDisk]::CreateVirtualDisk([byte[]]$type, $Disk, 0, [IntPtr]::Zero, 0, 0, $p, [IntPtr]::Zero, [ref]$handle)
     if ($result -ne 0) { throw "CreateVirtualDisk: error $result" }
     [Maxie.VirtDisk]::CloseHandle($handle) | Out-Null
+    if ($Empty) { return }
 }
 
 $access = $Back ? 'ReadOnly' : 'ReadWrite'
